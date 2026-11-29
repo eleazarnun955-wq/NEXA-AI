@@ -151,7 +151,7 @@ fun NexaApp() {
     var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
-    val voiceEnabled = prefs.getBoolean("voice", false)
+    var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var speechReady by remember { mutableStateOf(false) }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
@@ -264,9 +264,15 @@ fun NexaApp() {
                     Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer) {
                         Text(avatarFace, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.headlineLarge)
                     }
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY", style = MaterialTheme.typography.bodySmall)
+                    }
+                    IconButton(onClick = {
+                        voiceEnabled = !voiceEnabled
+                        prefs.edit().putBoolean("voice", voiceEnabled).apply()
+                    }) {
+                        Text(if (voiceEnabled) "🔊" else "🔇", style = MaterialTheme.typography.titleLarge)
                     }
                 }
             }
@@ -304,8 +310,11 @@ fun NexaApp() {
                             .putBoolean("profileSetupComplete", true)
                             .apply()
                         if (messages.size == 1 && messages.first().contains("Soy tu asistente")) {
-                            val greeting = "¡Hola! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
-                            messages = listOf("$assistantDisplayName: $greeting")
+                            val savedDisplayName = assistantNickname.trim().ifBlank {
+                                assistantName.trim().ifBlank { "NEXA" }
+                            }
+                            val greeting = "¡Hola! Soy $savedDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
+                            messages = listOf("$savedDisplayName: $greeting")
                         }
                         showGenderSetup = false
                     }) { Text("Guardar y continuar") }
@@ -366,7 +375,7 @@ fun NexaApp() {
                     onValueChange = { prompt = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Pregúntame lo que quieras…") },
-                    enabled = !busy,
+                    enabled = aiReady && !busy,
                     maxLines = 5,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         imeAction = androidx.compose.ui.text.input.ImeAction.Send
@@ -376,7 +385,8 @@ fun NexaApp() {
                     )
                 )
                 Text(
-                    "Pulsa «Enviar» en el teclado para conversar. NEXA está preparando su modelo local.",
+                    if (aiReady) "Pulsa «Enviar» en el teclado para conversar. 🔊 activa o silencia mi voz."
+                    else "NEXA está preparando su cerebro local. Podrás escribir cuando esté listo.",
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
                 )
