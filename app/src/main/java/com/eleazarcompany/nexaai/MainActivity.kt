@@ -132,11 +132,11 @@ fun NexaApp() {
         ?: prefs.getString("assistantName", "NEXA") ?: "NEXA"
     val userName = prefs.getString("userName", "") ?: ""
     val voiceEnabled = prefs.getBoolean("voice", false)
+    var speechReady by remember { mutableStateOf(false) }
     val speech = remember(context) {
-        TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) it.language = Locale("es", "MX")
-        }
+        TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
     }
+    LaunchedEffect(speechReady) { if (speechReady) speech.language = Locale("es", "MX") }
     DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
 
     val localAi = remember(context) { LocalAiManager(context) }
