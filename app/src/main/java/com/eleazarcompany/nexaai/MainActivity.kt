@@ -124,6 +124,23 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
     return best.first.takeIf { best.second >= 3 && best.second > second }
 }
 
+
+private fun quickGreeting(question: String, name: String): String? {
+    val q = normalize(question).trim().replace(Regex("[¿?¡!,.;]+"), " ").replace(Regex("\\s+"), " ")
+    val greetings = setOf("hola", "holaa", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "que tal", "como estas", "como esta", "que onda", "hey", "hello", "hi")
+    return when {
+        q in greetings -> when (q) {
+            "buenos dias", "buen dia" -> "¡Muy buenos días! 😊 ¿Cómo amaneciste? Estoy aquí para ayudarte."
+            "buenas tardes" -> "¡Muy buenas tardes! 😊 ¿Qué hacemos hoy?"
+            "buenas noches" -> "¡Muy buenas noches! 😊 ¿En qué puedo ayudarte?"
+            "como estas", "como esta" -> "¡Muy bien y listo para conversar! 😊 ¿Cómo estás tú?"
+            "que tal", "que onda", "hey", "hello", "hi" -> "¡Hola! 😊 Qué gusto leerte. ¿Qué te gustaría hacer hoy?"
+            else -> "¡Hola! 😊 Soy $name. Estoy aquí para ayudarte. ¿Qué te gustaría platicar?"
+        }
+        else -> null
+    }
+}
+
 private data class AvatarRole(val label: String, val male: String, val female: String, val instruction: String)
 private fun resolveAvatarRole(question: String): AvatarRole {
  val q = normalize(question)
@@ -231,7 +248,11 @@ fun NexaApp() {
         if (question.isNotEmpty() && !busy) {
             messages = messages + "Tú: $question"
             prompt = ""
-            if (aiReady) {
+            val greetingReply = quickGreeting(question, assistantDisplayName)
+            if (greetingReply != null) {
+                messages = messages + "$assistantDisplayName: $greetingReply"
+                if (voiceEnabled && speechReady) speech.speak(greetingReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-greeting")
+            } else if (aiReady) {
                 busy = true
                 liveResponse = ""
                 val roleContext = resolveAvatarRole(question)
@@ -375,7 +396,7 @@ fun NexaApp() {
                     onValueChange = { prompt = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Pregúntame lo que quieras…") },
-                    enabled = aiReady && !busy,
+                    enabled = !busy,
                     maxLines = 5,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         imeAction = androidx.compose.ui.text.input.ImeAction.Send
