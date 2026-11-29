@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
+import org.json.JSONObject
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -69,6 +72,30 @@ private val starterKnowledge = listOf(
     Knowledge("Salud y bienestar", "Cuándo pedir ayuda urgente", "Ante dificultad para respirar, dolor intenso en el pecho, pérdida del conocimiento, signos de accidente cerebrovascular o hemorragia grave, llama al servicio de emergencias local. Esta biblioteca ofrece información educativa y no sustituye una valoración médica.", listOf("emergencia", "urgencias", "respirar", "dolor pecho", "desmayo"))
 )
 
+private fun knowledgeArrayToJson(entries: List<Knowledge>): JSONArray = JSONArray().apply {
+    entries.forEach { entry ->
+        put(JSONObject().put("area", entry.area).put("title", entry.title).put("body", entry.body)
+            .put("keywords", JSONArray(entry.keywords)))
+    }
+}
+
+private fun parseKnowledgePack(raw: String): List<Knowledge> {
+    val root = JSONObject(raw)
+    require(root.optInt("formatVersion", 0) == 1) { "Versión de paquete no compatible" }
+    val array = root.getJSONArray("items")
+    require(array.length() in 1..5000) { "El paquete debe contener entre 1 y 5000 fichas" }
+    return List(array.length()) { index ->
+        val item = array.getJSONObject(index)
+        val area = item.getString("area").trim()
+        val title = item.getString("title").trim()
+        val body = item.getString("body").trim()
+        require(area.isNotBlank() && title.isNotBlank() && body.isNotBlank()) { "Hay una ficha incompleta" }
+        val keywordsJson = item.optJSONArray("keywords") ?: JSONArray()
+        val keywords = List(keywordsJson.length()) { keywordsJson.getString(it).take(80) }
+        Knowledge(area.take(80), title.take(160), body.take(12000), keywords)
+    }
+}
+
 private fun normalize(value: String): String = value.lowercase()
     .replace("á", "a").replace("é", "e").replace("í", "i")
     .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
@@ -118,6 +145,39 @@ fun NexaApp() {
     var prompt by remember { mutableStateOf("") }
     var libraryQuery by remember { mutableStateOf("") }
     var selectedTopic by remember { mutableStateOf("Todas") }
+    var knowledgeEntries by remember {
+        mutableStateOf(runCatching {
+            val saved = prefs.getString("knowledge_pack_items", null)
+            if (saved.isNullOrBlank()) starterKnowledge
+            else starterKnowledge + parseKnowledgePack(JSONObject().put("formatVersion", 1)
+                .put("items", JSONArray(saved)).toString())
+        }.getOrDefault(starterKnowledge))
+    }
+    var packStatus by remember { mutableStateOf("Puedes importar o exportar paquetes de conocimiento sin reinstalar la app.") }
+    var pendingExport by remember { mutableStateOf("") }
+    val importPackLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val result = runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("No se pudo abrir el archivo")
+                val imported = parseKnowledgePack(raw)
+                val existingKeys = knowledgeEntries.map { normalize(it.area + "|" + it.title) }.toSet()
+                val fresh = imported.filter { normalize(it.area + "|" + it.title) !in existingKeys }
+                knowledgeEntries = knowledgeEntries + fresh
+                packStatus = "Paquete importado: ${fresh.size} fichas nuevas; ${imported.size - fresh.size} repetidas."
+            }
+            if (result.isFailure) packStatus = "No se pudo importar: ${result.exceptionOrNull()?.message ?: "archivo no válido"}"
+        }
+    }
+    val exportPackLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val result = runCatching {
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(pendingExport) }
+                    ?: error("No se pudo guardar el archivo")
+            }
+            packStatus = if (result.isSuccess) "Paquete guardado correctamente." else "No se pudo guardar el paquete."
+        }
+    }
     var messages by remember {
         mutableStateOf(runCatching {
             val array = JSONArray(prefs.getString("messages", "[]"))
@@ -129,6 +189,10 @@ fun NexaApp() {
         prefs.edit().putString("gender", gender).putString("assistantName", assistantName)
             .putString("nickname", nickname).putString("userName", userName)
             .putBoolean("voice", voiceEnabled).apply()
+    }
+    LaunchedEffect(knowledgeEntries) {
+        val customEntries = knowledgeEntries.drop(starterKnowledge.size)
+        prefs.edit().putString("knowledge_pack_items", knowledgeArrayToJson(customEntries).toString()).apply()
     }
     LaunchedEffect(messages) {
         val array = JSONArray()
@@ -199,9 +263,23 @@ fun NexaApp() {
                                 FilterChip(selected = selectedTopic == area, onClick = { selectedTopic = area }, label = { Text(area) })
                             }
                         }
-                        OutlinedTextField(libraryQuery, { libraryQuery = it }, label = { Text("Buscar en la biblioteca inicial") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(libraryQuery, { libraryQuery = it }, label = { Text("Buscar en toda la biblioteca") }, modifier = Modifier.fillMaxWidth())
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { importPackLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, modifier = Modifier.weight(1f)) {
+                                Text("Importar paquete")
+                            }
+                            OutlinedButton(onClick = {
+                                pendingExport = JSONObject().put("formatVersion", 1)
+                                    .put("app", "NEXA AI").put("items", knowledgeArrayToJson(knowledgeEntries)).toString(2)
+                                exportPackLauncher.launch("nexa-knowledge-pack.json")
+                            }, modifier = Modifier.weight(1f)) {
+                                Text("Exportar paquete")
+                            }
+                        }
+                        Text(packStatus, style = MaterialTheme.typography.bodySmall)
+                        Text("${knowledgeEntries.size} fichas disponibles en este dispositivo", style = MaterialTheme.typography.labelMedium)
                         val query = normalize(libraryQuery.trim())
-                        val results = starterKnowledge.filter {
+                        val results = knowledgeEntries.filter {
                             (selectedTopic == "Todas" || it.area == selectedTopic) &&
                                 (query.isBlank() || normalize(it.title + " " + it.body + " " + it.keywords.joinToString(" ")).contains(query))
                         }
@@ -228,7 +306,7 @@ fun NexaApp() {
                             val question = prompt.trim()
                             if (question.isNotEmpty()) {
                                 val normalized = normalize(question)
-                                val match = findBestKnowledgeMatch(question, starterKnowledge)
+                                val match = findBestKnowledgeMatch(question, knowledgeEntries)
                                 val answer = if (match != null) {
                                     "${match.title}: ${match.body}\n\nNota: esta respuesta procede de la biblioteca inicial; el modelo conversacional completo aún no está conectado."
                                 } else {
