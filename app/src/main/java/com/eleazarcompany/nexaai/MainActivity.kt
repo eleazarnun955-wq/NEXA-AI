@@ -63,10 +63,10 @@ fun NexaApp() {
     val speech = remember(context) {
         TextToSpeech(context) { status ->
             speechReady = status == TextToSpeech.SUCCESS
-            if (speechReady) speech?.language = Locale("es", "MX")
         }
     }
     DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
+    LaunchedEffect(speechReady) { if (speechReady) speech.language = Locale("es", "MX") }
 
     var gender by remember { mutableStateOf(prefs.getString("gender", "Mujer") ?: "Mujer") }
     var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA") ?: "NEXA") }
