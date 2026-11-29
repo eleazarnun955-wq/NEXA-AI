@@ -128,202 +128,182 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
 fun NexaApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
-    var screen by remember { mutableStateOf("Inicio") }
-    var speechReady by remember { mutableStateOf(false) }
+    val assistantName = prefs.getString("nickname", "")?.takeIf { it.isNotBlank() }
+        ?: prefs.getString("assistantName", "NEXA") ?: "NEXA"
+    val userName = prefs.getString("userName", "") ?: ""
+    val voiceEnabled = prefs.getBoolean("voice", false)
     val speech = remember(context) {
         TextToSpeech(context) { status ->
-            speechReady = status == TextToSpeech.SUCCESS
+            if (status == TextToSpeech.SUCCESS) it.language = Locale("es", "MX")
         }
     }
     DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
-    LaunchedEffect(speechReady) { if (speechReady) speech.language = Locale("es", "MX") }
 
-    var gender by remember { mutableStateOf(prefs.getString("gender", "Mujer") ?: "Mujer") }
-    var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA") ?: "NEXA") }
-    var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
-    var userName by remember { mutableStateOf(prefs.getString("userName", "") ?: "") }
-    var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
+    val localAi = remember(context) { LocalAiManager(context) }
+    var aiReady by remember { mutableStateOf(false) }
+    var aiStatus by remember { mutableStateOf("Preparando tu asistente…") }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+    var liveResponse by remember { mutableStateOf("") }
     var prompt by remember { mutableStateOf("") }
-    var libraryQuery by remember { mutableStateOf("") }
-    var selectedTopic by remember { mutableStateOf("Todas") }
-    var knowledgeEntries by remember {
-        mutableStateOf(runCatching {
-            val saved = prefs.getString("knowledge_pack_items", null)
-            if (saved.isNullOrBlank()) starterKnowledge
-            else starterKnowledge + parseKnowledgePack(JSONObject().put("formatVersion", 1)
-                .put("items", JSONArray(saved)).toString())
-        }.getOrDefault(starterKnowledge))
-    }
-    var packStatus by remember { mutableStateOf("Puedes importar o exportar paquetes de conocimiento sin reinstalar la app.") }
-    var pendingExport by remember { mutableStateOf("") }
-    val importPackLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val result = runCatching {
-                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: error("No se pudo abrir el archivo")
-                val imported = parseKnowledgePack(raw)
-                val existingKeys = knowledgeEntries.map { normalize(it.area + "|" + it.title) }.toMutableSet()
-                val fresh = imported.filter { entry ->
-                    existingKeys.add(normalize(entry.area + "|" + entry.title))
-                }
-                knowledgeEntries = knowledgeEntries + fresh
-                packStatus = "Paquete importado: ${fresh.size} fichas nuevas; ${imported.size - fresh.size} repetidas."
-            }
-            if (result.isFailure) packStatus = "No se pudo importar: ${result.exceptionOrNull()?.message ?: "archivo no válido"}"
-        }
-    }
-    val exportPackLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) {
-            val result = runCatching {
-                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(pendingExport) }
-                    ?: error("No se pudo guardar el archivo")
-            }
-            packStatus = if (result.isSuccess) "Paquete guardado correctamente." else "No se pudo guardar el paquete."
-        }
-    }
     var messages by remember {
         mutableStateOf(runCatching {
             val array = JSONArray(prefs.getString("messages", "[]"))
             List(array.length()) { array.getString(it) }
-        }.getOrDefault(listOf("NEXA: ¡Hola! Estoy preparando mi biblioteca local. El modelo conversacional todavía no está integrado.")))
+        }.getOrDefault(emptyList()).ifEmpty {
+            listOf("$assistantName: ¡Hola! Soy tu asistente. Pregúntame lo que quieras; no necesitas elegir ningún tema.")
+        })
+    }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+
+    DisposableEffect(localAi) { onDispose { localAi.close() } }
+
+    LaunchedEffect(localAi) {
+        if (localAi.hasModel()) {
+            aiStatus = "Iniciando cerebro local…"
+            localAi.initialize(
+                ready = { aiReady = true; aiStatus = "Estoy listo para conversar." },
+                failed = { aiStatus = "No pude iniciar el modelo: $it" }
+            )
+        } else {
+            aiStatus = "Descargando el cerebro de NEXA por primera vez…"
+            localAi.download(
+                progress = { downloadProgress = it; aiStatus = "Descargando cerebro local: $it%" },
+                complete = {
+                    downloadProgress = 100
+                    aiStatus = "Modelo descargado. Preparando conversación…"
+                    localAi.initialize(
+                        ready = { aiReady = true; aiStatus = "Estoy listo para conversar." },
+                        failed = { aiStatus = "No pude iniciar el modelo: $it" }
+                    )
+                },
+                failed = { aiStatus = "No pude descargar el modelo. Conéctate a internet y vuelve a abrir NEXA. Detalle: $it" }
+            )
+        }
     }
 
-    LaunchedEffect(gender, assistantName, nickname, userName, voiceEnabled) {
-        prefs.edit().putString("gender", gender).putString("assistantName", assistantName)
-            .putString("nickname", nickname).putString("userName", userName)
-            .putBoolean("voice", voiceEnabled).apply()
-    }
-    LaunchedEffect(knowledgeEntries) {
-        val customEntries = knowledgeEntries.drop(starterKnowledge.size)
-        prefs.edit().putString("knowledge_pack_items", knowledgeArrayToJson(customEntries).toString()).apply()
-    }
     LaunchedEffect(messages) {
         val array = JSONArray()
         messages.takeLast(150).forEach { array.put(it) }
         prefs.edit().putString("messages", array.toString()).apply()
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
+    LaunchedEffect(liveResponse) {
+        if (liveResponse.isNotBlank() && messages.isNotEmpty()) {
+            // Keep the conversation anchored while tokens arrive.
+            val lastIndex = messages.lastIndex
+            if (lastIndex >= 0) listState.scrollToItem(lastIndex)
+        }
+    }
+
+    val sendMessage: () -> Unit = {
+        val question = prompt.trim()
+        if (question.isNotEmpty() && !busy) {
+            messages = messages + "Tú: $question"
+            prompt = ""
+            if (aiReady) {
+                busy = true
+                liveResponse = ""
+                localAi.send(
+                    prompt = question,
+                    update = { liveResponse = it },
+                    complete = { answer ->
+                        val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
+                        messages = messages + "$assistantName: $cleanAnswer"
+                        if (voiceEnabled) speech.speak(cleanAnswer, TextToSpeech.QUEUE_FLUSH, null, "nexa-reply")
+                        liveResponse = ""
+                        busy = false
+                    },
+                    failed = { error ->
+                        messages = messages + "$assistantName: Ocurrió un problema al responder: $error"
+                        liveResponse = ""
+                        busy = false
+                    }
+                )
+            } else {
+                messages = messages + "$assistantName: Todavía estoy preparando mi cerebro local. $aiStatus"
+            }
+        }
     }
 
     MaterialTheme {
-        Scaffold(bottomBar = {
-            NavigationBar {
-                listOf("Inicio", "Chat", "Biblioteca", "Perfil").forEach { item ->
-                    NavigationBarItem(
-                        selected = screen == item,
-                        onClick = { screen = item },
-                        label = { Text(item) },
-                        icon = { Text(when (item) { "Inicio" -> "⌂"; "Chat" -> "✦"; "Biblioteca" -> "▤"; else -> "☺" }) }
-                    )
+        Scaffold(
+            topBar = {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text("NEXA AI", style = MaterialTheme.typography.headlineMedium)
+                    Text("ELEAZAR COMPANY · Inteligencia sin fronteras", style = MaterialTheme.typography.bodySmall)
                 }
             }
-        }) { padding ->
-            Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
-                Text("NEXA AI", style = MaterialTheme.typography.headlineLarge)
-                Text("ELEAZAR COMPANY • Inteligencia sin fronteras. Un universo de conocimiento.", style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(18.dp))
-                when (screen) {
-                    "Inicio" -> {
-                        Text("Tu universo de conocimiento", style = MaterialTheme.typography.titleLarge)
-                        Text("Asistente personal • Biblioteca inicial local • Internet opcional")
-                        Spacer(Modifier.height(12.dp))
-                        ElevatedButton(onClick = { screen = "Chat" }, modifier = Modifier.fillMaxWidth()) {
-                            Text("✦  Conversar con ${nickname.ifBlank { assistantName }}")
+        ) { padding ->
+            Column(
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(messages) { line ->
+                        val isUser = line.startsWith("Tú:")
+                        Surface(
+                            color = if (isUser) MaterialTheme.colorScheme.primaryContainer
+                                else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(if (isUser) 0.88f else 1f)
+                        ) {
+                            Text(
+                                line.substringAfter(":").trim(),
+                                Modifier.padding(14.dp),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
                         }
-                        topics.forEach { (title, description) ->
-                            Card(onClick = { selectedTopic = title; libraryQuery = ""; screen = "Biblioteca" }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                                Column(Modifier.padding(14.dp)) {
-                                    Text(title, style = MaterialTheme.typography.titleMedium)
-                                    Text(description, style = MaterialTheme.typography.bodySmall)
-                                }
+                    }
+                    if (busy && liveResponse.isNotBlank()) {
+                        item {
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.large,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(liveResponse, Modifier.padding(14.dp), style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                     }
-                    "Perfil" -> {
-                        Text("Personaliza tu asistente", style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(10.dp))
-                        Text("Presentación del asistente")
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Hombre", "Mujer").forEach {
-                                FilterChip(selected = gender == it, onClick = { gender = it }, label = { Text(if (it == "Hombre") "♂ Hombre" else "♀ Mujer") })
-                            }
-                        }
-                        OutlinedTextField(assistantName, { assistantName = it }, label = { Text("Nombre del asistente") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(nickname, { nickname = it }, label = { Text("Apodo (opcional)") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(userName, { userName = it }, label = { Text("Tu nombre (opcional)") }, modifier = Modifier.fillMaxWidth())
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Leer respuestas en voz alta")
-                                Text(if (speechReady) "Voz en español del dispositivo" else "Motor de voz del dispositivo iniciando", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Switch(checked = voiceEnabled, onCheckedChange = { voiceEnabled = it; if (!it) speech.stop() })
-                        }
-                        Text("La apariencia hiperrealista y la selección de voces/personajes aún requieren integrar sus recursos.")
-                    }
-                    "Biblioteca" -> {
-                        Text("Biblioteca NEXA", style = MaterialTheme.typography.titleLarge)
-                        Text("Explora por tema o busca en todas las fichas")
-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (listOf("Todas") + topics.map { it.first }).forEach { area ->
-                                FilterChip(selected = selectedTopic == area, onClick = { selectedTopic = area }, label = { Text(area) })
-                            }
-                        }
-                        OutlinedTextField(libraryQuery, { libraryQuery = it }, label = { Text("Buscar en toda la biblioteca") }, modifier = Modifier.fillMaxWidth())
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { importPackLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }, modifier = Modifier.weight(1f)) {
-                                Text("Importar paquete")
-                            }
-                            OutlinedButton(onClick = {
-                                pendingExport = JSONObject().put("formatVersion", 1)
-                                    .put("app", "NEXA AI").put("items", knowledgeArrayToJson(knowledgeEntries)).toString(2)
-                                exportPackLauncher.launch("nexa-knowledge-pack.json")
-                            }, modifier = Modifier.weight(1f)) {
-                                Text("Exportar paquete")
-                            }
-                        }
-                        Text(packStatus, style = MaterialTheme.typography.bodySmall)
-                        Text("${knowledgeEntries.size} fichas disponibles en este dispositivo", style = MaterialTheme.typography.labelMedium)
-                        val query = normalize(libraryQuery.trim())
-                        val results = knowledgeEntries.filter {
-                            (selectedTopic == "Todas" || it.area == selectedTopic) &&
-                                (query.isBlank() || normalize(it.title + " " + it.body + " " + it.keywords.joinToString(" ")).contains(query))
-                        }
-                        if (results.isEmpty()) Text("No hay una ficha inicial que coincida. La biblioteca se ampliará con paquetes de conocimiento.")
-                        results.forEach { entry ->
-                            Card(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
-                                Column(Modifier.padding(14.dp)) {
-                                    Text(entry.area, style = MaterialTheme.typography.labelMedium)
-                                    Text(entry.title, style = MaterialTheme.typography.titleMedium)
-                                    Text(entry.body)
-                                }
-                            }
-                        }
-                        Text("Estas fichas son contenido inicial local; todavía no equivalen a una enciclopedia completa ni a un modelo de IA.")
-                    }
-                    else -> {
-                        Text("Chat con ${nickname.ifBlank { assistantName }}", style = MaterialTheme.typography.titleLarge)
-                        Text("Historial guardado en este dispositivo")
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 420.dp)) {
-                            items(messages) { line -> Text(line, Modifier.fillMaxWidth().padding(vertical = 7.dp)) }
-                        }
-                        OutlinedTextField(prompt, { prompt = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Escribe tu mensaje") })
-                        Button(onClick = {
-                            val question = prompt.trim()
-                            if (question.isNotEmpty()) {
-                                val normalized = normalize(question)
-                                val match = findBestKnowledgeMatch(question, knowledgeEntries)
-                                val answer = if (match != null) {
-                                    "${match.title}: ${match.body}\n\nNota: esta respuesta procede de la biblioteca inicial; el modelo conversacional completo aún no está conectado."
-                                } else {
-                                    "Todavía no tengo una ficha local suficiente para responder eso. Puedo buscar en la biblioteca inicial, pero el modelo de IA local aún no está integrado y no quiero inventarte una respuesta."
-                                }
-                                val greeting = if (userName.isNotBlank()) " ${userName.trim()}," else ""
-                                messages = messages + "Tú: $question" + "${nickname.ifBlank { assistantName }}:$greeting $answer"
-                                if (voiceEnabled && speechReady) speech.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "nexa-answer")
-                                prompt = ""
-                            }
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Enviar") }
-                        TextButton(onClick = { messages = emptyList(); speech.stop() }) { Text("Borrar historial") }
+                    if (busy && liveResponse.isBlank()) {
+                        item { Text("$assistantName está pensando…", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
+                if (!aiReady) {
+                    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                        Text(aiStatus, style = MaterialTheme.typography.bodySmall)
+                        if (downloadProgress in 1..99) {
+                            LinearProgressIndicator(
+                                progress = { downloadProgress / 100f },
+                                modifier = Modifier.fillMaxWidth().padding(top = 5.dp)
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = prompt,
+                    onValueChange = { prompt = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Pregúntame lo que quieras…") },
+                    enabled = !busy,
+                    maxLines = 5,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        imeAction = androidx.compose.ui.text.input.ImeAction.Send
+                    ),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                        onSend = { sendMessage() }
+                    )
+                )
+                Text(
+                    "Pulsa «Enviar» en el teclado para conversar. NEXA está preparando su modelo local.",
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
+                )
             }
         }
     }
