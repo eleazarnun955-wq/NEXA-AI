@@ -196,7 +196,8 @@ fun NexaApp() {
                                 } else {
                                     "Todavía no tengo una ficha local suficiente para responder eso. Puedo buscar en la biblioteca inicial, pero el modelo de IA local aún no está integrado y no quiero inventarte una respuesta."
                                 }
-                                val greeting = if (userName.isNotBlank()) " ${userName.trim()}," else ""\n                                messages = messages + "Tú: $question" + "${nickname.ifBlank { assistantName }}:$greeting $answer"
+                                val greeting = if (userName.isNotBlank()) " ${userName.trim()}," else ""
+                                messages = messages + "Tú: $question" + "${nickname.ifBlank { assistantName }}:$greeting $answer"
                                 if (voiceEnabled && speechReady) speech.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "nexa-answer")
                                 prompt = ""
                             }
