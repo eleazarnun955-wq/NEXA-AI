@@ -2,6 +2,7 @@ package com.eleazarcompany.nexaai
 
 import android.content.Context
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +42,15 @@ fun NexaApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
     var screen by remember { mutableStateOf("Inicio") }
+    val speech = remember(context) {
+        TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                // Prefer Mexican Spanish; Android falls back if that locale is unavailable.
+                // The selected voice is provided by the device TTS engine.
+            }
+        }
+    }
+    DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
     var gender by remember { mutableStateOf(prefs.getString("gender", "Mujer") ?: "Mujer") }
     var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA") ?: "NEXA") }
     var nickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
@@ -136,7 +147,12 @@ fun NexaApp() {
                             onClick = {
                                 val question = prompt.trim()
                                 if (question.isNotEmpty()) {
-                                    messages = messages + "Tú: $question" + "NEXA: Esta versión guarda tu conversación, pero aún no tiene conectado el modelo de IA. La integración del cerebro local está pendiente."
+                                    val answer = "Esta versión guarda tu conversación, pero aún no tiene conectado el modelo de IA. La integración del cerebro local está pendiente."
+                                    messages = messages + "Tú: $question" + "NEXA: $answer"
+                                    if (voiceEnabled) {
+                                        speech.language = Locale("es", "MX")
+                                        speech.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "nexa-answer")
+                                    }
                                     prompt = ""
                                 }
                             },
