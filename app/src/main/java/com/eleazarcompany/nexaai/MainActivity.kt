@@ -124,6 +124,22 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
     return best.first.takeIf { best.second >= 3 && best.second > second }
 }
 
+private data class AvatarRole(val label: String, val male: String, val female: String, val instruction: String)
+private fun resolveAvatarRole(question: String): AvatarRole {
+ val q = normalize(question)
+ return when {
+  listOf("mecanica", "motor", "automovil", "carro", "frenos", "transmision", "llanta").any { q.contains(it) } -> AvatarRole("Mecánica", "👨‍🔧", "👩‍🔧", "Responde con enfoque de mecánica automotriz, diagnóstico y seguridad paso a paso.")
+  listOf("medicina", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor").any { q.contains(it) } -> AvatarRole("Medicina y salud", "👨‍⚕️", "👩‍⚕️", "Responde con enfoque educativo de salud; no sustituyas una valoración clínica.")
+  listOf("dj", "mezcla", "bpm", "controlador", "beatmatching", "rekordbox", "serato").any { q.contains(it) } -> AvatarRole("DJ", "🎧", "🎧", "Responde como instructor experto en DJ y producción musical.")
+  listOf("ciencia", "fisica", "quimica", "biologia", "astronomia", "experimento").any { q.contains(it) } -> AvatarRole("Ciencia", "👨‍🔬", "👩‍🔬", "Explica con método científico y ejemplos.")
+  listOf("programacion", "codigo", "software", "computadora", "android", "tecnologia", "inteligencia artificial").any { q.contains(it) } -> AvatarRole("Tecnología", "👨‍💻", "👩‍💻", "Responde con enfoque de ingeniería y pasos prácticos.")
+  listOf("cocina", "receta", "cocinar", "ingredientes", "hornear", "chef").any { q.contains(it) } -> AvatarRole("Cocina", "👨‍🍳", "👩‍🍳", "Responde como chef, con cantidades y pasos claros.")
+  listOf("maestro", "maestra", "estudiar", "matematicas", "historia", "idioma", "aprender", "tarea").any { q.contains(it) } -> AvatarRole("Educación", "👨‍🏫", "👩‍🏫", "Enseña con paciencia y ejemplos.")
+  listOf("abogado", "ley", "legal", "demanda", "contrato", "derechos").any { q.contains(it) } -> AvatarRole("Orientación legal", "👨‍⚖️", "👩‍⚖️", "Ofrece información legal general, sin fingir ser abogado.")
+  listOf("sexualidad", "sexo", "intimidad", "anticonceptivo", "its", "placer", "consentimiento").any { q.contains(it) } -> AvatarRole("Educación sexual", "🧑‍⚕️", "👩‍⚕️", "Responde con educación sexual clara, respetuosa y basada en salud y consentimiento.")
+  else -> AvatarRole("Asistente personal", "👨", "👩", "Responde como asistente general, natural y razonado.")
+ }
+}
 @Composable
 fun NexaApp() {
     val context = LocalContext.current
@@ -131,12 +147,21 @@ fun NexaApp() {
     val assistantName = prefs.getString("nickname", "")?.takeIf { it.isNotBlank() }
         ?: prefs.getString("assistantName", "NEXA") ?: "NEXA"
     val userName = prefs.getString("userName", "") ?: ""
+    var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
+    var showGenderSetup by remember { mutableStateOf(prefs.getString("gender", null) == null) }
     val voiceEnabled = prefs.getBoolean("voice", false)
     var speechReady by remember { mutableStateOf(false) }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
     }
-    LaunchedEffect(speechReady) { if (speechReady) speech.language = Locale("es", "MX") }
+    LaunchedEffect(speechReady, selectedGender) {
+        if (speechReady) {
+            speech.language = Locale("es", "MX")
+            val wanted = if (selectedGender == "Hombre") "male" else "female"
+            val matching = speech.voices?.firstOrNull { voice -> voice.locale.language == "es" && voice.features.any { it.contains("gender=$wanted", ignoreCase = true) } }
+            if (matching != null) speech.voice = matching
+        }
+    }
     DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
 
     val localAi = remember(context) { LocalAiManager(context) }
@@ -155,6 +180,9 @@ fun NexaApp() {
         })
     }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
+    val avatarRole = remember(latestQuestion) { resolveAvatarRole(latestQuestion) }
+    val avatarFace = if (selectedGender == "Hombre") avatarRole.male else avatarRole.female
 
     DisposableEffect(localAi) { onDispose { localAi.close() } }
 
@@ -204,8 +232,9 @@ fun NexaApp() {
             if (aiReady) {
                 busy = true
                 liveResponse = ""
+                val roleContext = resolveAvatarRole(question)
                 localAi.send(
-                    prompt = question,
+                    prompt = "Contexto de estilo: ${roleContext.instruction}\nPregunta del usuario: $question",
                     update = { liveResponse = it },
                     complete = { answer ->
                         val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
@@ -229,12 +258,28 @@ fun NexaApp() {
     MaterialTheme {
         Scaffold(
             topBar = {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
-                    Text("NEXA AI", style = MaterialTheme.typography.headlineMedium)
-                    Text("ELEAZAR COMPANY · Inteligencia sin fronteras", style = MaterialTheme.typography.bodySmall)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(avatarFace, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.headlineLarge)
+                    }
+                    Column {
+                        Text("NEXA AI", style = MaterialTheme.typography.headlineMedium)
+                        Text("${avatarRole.label} · ELEAZAR COMPANY", style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         ) { padding ->
+            if (showGenderSetup) {
+                AlertDialog(onDismissRequest = { }, title = { Text("Elige la apariencia de NEXA") }, text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("La apariencia y la voz intentarán respetar tu elección. La profesión cambiará automáticamente según lo que preguntes.")
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            FilterChip(selected = selectedGender == "Mujer", onClick = { selectedGender = "Mujer" }, label = { Text("Mujer") })
+                            FilterChip(selected = selectedGender == "Hombre", onClick = { selectedGender = "Hombre" }, label = { Text("Hombre") })
+                        }
+                    }
+                }, confirmButton = { TextButton(onClick = { prefs.edit().putString("gender", selectedGender).apply(); showGenderSetup = false }) { Text("Continuar") } })
+            }
             Column(
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
