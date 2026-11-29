@@ -16,3 +16,9 @@ GitHub Actions builds a debug APK on pushes and manual runs. See Actions artifac
 
 ## Privacy
 No API keys or paid AI services are included. The current chat UI is a scaffold and does not yet run an AI model.
+
+## Rama de trabajo v34
+
+- Paquete Android independiente: `com.eleazarcompany.nexaai.v34`.
+- Compilación CI: `gradle assembleDebug` mediante GitHub Actions.
+- Esta rama conserva `main` sin modificaciones.
