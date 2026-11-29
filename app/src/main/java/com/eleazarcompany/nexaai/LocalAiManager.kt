@@ -3,9 +3,13 @@ package com.eleazarcompany.nexaai
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.StatFs
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -14,11 +18,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
 
-/** LiteRT-LM lifecycle serialized on one worker thread. The model stays outside the APK. */
+/** LiteRT-LM lifecycle serialized on one worker thread. Model stays outside the APK. */
 class LocalAiManager(context: Context) {
     companion object {
         const val MODEL_NAME = "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
         const val MODEL_URL = "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/e6bb3e4a1eb3f663153f0c1c12b735d64be657a7/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+        private const val MIN_MODEL_BYTES = 100_000_000L
+        private const val MIN_FREE_BYTES = 550L * 1024L * 1024L
+        private const val RESPONSE_TIMEOUT_MS = 90_000L
     }
 
     private val appContext = context.applicationContext
@@ -28,51 +35,64 @@ class LocalAiManager(context: Context) {
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
 
-    fun hasModel(): Boolean = modelFile.exists() && modelFile.length() > 100_000_000L
+    fun hasModel(): Boolean = modelFile.isFile && modelFile.length() > MIN_MODEL_BYTES
 
     fun download(progress: (Int) -> Unit, complete: () -> Unit, failed: (String) -> Unit) {
         worker.execute {
             try {
-                modelFile.parentFile?.mkdirs()
-                val partial = File(modelFile.parentFile, "${MODEL_NAME}.part")
-                val connection = URL(MODEL_URL).openConnection() as HttpURLConnection
-                connection.connectTimeout = 20000
-                connection.readTimeout = 60000
-                connection.instanceFollowRedirects = true
+                val available = StatFs(appContext.filesDir.absolutePath).availableBytes
+                check(available >= MIN_FREE_BYTES) {
+                    "Hay poco espacio libre. Libera al menos 550 MB y vuelve a intentarlo."
+                }
+                val directory = modelFile.parentFile ?: error("No se pudo crear la carpeta del modelo.")
+                check(directory.exists() || directory.mkdirs()) { "No se pudo crear la carpeta del modelo." }
+                val partial = File(directory, "$MODEL_NAME.part")
+                partial.delete()
+
+                val connection = (URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 25_000
+                    readTimeout = 120_000
+                    instanceFollowRedirects = true
+                    useCaches = false
+                }
                 try {
                     connection.connect()
-                    check(connection.responseCode in 200..299) { "HTTP ${connection.responseCode}" }
+                    check(connection.responseCode in 200..299) {
+                        "El servidor respondió HTTP ${connection.responseCode}."
+                    }
                     val total = connection.contentLengthLong
                     connection.inputStream.use { input ->
                         partial.outputStream().buffered().use { output ->
-                            val buffer = ByteArray(65536)
+                            val buffer = ByteArray(64 * 1024)
                             var received = 0L
-                            var last = -1
+                            var lastPercent = -1
                             while (true) {
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 output.write(buffer, 0, count)
                                 received += count
-                                if (total > 0) {
-                                    val percent = ((received * 100) / total).toInt().coerceIn(0, 100)
-                                    if (percent != last) {
-                                        last = percent
+                                if (total > 0L) {
+                                    val percent = ((received * 100L) / total).toInt().coerceIn(0, 100)
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent
                                         main.post { progress(percent) }
                                     }
                                 }
                             }
                         }
                     }
-                    check(partial.length() > 100_000_000L) { "El archivo descargado parece incompleto." }
-                    if (modelFile.exists()) modelFile.delete()
-                    check(partial.renameTo(modelFile)) { "No se pudo guardar el modelo." }
+                    check(partial.length() > MIN_MODEL_BYTES) {
+                        "La descarga quedó incompleta (${partial.length()} bytes). Vuelve a intentarlo."
+                    }
+                    if (modelFile.exists()) check(modelFile.delete()) { "No se pudo reemplazar el modelo anterior." }
+                    check(partial.renameTo(modelFile)) { "No se pudo guardar el modelo descargado." }
                     main.post(complete)
                 } finally {
                     connection.disconnect()
                 }
             } catch (error: Throwable) {
-                File(modelFile.parentFile, "${MODEL_NAME}.part").delete()
-                main.post { failed(error.message ?: "Error al descargar el modelo.") }
+                File(modelFile.parentFile, "$MODEL_NAME.part").delete()
+                main.post { failed(error.message ?: "Error desconocido al descargar el modelo.") }
             }
         }
     }
@@ -80,19 +100,34 @@ class LocalAiManager(context: Context) {
     fun initialize(ready: () -> Unit, failed: (String) -> Unit) {
         worker.execute {
             try {
-                check(hasModel()) { "Primero descarga el modelo." }
-                if (engine == null) {
-                    val created = Engine(EngineConfig(
-                        modelPath = modelFile.absolutePath,
-                        backend = Backend.CPU(),
-                        cacheDir = appContext.cacheDir.absolutePath
-                    ))
+                check(hasModel()) { "No encuentro el archivo completo del modelo. Vuelve a descargarlo." }
+                if (engine == null || conversation == null) {
+                    val created = Engine(
+                        EngineConfig(
+                            modelPath = modelFile.absolutePath,
+                            backend = Backend.CPU(threadCount = 2),
+                            maxNumTokens = 2048,
+                            cacheDir = appContext.cacheDir.absolutePath
+                        )
+                    )
                     try {
                         created.initialize()
+                        val newConversation = created.createConversation(
+                            ConversationConfig(
+                                systemInstruction = Contents.of(
+                                    """Eres NEXA AI, asistente virtual de ELEAZAR COMPANY. Conversa de forma natural, clara, respetuosa y útil. Responde en español de México salvo que te pidan otro idioma. No afirmes ser una persona ni inventes datos, fuentes, diagnósticos o acciones. Si no sabes algo, dilo con honestidad. Explica paso a paso cuando ayude y adapta el nivel a la persona.
+
+Puedes ayudar con conocimiento general, Mundo DJ y producción musical, ciencia y tecnología, educación e idiomas, vida cotidiana, creatividad, salud y educación sexual para adultos. En sexualidad responde sin prejuicios y con lenguaje educativo, priorizando consentimiento, seguridad, privacidad y salud; nunca sexualices a menores ni facilites abuso o coerción. En salud ofrece información general, identifica señales de urgencia y aclara que no sustituyes a un profesional. En mecánica y tareas físicas prioriza la seguridad."""
+                                ),
+                                maxOutputToken = 384
+                            )
+                        )
                         engine = created
-                        conversation = created.createConversation()
+                        conversation = newConversation
                     } catch (error: Throwable) {
                         runCatching { created.close() }
+                        engine = null
+                        conversation = null
                         throw error
                     }
                 }
@@ -106,13 +141,14 @@ class LocalAiManager(context: Context) {
     fun send(prompt: String, update: (String) -> Unit, complete: (String) -> Unit, failed: (String) -> Unit) {
         worker.execute {
             try {
-                val active = checkNotNull(conversation) { "La IA local no está iniciada." }
+                val active = checkNotNull(conversation) { "La IA local no está iniciada. Pulsa reintentar." }
                 val output = StringBuilder()
                 runBlocking {
-                    withTimeout(90_000L) {
+                    withTimeout(RESPONSE_TIMEOUT_MS) {
                         active.sendMessageAsync(prompt).collect { message ->
+                            // The SDK emits text chunks and a final empty message marking completion.
                             val chunk = message.contents.toString()
-                            if (chunk.isNotBlank()) {
+                            if (chunk.isNotEmpty()) {
                                 output.append(chunk)
                                 val snapshot = output.toString()
                                 main.post { update(snapshot) }
@@ -120,10 +156,17 @@ class LocalAiManager(context: Context) {
                         }
                     }
                 }
-                check(output.isNotBlank()) { "El modelo terminó sin generar texto. Revisa la compatibilidad del modelo o vuelve a intentarlo." }
+                check(output.isNotBlank()) {
+                    "El modelo terminó sin generar texto. Puede no ser compatible con este teléfono."
+                }
                 main.post { complete(output.toString()) }
             } catch (error: Throwable) {
-                main.post { failed(error.message ?: "Falló la respuesta del modelo.") }
+                val message = if (error is TimeoutCancellationException) {
+                    "La respuesta tardó más de 90 segundos. Inténtalo otra vez o libera memoria del teléfono."
+                } else {
+                    error.message ?: "Falló la respuesta del modelo."
+                }
+                main.post { failed(message) }
             }
         }
     }

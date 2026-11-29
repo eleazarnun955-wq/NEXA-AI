@@ -185,6 +185,7 @@ fun NexaApp() {
 
     val localAi = remember(context) { LocalAiManager(context) }
     var aiReady by remember { mutableStateOf(false) }
+    var brainWorking by remember { mutableStateOf(true) }
     var aiStatus by remember { mutableStateOf("Preparando tu asistente…") }
     var downloadProgress by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
@@ -205,12 +206,23 @@ fun NexaApp() {
 
     DisposableEffect(localAi) { onDispose { localAi.close() } }
 
-    LaunchedEffect(localAi) {
+    val startBrainSetup: () -> Unit = {
+        aiReady = false
+        brainWorking = true
+        downloadProgress = 0
+        aiStatus = "Comprobando el cerebro local…"
         if (localAi.hasModel()) {
             aiStatus = "Iniciando cerebro local…"
             localAi.initialize(
-                ready = { aiReady = true; aiStatus = "Estoy listo para conversar." },
-                failed = { aiStatus = "No pude iniciar el modelo: $it" }
+                ready = {
+                    aiReady = true
+                    brainWorking = false
+                    aiStatus = "Estoy listo para conversar."
+                },
+                failed = {
+                    brainWorking = false
+                    aiStatus = "No pude iniciar el modelo: $it"
+                }
             )
         } else {
             aiStatus = "Descargando el cerebro de NEXA por primera vez…"
@@ -220,14 +232,26 @@ fun NexaApp() {
                     downloadProgress = 100
                     aiStatus = "Modelo descargado. Preparando conversación…"
                     localAi.initialize(
-                        ready = { aiReady = true; aiStatus = "Estoy listo para conversar." },
-                        failed = { aiStatus = "No pude iniciar el modelo: $it" }
+                        ready = {
+                            aiReady = true
+                            brainWorking = false
+                            aiStatus = "Estoy listo para conversar."
+                        },
+                        failed = {
+                            brainWorking = false
+                            aiStatus = "No pude iniciar el modelo: $it"
+                        }
                     )
                 },
-                failed = { aiStatus = "No pude descargar el modelo. Conéctate a internet y vuelve a abrir NEXA. Detalle: $it" }
+                failed = {
+                    brainWorking = false
+                    aiStatus = "No pude descargar el modelo. Revisa internet y espacio libre. Detalle: $it"
+                }
             )
         }
     }
+
+    LaunchedEffect(localAi) { startBrainSetup() }
 
     LaunchedEffect(messages) {
         val array = JSONArray()
@@ -257,7 +281,7 @@ fun NexaApp() {
                 liveResponse = ""
                 val roleContext = resolveAvatarRole(question)
                 localAi.send(
-                    prompt = """Eres NEXA AI, asistente virtual de ELEAZAR COMPANY. Tu objetivo es ayudar con conocimiento general y conversar de forma natural, clara, respetuosa y útil. Responde en español de México salvo que el usuario pida otro idioma. No afirmes que eres una persona ni inventes datos, fuentes, diagnósticos o acciones. Si no sabes algo o falta información, dilo y pregunta lo mínimo necesario. Explica paso a paso cuando ayude y adapta el nivel al usuario.\n\nPuedes ayudar con DJ y producción musical, ciencia y tecnología, educación, idiomas, vida cotidiana, creatividad, salud y educación sexual para adultos. En sexualidad responde sin prejuicios y con lenguaje educativo, priorizando consentimiento, seguridad, privacidad y salud; nunca sexualices a menores ni facilites abuso o coerción. En salud ofrece información general, identifica señales de urgencia y aclara que no sustituyes a un profesional. En mecánica y tareas físicas prioriza la seguridad.\n\nEstilo para esta consulta: ${roleContext.instruction}\nPregunta del usuario: $question""",
+                    prompt = "Enfoque para esta consulta: ${roleContext.instruction}\nPregunta del usuario: $question",
                     update = { liveResponse = it },
                     complete = { answer ->
                         val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
@@ -393,6 +417,11 @@ fun NexaApp() {
                                 modifier = Modifier.fillMaxWidth().padding(top = 5.dp)
                             )
                         }
+                        if (!brainWorking) {
+                            TextButton(onClick = startBrainSetup) {
+                                Text("Reintentar preparación")
+                            }
+                        }
                     }
                 }
                 OutlinedTextField(
@@ -411,7 +440,7 @@ fun NexaApp() {
                 )
                 Text(
                     if (aiReady) "Pulsa «Enviar» en el teclado para conversar. 🔊 activa o silencia mi voz."
-                    else "NEXA está preparando su cerebro local. Podrás escribir cuando esté listo.",
+                    else "Puedes escribir mientras NEXA termina de preparar su cerebro local.",
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
                 )
