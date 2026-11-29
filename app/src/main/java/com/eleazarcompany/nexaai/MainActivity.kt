@@ -6,6 +6,7 @@ import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -75,7 +76,7 @@ fun NexaApp() {
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var prompt by remember { mutableStateOf("") }
     var libraryQuery by remember { mutableStateOf("") }
-    var selectedTopic by remember { mutableStateOf(topics.first().first) }
+    var selectedTopic by remember { mutableStateOf("Todas") }
     var messages by remember {
         mutableStateOf(runCatching {
             val array = JSONArray(prefs.getString("messages", "[]"))
@@ -151,7 +152,12 @@ fun NexaApp() {
                     }
                     "Biblioteca" -> {
                         Text("Biblioteca NEXA", style = MaterialTheme.typography.titleLarge)
-                        Text("Área: $selectedTopic")
+                        Text("Explora por tema o busca en todas las fichas")
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (listOf("Todas") + topics.map { it.first }).forEach { area ->
+                                FilterChip(selected = selectedTopic == area, onClick = { selectedTopic = area }, label = { Text(area) })
+                            }
+                        }
                         OutlinedTextField(libraryQuery, { libraryQuery = it }, label = { Text("Buscar en la biblioteca inicial") }, modifier = Modifier.fillMaxWidth())
                         val query = normalize(libraryQuery.trim())
                         val results = starterKnowledge.filter {
@@ -190,7 +196,7 @@ fun NexaApp() {
                                 } else {
                                     "Todavía no tengo una ficha local suficiente para responder eso. Puedo buscar en la biblioteca inicial, pero el modelo de IA local aún no está integrado y no quiero inventarte una respuesta."
                                 }
-                                messages = messages + "Tú: $question" + "${nickname.ifBlank { assistantName }}: $answer"
+                                val greeting = if (userName.isNotBlank()) " ${userName.trim()}," else ""\n                                messages = messages + "Tú: $question" + "${nickname.ifBlank { assistantName }}:$greeting $answer"
                                 if (voiceEnabled && speechReady) speech.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "nexa-answer")
                                 prompt = ""
                             }
