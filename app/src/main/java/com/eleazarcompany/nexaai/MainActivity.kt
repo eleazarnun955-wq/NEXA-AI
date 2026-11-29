@@ -146,10 +146,8 @@ fun NexaApp() {
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
     var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA")?.ifBlank { "NEXA" } ?: "NEXA") }
     var assistantNickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
-    var userName by remember { mutableStateOf(prefs.getString("userName", "") ?: "") }
     var setupAssistantName by remember { mutableStateOf(assistantName) }
     var setupNickname by remember { mutableStateOf(assistantNickname) }
-    var setupUserName by remember { mutableStateOf(userName) }
     var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
@@ -180,7 +178,7 @@ fun NexaApp() {
             val array = JSONArray(prefs.getString("messages", "[]"))
             List(array.length()) { array.getString(it) }
         }.getOrDefault(emptyList()).ifEmpty {
-            listOf("$assistantName: ¡Hola! Soy tu asistente. Pregúntame lo que quieras; no necesitas elegir ningún tema.")
+            listOf("$assistantDisplayName: ¡Hola! Soy tu asistente. Pregúntame lo que quieras; no necesitas elegir ningún tema.")
         })
     }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -242,19 +240,19 @@ fun NexaApp() {
                     update = { liveResponse = it },
                     complete = { answer ->
                         val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
-                        messages = messages + "$assistantName: $cleanAnswer"
+                        messages = messages + "$assistantDisplayName: $cleanAnswer"
                         if (voiceEnabled) speech.speak(cleanAnswer, TextToSpeech.QUEUE_FLUSH, null, "nexa-reply")
                         liveResponse = ""
                         busy = false
                     },
                     failed = { error ->
-                        messages = messages + "$assistantName: Ocurrió un problema al responder: $error"
+                        messages = messages + "$assistantDisplayName: Ocurrió un problema al responder: $error"
                         liveResponse = ""
                         busy = false
                     }
                 )
             } else {
-                messages = messages + "$assistantName: Todavía estoy preparando mi cerebro local. $aiStatus"
+                messages = messages + "$assistantDisplayName: Todavía estoy preparando mi cerebro local. $aiStatus"
             }
         }
     }
@@ -289,12 +287,6 @@ fun NexaApp() {
                             label = { Text("Apodo (opcional)") },
                             singleLine = true
                         )
-                        OutlinedTextField(
-                            value = setupUserName,
-                            onValueChange = { setupUserName = it.take(30) },
-                            label = { Text("¿Cómo quieres que te llame? (opcional)") },
-                            singleLine = true
-                        )
                         Text("Apariencia y voz")
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             FilterChip(selected = selectedGender == "Mujer", onClick = { selectedGender = "Mujer" }, label = { Text("Mujer") })
@@ -305,17 +297,14 @@ fun NexaApp() {
                     TextButton(onClick = {
                         assistantName = setupAssistantName.trim().ifBlank { "NEXA" }
                         assistantNickname = setupNickname.trim()
-                        userName = setupUserName.trim()
                         prefs.edit()
                             .putString("assistantName", assistantName)
                             .putString("nickname", assistantNickname)
-                            .putString("userName", userName)
                             .putString("gender", selectedGender)
                             .putBoolean("profileSetupComplete", true)
                             .apply()
                         if (messages.size == 1 && messages.first().contains("Soy tu asistente")) {
-                            val greeting = if (userName.isNotBlank()) "¡Hola, $userName! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
-                                else "¡Hola! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
+                            val greeting = "¡Hola! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
                             messages = listOf("$assistantDisplayName: $greeting")
                         }
                         showGenderSetup = false
@@ -358,7 +347,7 @@ fun NexaApp() {
                         }
                     }
                     if (busy && liveResponse.isBlank()) {
-                        item { Text("$assistantName está pensando…", style = MaterialTheme.typography.bodySmall) }
+                        item { Text("$assistantDisplayName está pensando…", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
                 if (!aiReady) {
