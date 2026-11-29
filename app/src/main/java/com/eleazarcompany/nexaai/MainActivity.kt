@@ -80,6 +80,7 @@ private fun knowledgeArrayToJson(entries: List<Knowledge>): JSONArray = JSONArra
 }
 
 private fun parseKnowledgePack(raw: String): List<Knowledge> {
+    require(raw.length <= 5_000_000) { "El paquete supera el límite de 5 MB" }
     val root = JSONObject(raw)
     require(root.optInt("formatVersion", 0) == 1) { "Versión de paquete no compatible" }
     val array = root.getJSONArray("items")
@@ -161,8 +162,10 @@ fun NexaApp() {
                 val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                     ?: error("No se pudo abrir el archivo")
                 val imported = parseKnowledgePack(raw)
-                val existingKeys = knowledgeEntries.map { normalize(it.area + "|" + it.title) }.toSet()
-                val fresh = imported.filter { normalize(it.area + "|" + it.title) !in existingKeys }
+                val existingKeys = knowledgeEntries.map { normalize(it.area + "|" + it.title) }.toMutableSet()
+                val fresh = imported.filter { entry ->
+                    existingKeys.add(normalize(entry.area + "|" + entry.title))
+                }
                 knowledgeEntries = knowledgeEntries + fresh
                 packStatus = "Paquete importado: ${fresh.size} fichas nuevas; ${imported.size - fresh.size} repetidas."
             }
