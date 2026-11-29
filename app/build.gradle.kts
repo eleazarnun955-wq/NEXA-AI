@@ -11,11 +11,12 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v33"
+        // Unique applicationId keeps v34 installable alongside v33 and earlier releases.
+        applicationId = "com.eleazarcompany.nexaai.v34"
         minSdk = 26
         targetSdk = 35
-        versionCode = 33
-        versionName = "1.0.0-v33"
+        versionCode = 34
+        versionName = "1.0.0-v34"
     }
 
     compileOptions {
