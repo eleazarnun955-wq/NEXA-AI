@@ -47,7 +47,7 @@ private val starterKnowledge = listOf(
     Knowledge("Mundo DJ", "Mezcla armónica", "La mezcla armónica busca combinar canciones cuyas tonalidades sean compatibles. La rueda Camelot es una ayuda práctica, pero no sustituye al oído: prueba la transición y evita forzarla si las melodías chocan.", listOf("tonalidad", "armonica", "camelot", "key")),
     Knowledge("Sexualidad y salud sexual", "Consentimiento", "El consentimiento debe ser libre, informado, específico, entusiasta y reversible. Todas las personas pueden cambiar de opinión en cualquier momento. El silencio, la presión o estar incapacitado no equivalen a consentimiento.", listOf("consentimiento", "permiso", "limites", "presion")),
     Knowledge("Sexualidad y salud sexual", "Anticoncepción y prevención de ITS", "Hay distintos métodos anticonceptivos; el preservativo externo o interno ayuda a reducir el riesgo de muchas infecciones de transmisión sexual y también puede prevenir embarazos. La elección del método depende de cada persona y conviene recibir orientación sanitaria confidencial.", listOf("anticoncepcion", "condon", "preservativo", "its", "infecciones")),
-    Knowledge("Sexualidad y salud sexual", "Respuesta sexual humana", "El deseo y la excitación varían mucho entre personas y situaciones. No existe una frecuencia universal correcta para el deseo ni para los orgasmos. La comunicación, la comodidad, el consentimiento y la ausencia de dolor son importantes.", listOf("deseo", "excitacion", "orgasmo", "placer", "sexual")),
+    Knowledge("Sexualidad y salud sexual", "Respuesta sexual humana", "El deseo y la excitación varían mucho entre personas y situaciones. No existe una frecuencia universal correcta para el deseo ni para los orgasmos. La comunicación, la comodidad, el consentimiento y la ausencia de dolor son importantes.", listOf("deseo", "excitacion", "orgasmo", "placer")),
     Knowledge("Ciencia y tecnología", "Cómo funciona una contraseña segura", "Usa contraseñas largas y únicas para cada servicio; un administrador de contraseñas ayuda a crearlas y guardarlas. Activa la autenticación en dos pasos y nunca compartas códigos de acceso.", listOf("contraseña", "seguridad", "cuenta", "privacidad")),
     Knowledge("Mundo DJ", "Estructura musical y frases", "Muchas canciones de música electrónica se organizan en frases de 8, 16 o 32 compases. Cuenta las frases y prepara la entrada o salida de una pista en un punto musical lógico, como el inicio de una nueva frase.", listOf("frases", "compases", "estructura", "intro", "outro")),
     Knowledge("Mundo DJ", "Ganancia y niveles", "Ajusta la ganancia de cada canal para mantener niveles saludables y evitar que el medidor llegue constantemente a rojo. Deja margen antes del limitador y revisa el nivel de salida principal.", listOf("ganancia", "gain", "volumen", "clip", "rojo", "niveles")),
@@ -72,6 +72,29 @@ private val starterKnowledge = listOf(
 private fun normalize(value: String): String = value.lowercase()
     .replace("á", "a").replace("é", "e").replace("í", "i")
     .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
+
+private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): Knowledge? {
+    val query = normalize(question)
+    val words = query.split(Regex("[^a-z0-9]+")).filter { it.length >= 3 }.toSet()
+    if (words.isEmpty()) return null
+
+    val ranked = entries.map { entry ->
+        val title = normalize(entry.title)
+        val titleWords = title.split(Regex("[^a-z0-9]+")).filter { it.length >= 3 }.toSet()
+        val keywords = entry.keywords.map(::normalize).filter { it.length >= 3 }
+        val keywordHits = keywords.count { key ->
+            if (key.contains(" ")) query.contains(key) else key in words
+        }
+        val titleHits = titleWords.count { it in words }
+        val phraseBonus = if (query.contains(title)) 4 else 0
+        val score = keywordHits * 3 + titleHits * 2 + phraseBonus
+        entry to score
+    }.sortedByDescending { it.second }
+
+    val best = ranked.firstOrNull() ?: return null
+    val second = ranked.getOrNull(1)?.second ?: 0
+    return best.first.takeIf { best.second >= 3 && best.second > second }
+}
 
 @Composable
 fun NexaApp() {
@@ -205,10 +228,7 @@ fun NexaApp() {
                             val question = prompt.trim()
                             if (question.isNotEmpty()) {
                                 val normalized = normalize(question)
-                                val match = starterKnowledge.firstOrNull { entry ->
-                                    entry.keywords.any { normalized.contains(normalize(it)) } ||
-                                        normalized.contains(normalize(entry.title))
-                                }
+                                val match = findBestKnowledgeMatch(question, starterKnowledge)
                                 val answer = if (match != null) {
                                     "${match.title}: ${match.body}\n\nNota: esta respuesta procede de la biblioteca inicial; el modelo conversacional completo aún no está conectado."
                                 } else {
