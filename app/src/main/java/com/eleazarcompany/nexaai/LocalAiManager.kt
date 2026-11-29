@@ -8,6 +8,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -108,12 +109,18 @@ class LocalAiManager(context: Context) {
                 val active = checkNotNull(conversation) { "La IA local no está iniciada." }
                 val output = StringBuilder()
                 runBlocking {
-                    active.sendMessageAsync(prompt).collect { message ->
-                        output.append(message.toString())
-                        val snapshot = output.toString()
-                        main.post { update(snapshot) }
+                    withTimeout(90_000L) {
+                        active.sendMessageAsync(prompt).collect { message ->
+                            val chunk = message.contents.toString()
+                            if (chunk.isNotBlank()) {
+                                output.append(chunk)
+                                val snapshot = output.toString()
+                                main.post { update(snapshot) }
+                            }
+                        }
                     }
                 }
+                check(output.isNotBlank()) { "El modelo terminó sin generar texto. Revisa la compatibilidad del modelo o vuelve a intentarlo." }
                 main.post { complete(output.toString()) }
             } catch (error: Throwable) {
                 main.post { failed(error.message ?: "Falló la respuesta del modelo.") }

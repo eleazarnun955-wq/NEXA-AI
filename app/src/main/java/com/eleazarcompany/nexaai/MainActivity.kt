@@ -273,7 +273,11 @@ fun NexaApp() {
                     }
                 )
             } else {
-                messages = messages + "$assistantDisplayName: Todavía estoy preparando mi cerebro local. $aiStatus"
+                val known = findBestKnowledgeMatch(question, starterKnowledge)
+                val fallback = known?.let { "Sobre ${it.title}: ${it.body}\n\nPuedo ampliar la explicación cuando mi cerebro local termine de prepararse." }
+                    ?: "Todavía estoy preparando mi cerebro local, así que no quiero inventarte una respuesta. Estado: $aiStatus. Inténtalo de nuevo en un momento."
+                messages = messages + "$assistantDisplayName: $fallback"
+                if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-fallback")
             }
         }
     }
