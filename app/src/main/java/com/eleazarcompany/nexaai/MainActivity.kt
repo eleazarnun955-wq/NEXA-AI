@@ -144,11 +144,15 @@ private fun resolveAvatarRole(question: String): AvatarRole {
 fun NexaApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
-    val assistantName = prefs.getString("nickname", "")?.takeIf { it.isNotBlank() }
-        ?: prefs.getString("assistantName", "NEXA") ?: "NEXA"
-    val userName = prefs.getString("userName", "") ?: ""
+    var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA")?.ifBlank { "NEXA" } ?: "NEXA") }
+    var assistantNickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
+    var userName by remember { mutableStateOf(prefs.getString("userName", "") ?: "") }
+    var setupAssistantName by remember { mutableStateOf(assistantName) }
+    var setupNickname by remember { mutableStateOf(assistantNickname) }
+    var setupUserName by remember { mutableStateOf(userName) }
     var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
-    var showGenderSetup by remember { mutableStateOf(prefs.getString("gender", null) == null) }
+    var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
+    val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     val voiceEnabled = prefs.getBoolean("voice", false)
     var speechReady by remember { mutableStateOf(false) }
     val speech = remember(context) {
@@ -263,22 +267,60 @@ fun NexaApp() {
                         Text(avatarFace, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.headlineLarge)
                     }
                     Column {
-                        Text("NEXA AI", style = MaterialTheme.typography.headlineMedium)
+                        Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
         ) { padding ->
             if (showGenderSetup) {
-                AlertDialog(onDismissRequest = { }, title = { Text("Elige la apariencia de NEXA") }, text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("La apariencia y la voz intentarán respetar tu elección. La profesión cambiará automáticamente según lo que preguntes.")
+                AlertDialog(onDismissRequest = { }, title = { Text("Personaliza a tu asistente") }, text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Elige cómo quieres que se llame, ponle un apodo si quieres y selecciona su apariencia.")
+                        OutlinedTextField(
+                            value = setupAssistantName,
+                            onValueChange = { setupAssistantName = it.take(30) },
+                            label = { Text("Nombre del asistente") },
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = setupNickname,
+                            onValueChange = { setupNickname = it.take(30) },
+                            label = { Text("Apodo (opcional)") },
+                            singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = setupUserName,
+                            onValueChange = { setupUserName = it.take(30) },
+                            label = { Text("¿Cómo quieres que te llame? (opcional)") },
+                            singleLine = true
+                        )
+                        Text("Apariencia y voz")
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             FilterChip(selected = selectedGender == "Mujer", onClick = { selectedGender = "Mujer" }, label = { Text("Mujer") })
                             FilterChip(selected = selectedGender == "Hombre", onClick = { selectedGender = "Hombre" }, label = { Text("Hombre") })
                         }
                     }
-                }, confirmButton = { TextButton(onClick = { prefs.edit().putString("gender", selectedGender).apply(); showGenderSetup = false }) { Text("Continuar") } })
+                }, confirmButton = {
+                    TextButton(onClick = {
+                        assistantName = setupAssistantName.trim().ifBlank { "NEXA" }
+                        assistantNickname = setupNickname.trim()
+                        userName = setupUserName.trim()
+                        prefs.edit()
+                            .putString("assistantName", assistantName)
+                            .putString("nickname", assistantNickname)
+                            .putString("userName", userName)
+                            .putString("gender", selectedGender)
+                            .putBoolean("profileSetupComplete", true)
+                            .apply()
+                        if (messages.size == 1 && messages.first().contains("Soy tu asistente")) {
+                            val greeting = if (userName.isNotBlank()) "¡Hola, $userName! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
+                                else "¡Hola! Soy $assistantDisplayName. Pregúntame lo que quieras; no necesitas elegir ningún tema."
+                            messages = listOf("$assistantDisplayName: $greeting")
+                        }
+                        showGenderSetup = false
+                    }) { Text("Guardar y continuar") }
+                })
             }
             Column(
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp, vertical = 8.dp)
