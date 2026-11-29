@@ -162,7 +162,7 @@ fun NexaApp() {
                             Text("✦  Conversar con ${nickname.ifBlank { assistantName }}")
                         }
                         topics.forEach { (title, description) ->
-                            Card(Modifier.fillMaxWidth().padding(vertical = 4.dp), onClick = { selectedTopic = title; libraryQuery = ""; screen = "Biblioteca" }) {
+                            Card(onClick = { selectedTopic = title; libraryQuery = ""; screen = "Biblioteca" }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                                 Column(Modifier.padding(14.dp)) {
                                     Text(title, style = MaterialTheme.typography.titleMedium)
                                     Text(description, style = MaterialTheme.typography.bodySmall)
