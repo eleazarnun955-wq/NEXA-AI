@@ -202,7 +202,7 @@ fun NexaApp() {
                         OutlinedTextField(libraryQuery, { libraryQuery = it }, label = { Text("Buscar en la biblioteca inicial") }, modifier = Modifier.fillMaxWidth())
                         val query = normalize(libraryQuery.trim())
                         val results = starterKnowledge.filter {
-                            (selectedTopic == "Todas" || it.area == selectedTopic || query.isNotBlank()) &&
+                            (selectedTopic == "Todas" || it.area == selectedTopic) &&
                                 (query.isBlank() || normalize(it.title + " " + it.body + " " + it.keywords.joinToString(" ")).contains(query))
                         }
                         if (results.isEmpty()) Text("No hay una ficha inicial que coincida. La biblioteca se ampliará con paquetes de conocimiento.")
