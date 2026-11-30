@@ -19,7 +19,8 @@ Esta rama contiene una versión Android independiente (applicationId `com.eleaza
 
 - La API de reconocimiento de voz depende del proveedor instalado en el teléfono. Aunque se solicita preferencia offline, el proveedor puede requerir internet y no garantiza escucha continua.
 - La detección de nombre no equivale a identificación biométrica del propietario. El registro/verificación local de hablante requiere un modelo dedicado y pruebas de falsos positivos/negativos; no se debe presentar como terminado.
-- La respuesta conversacional completa mientras la interfaz está cerrada aún no está terminada: el servicio de voz actual confirma la activación y responde “Aquí estoy. Te escucho.”. Integrar conversación completa en segundo plano requiere mover el motor local de IA a un componente de servicio y probar memoria, consumo y ciclo de vida.
+- El servicio de voz ya procesa una pregunta después de detectar el nombre y utiliza el motor local compartido para responder por voz, incluso si la pantalla de chat no está visible, mientras Android mantenga activo el servicio. Falta validarlo en el teléfono real bajo bloqueo de pantalla, ahorro de batería y cambios entre app/servicio.
+- La activación solo funciona si el usuario inició previamente el servicio desde NEXA. No puede iniciar el micrófono de forma fiable después de que Android haya forzado la detención de la app, ni garantiza abrir automáticamente la interfaz desde un estado completamente detenido.
 - No funciona después de forzar la detención de la app desde Ajustes; el usuario debe volver a abrirla y activar la escucha.
 
 ## Build
