@@ -1,10 +1,10 @@
-name: Build NEXA AI v42 APK
+name: Build NEXA AI v43 APK
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v42-voice-reliability]
+    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v43-voice-reliability]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -20,7 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Build independent v42 debug APK
+      - name: Build independent v43 debug APK
         run: gradle --no-daemon clean assembleDebug
       - name: Verify APK artifact
         shell: bash
@@ -32,7 +32,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v42-independent-debug-apk
+          name: NEXA-AI-v43-independent-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
