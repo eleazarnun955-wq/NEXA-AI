@@ -137,7 +137,7 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
 private fun quickMathAnswer(question: String): String? {
     val q = normalize(question)
     val pattern = Regex(
-        """(?<![a-z0-9])(-?\\d+(?:[.,]\\d+)?)\\s*(multiplicado por|dividido entre|dividido por|por|entre|mas|menos|x|×|÷|\\+|-)\\s*(-?\\d+(?:[.,]\\d+)?)(?![a-z0-9])"""
+        """(?<![a-z0-9])(-?\d+(?:[.,]\d+)?)\s*(multiplicado por|dividido entre|dividido por|por|entre|mas|menos|x|×|÷|\+|-)\s*(-?\d+(?:[.,]\d+)?)(?![a-z0-9])"""
     )
     val match = pattern.find(q) ?: return null
     val leftText = match.groupValues[1].replace(',', '.')
@@ -212,6 +212,33 @@ private fun resolveAvatarRole(question: String): AvatarRole {
 fun NexaApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
+    var customKnowledge by remember {
+        mutableStateOf(runCatching {
+            parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
+        }.getOrDefault(emptyList()))
+    }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + customKnowledge.size} fichas") }
+    val allKnowledge = remember(customKnowledge) { starterKnowledge + customKnowledge }
+    val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("No se pudo abrir el archivo")
+                val incoming = parseKnowledgePack(raw)
+                val merged = (customKnowledge + incoming)
+                    .distinctBy { normalize(it.area + "|" + it.title) }
+                    .take(5000)
+                customKnowledge = merged
+                val savedPack = JSONObject()
+                    .put("formatVersion", 1)
+                    .put("items", knowledgeArrayToJson(merged))
+                prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + merged.size} fichas locales."
+            }.onFailure {
+                knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
+            }
+        }
+    }
     var assistantName by remember { mutableStateOf(prefs.getString("assistantName", "NEXA")?.ifBlank { "NEXA" } ?: "NEXA") }
     var assistantNickname by remember { mutableStateOf(prefs.getString("nickname", "") ?: "") }
     var setupAssistantName by remember { mutableStateOf(assistantName) }
@@ -372,7 +399,10 @@ fun NexaApp() {
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val instantReply = mathReply ?: greetingReply
+            val known = findBestKnowledgeMatch(question, allKnowledge)
+            val knowledgeReply = known?.let { "Sobre ${it.title}: ${it.body}" }
+            // Route deterministic and indexed local answers before waking the language model.
+            val instantReply = mathReply ?: greetingReply ?: knowledgeReply
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
@@ -398,7 +428,7 @@ fun NexaApp() {
                     }
                 )
             } else {
-                val known = findBestKnowledgeMatch(question, starterKnowledge)
+                val known = findBestKnowledgeMatch(question, allKnowledge)
                 val fallback = known?.let { "Sobre ${it.title}: ${it.body}\n\nPuedo ampliar la explicación cuando mi cerebro local termine de prepararse." }
                     ?: "Todavía estoy preparando mi cerebro local, así que no quiero inventarte una respuesta. Estado: $aiStatus. Inténtalo de nuevo en un momento."
                 messages = messages + "$assistantDisplayName: $fallback"
@@ -577,6 +607,11 @@ fun NexaApp() {
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(bottom = 6.dp)
                 )
+                TextButton(
+                    onClick = { knowledgePicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("🧠 Ampliar biblioteca local · ${allKnowledge.size} fichas") }
+                Text(knowledgeStatus, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
                 OutlinedTextField(
                     value = prompt,
                     onValueChange = { prompt = it },
