@@ -185,3 +185,8 @@ La biblioteca integrada de v58 amplía los temas base con fichas educativas de m
 - Conserva la continuidad conversacional de v58 y la biblioteca ampliada.
 - Identidad independiente: `com.eleazarcompany.nexaai.v59`, `versionCode 59`.
 - Esta síntesis compone conocimiento local recuperado; no es un modelo generativo universal y debe seguir ampliándose y validándose.
+
+
+## NEXA v60 — expansión multidisciplinaria de conocimiento
+
+Añade fichas educativas locales sobre química, física, biología, inmunología, ecosistemas, sueño, nutrición, razones y probabilidad, finanzas personales, copias de seguridad, pensamiento crítico y audio DJ. Se mantiene el razonamiento por evidencias y la continuidad de v59. Identidad independiente: `com.eleazarcompany.nexaai.v60`, `versionCode 60`. El contenido es introductorio y no sustituye asesoría médica, legal o financiera profesional.
