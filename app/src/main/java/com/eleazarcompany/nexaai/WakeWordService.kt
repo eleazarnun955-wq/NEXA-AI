@@ -268,6 +268,7 @@ class WakeWordService : Service(), RecognitionListener {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
+        if (handleVoiceShortcut(question)) return
         val history = runCatching {
             val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
             (0 until array.length()).map { array.getString(it) }.takeLast(10)
@@ -301,6 +302,45 @@ class WakeWordService : Service(), RecognitionListener {
                 speakResponse("Mi cerebro local no está listo. $error")
             }
         )
+    }
+
+    /** Local voice shortcuts that do not need to load or query the language model. */
+    private fun handleVoiceShortcut(question: String): Boolean {
+        val command = normalize(question)
+        when (command) {
+            "repite", "repite eso", "repite la respuesta", "puedes repetir" -> {
+                val previousAnswer = runCatching {
+                    val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
+                    (0 until array.length()).map { array.getString(it) }
+                        .lastOrNull { it.startsWith("NEXA: ") }
+                        ?.removePrefix("NEXA: ")
+                }.getOrNull()
+                processingQuestion = false
+                speakResponse(previousAnswer ?: "Todavía no tengo una respuesta anterior para repetir.")
+                return true
+            }
+            "borra historial de voz", "borra mi historial de voz",
+            "limpia historial de voz", "limpia mi memoria de voz" -> {
+                prefs.edit().putString("voice_messages", "[]").apply()
+                processingQuestion = false
+                speakResponse("Listo. He borrado el historial de voz guardado en este dispositivo.")
+                return true
+            }
+            "detente", "deja de escuchar", "apaga la escucha",
+            "detener escucha", "para de escuchar" -> {
+                processingQuestion = false
+                awaitingQuestion = false
+                sendStatus(false, "Escucha detenida por comando de voz.")
+                stopSelf()
+                return true
+            }
+            "que puedes hacer", "que sabes hacer", "ayuda" -> {
+                processingQuestion = false
+                speakResponse("Puedo responder preguntas, mantener el contexto de esta conversación, repetir mi última respuesta y borrar el historial de voz. También puedes detener la escucha con el comando deja de escuchar.")
+                return true
+            }
+        }
+        return false
     }
 
     private fun appendVoiceHistory(line: String) {
