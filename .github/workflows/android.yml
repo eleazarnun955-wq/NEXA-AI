@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v40-parallel]
+    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v40-memory-context]
 jobs:
   build:
     runs-on: ubuntu-24.04
