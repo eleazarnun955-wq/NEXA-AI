@@ -172,3 +172,6 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v58` (versionCode 58).
 - No descarga modelos grandes ni necesita conexión para esta recuperación.
 
 Esta versión sigue siendo un motor local de recuperación de fichas; no se presenta como un modelo generativo capaz de responder cualquier pregunta.
+
+
+La biblioteca integrada de v58 amplía los temas base con fichas educativas de matemáticas, física, biología, astronomía, clima, internet, programación, seguridad digital, historia y geografía. El contenido está pensado como referencia inicial y no sustituye fuentes especializadas ni atención profesional.
