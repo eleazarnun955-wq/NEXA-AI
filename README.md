@@ -200,3 +200,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v62` (versionCode 62).
 - Añade fundamentos de biología, física, matemáticas, redes Wi-Fi, HTTPS, pensamiento crítico, clima y finanzas personales.
 - Conserva el procesamiento rápido de cálculos y saludos, y el reconocimiento explícito de preguntas que aún no tienen evidencia suficiente.
 - Esta biblioteca es un sistema local de recuperación de conocimiento, no un modelo generativo universal ni un sustituto de asesoría médica.
+
+
+## v63 — biblioteca de sabiduría profunda
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v63` (versionCode 63). Añade 30 fichas de conocimiento práctico y especializado: técnicas de mezcla y producción DJ, audio digital, salud sexual y prevención, lectura crítica de estudios, estadística, electricidad, hardware, seguridad digital, aprendizaje, historia, finanzas y diagnóstico de problemas. Mantiene el procesamiento local y la recuperación basada en evidencias de la biblioteca; no afirma ser un modelo generativo ni inventa respuestas cuando no encuentra respaldo suficiente.
