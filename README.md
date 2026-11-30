@@ -100,3 +100,19 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v51` (versionCode 51). 
 
 ### Validación pendiente
 GitHub Actions debe completar la compilación y generar el APK. Después deben probarse instalación, escucha, funciones locales, notificaciones y restauración tras reinicio en un dispositivo Android real. El reconocimiento sin internet depende del proveedor y del paquete de idioma instalado en el teléfono.
+
+
+## v53 — NEXA BRAIN local
+Paquete Android independiente: `com.eleazarcompany.nexaai.v53` (versionCode 53).
+
+- Crea una ruta de respuesta local prioritaria: cálculos y saludos se resuelven sin iniciar el modelo de lenguaje.
+- Busca en la biblioteca local antes de invocar LiteRT-LM; las coincidencias claras contestan al instante y sin internet.
+- Corrige el patrón de reconocimiento de cifras y operadores del analizador aritmético para que detecte expresiones como `4 por 4`.
+- Permite importar paquetes de conocimiento JSON desde el teléfono y conservarlos localmente para ampliar la biblioteca sin conexión.
+- Mantiene el modelo conversacional como respaldo para preguntas abiertas, razonamiento y explicaciones que no estén cubiertas por la biblioteca.
+
+### Formato de paquetes
+Archivo JSON UTF-8 con `formatVersion: 1` y una lista `items`. Cada ficha contiene `area`, `title`, `body` y `keywords` (lista de palabras o frases). Límite de importación: 5 MB y 5000 fichas por paquete. El contenido importado se conserva en el dispositivo.
+
+### Límites
+La biblioteca inicial es una base ampliable, no una enciclopedia completa ni un modelo entrenado desde cero. Los paquetes deben ser preparados con fuentes fiables; el importador no verifica la veracidad del contenido. La respuesta del modelo local puede seguir tardando en preguntas abiertas.
