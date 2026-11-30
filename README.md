@@ -175,3 +175,13 @@ Esta versión sigue siendo un motor local de recuperación de fichas; no se pres
 
 
 La biblioteca integrada de v58 amplía los temas base con fichas educativas de matemáticas, física, biología, astronomía, clima, internet, programación, seguridad digital, historia y geografía. El contenido está pensado como referencia inicial y no sustituye fuentes especializadas ni atención profesional.
+
+
+## NEXA v59 — razonamiento local por evidencias
+
+- Mantiene el cerebro ligero, sin inferencia de modelos pesados ni conexión de red.
+- Recupera hasta tres fichas que superan umbrales de evidencia y relevancia, no solo una coincidencia.
+- Construye una respuesta con una ficha principal y hasta dos conceptos complementarios cuando también coinciden con la pregunta.
+- Conserva la continuidad conversacional de v58 y la biblioteca ampliada.
+- Identidad independiente: `com.eleazarcompany.nexaai.v59`, `versionCode 59`.
+- Esta síntesis compone conocimiento local recuperado; no es un modelo generativo universal y debe seguir ampliándose y validándose.
