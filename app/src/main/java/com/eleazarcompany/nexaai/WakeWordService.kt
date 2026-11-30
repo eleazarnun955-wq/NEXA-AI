@@ -166,7 +166,7 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onEndOfSpeech() { listening = false }
     override fun onError(error: Int) {
         listening = false
-        handler.postDelayed({ startListening() }, RETRY_MS)
+        scheduleRetry()
     }
     override fun onResults(results: android.os.Bundle?) {
         listening = false
