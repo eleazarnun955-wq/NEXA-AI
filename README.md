@@ -154,3 +154,9 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v56` (versionCode 56),
 
 ### Validación
 La compilación de GitHub Actions y las pruebas en un teléfono Android real deben completarse antes de declarar el APK listo. Esta mejora refuerza la recuperación documental local; no convierte por sí sola el motor en un modelo generativo entrenado desde cero.
+
+## v57 — recuperación contextual local
+
+Paquete independiente `com.eleazarcompany.nexaai.v57` (versionCode 57). Añade contexto a preguntas breves de seguimiento para que NEXA pueda recuperar información relacionada con la pregunta anterior sin cargar un modelo pesado. Mantiene las respuestas matemáticas y saludos rápidos como rutas prioritarias.
+
+La compilación de esta rama se valida mediante GitHub Actions; no se considera lista para instalar hasta comprobar el resultado y el APK.
