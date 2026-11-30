@@ -304,9 +304,83 @@ class WakeWordService : Service(), RecognitionListener {
         )
     }
 
+    /** Small safe arithmetic parser for offline spoken calculations. */
+    private fun evaluateArithmetic(raw: String): Double? {
+        val expression = raw.lowercase(Locale.ROOT)
+            .replace("por", "*").replace("veces", "*")
+            .replace("entre", "/").replace("dividido entre", "/")
+            .replace("mas", "+").replace("más", "+")
+            .replace("menos", "-").replace("x", "*")
+            .replace(",", ".").replace(Regex("[^0-9+*/(). -]"), "")
+            .replace(Regex("\\s+"), "")
+        if (expression.isBlank() || expression.length > 64 ||
+            !expression.any { it.isDigit() } ||
+            expression.any { it !in "0123456789.+-*/()" }) return null
+        class Parser(private val input: String) {
+            private var pos = 0
+            fun parse(): Double {
+                val value = sum()
+                if (pos != input.length || !value.isFinite()) throw IllegalArgumentException()
+                return value
+            }
+            private fun sum(): Double {
+                var value = product()
+                while (pos < input.length && (input[pos] == '+' || input[pos] == '-')) {
+                    val op = input[pos++]
+                    val next = product()
+                    value = if (op == '+') value + next else value - next
+                }
+                return value
+            }
+            private fun product(): Double {
+                var value = atom()
+                while (pos < input.length && (input[pos] == '*' || input[pos] == '/')) {
+                    val op = input[pos++]
+                    val next = atom()
+                    if (op == '/' && next == 0.0) throw ArithmeticException("división entre cero")
+                    value = if (op == '*') value * next else value / next
+                }
+                return value
+            }
+            private fun atom(): Double {
+                if (pos >= input.length) throw IllegalArgumentException()
+                if (input[pos] == '+' || input[pos] == '-') {
+                    val sign = if (input[pos++] == '-') -1.0 else 1.0
+                    return sign * atom()
+                }
+                if (input[pos] == '(') {
+                    pos++
+                    val value = sum()
+                    if (pos >= input.length || input[pos++] != ')') throw IllegalArgumentException()
+                    return value
+                }
+                val start = pos
+                while (pos < input.length && (input[pos].isDigit() || input[pos] == '.')) pos++
+                if (start == pos) throw IllegalArgumentException()
+                return input.substring(start, pos).toDouble()
+            }
+        }
+        return runCatching { Parser(expression).parse() }.getOrNull()
+    }
+
     /** Local voice shortcuts that do not need to load or query the language model. */
     private fun handleVoiceShortcut(question: String): Boolean {
         val command = normalize(question)
+        val mathText = command
+            .removePrefix("cuanto es ")
+            .removePrefix("cuanto da ")
+            .removePrefix("calcula ")
+            .removePrefix("resuelve ")
+        val looksLikeMath = mathText != command || command.matches(Regex(".*\\d.*[+*/-].*"))
+        if (looksLikeMath) {
+            val result = evaluateArithmetic(mathText)
+            processingQuestion = false
+            speakResponse(
+                if (result == null) "No pude resolver esa operación. Dime números y operaciones básicas."
+                else "El resultado es " + java.text.DecimalFormat("#,##0.####").format(result) + "."
+            )
+            return true
+        }
         when (command) {
             "repite", "repite eso", "repite la respuesta", "puedes repetir" -> {
                 val previousAnswer = runCatching {
@@ -356,6 +430,11 @@ class WakeWordService : Service(), RecognitionListener {
                 val answer = if (percent >= 0) "La batería está al $percent por ciento." else "No pude consultar el nivel de batería."
                 processingQuestion = false
                 speakResponse(answer)
+                return true
+            }
+            "cuanto es", "calcula", "haz la cuenta" -> {
+                processingQuestion = false
+                speakResponse("Dime la operación completa, por ejemplo: cuánto es doce por ocho.")
                 return true
             }
             "que puedes hacer", "que sabes hacer", "ayuda" -> {
