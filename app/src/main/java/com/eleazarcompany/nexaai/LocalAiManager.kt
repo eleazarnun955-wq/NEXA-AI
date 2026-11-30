@@ -44,15 +44,21 @@ class LocalAiManager(context: Context) {
     @Synchronized fun retain() { clientCount++ }
 
     fun release() {
-        val shouldClose = synchronized(this) {
+        val scheduleClose = synchronized(this) {
             clientCount = (clientCount - 1).coerceAtLeast(0)
             clientCount == 0
         }
-        if (shouldClose) worker.execute {
-            runCatching { conversation?.close() }
-            conversation = null
-            runCatching { engine?.close() }
-            engine = null
+        if (scheduleClose) worker.execute {
+            // Re-check on the serialized worker: the foreground activity may
+            // have released while the wake-word service is retaining the same
+            // shared engine. Do not close an engine that has a new client.
+            val stillUnused = synchronized(this) { clientCount == 0 }
+            if (stillUnused) {
+                runCatching { conversation?.close() }
+                conversation = null
+                runCatching { engine?.close() }
+                engine = null
+            }
         }
     }
 
