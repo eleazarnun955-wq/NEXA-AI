@@ -32,6 +32,7 @@ class WakeWordService : Service(), RecognitionListener {
     private var listening = false
     private var pendingReply: String? = null
     private val handler = Handler(Looper.getMainLooper())
+    private var retryDelayMs = INITIAL_RETRY_MS
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
 
     override fun onCreate() {
@@ -51,7 +52,7 @@ class WakeWordService : Service(), RecognitionListener {
             if (ttsReady && reply != null) speakWakeReply(reply)
             else if (!ttsReady && reply != null) {
                 pendingReply = null
-                handler.postDelayed({ startListening() }, RETRY_MS)
+                scheduleRetry()
             }
         }.also { engine ->
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -61,7 +62,7 @@ class WakeWordService : Service(), RecognitionListener {
                 }
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
-                    handler.postDelayed({ startListening() }, RETRY_MS)
+                    scheduleRetry()
                 }
             })
         }
@@ -108,7 +109,7 @@ class WakeWordService : Service(), RecognitionListener {
             recognizer?.startListening(request)
         }.onFailure {
             listening = false
-            handler.postDelayed({ startListening() }, RETRY_MS)
+            scheduleRetry()
         }
     }
 
@@ -129,21 +130,32 @@ class WakeWordService : Service(), RecognitionListener {
         val wakeName = wakeNames().firstOrNull { name ->
             spoken == name || spoken.startsWith("$name ") || spoken.contains(" $name ")
         }
+        retryDelayMs = INITIAL_RETRY_MS
         if (wakeName != null) {
             val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
             val reply = "Aquí estoy. Te escucho."
             if (ttsReady) speakWakeReply(reply) else pendingReply = reply
         } else {
-            handler.postDelayed({ startListening() }, RETRY_MS)
+            scheduleRetry()
         }
     }
+
+    /** Back off repeated provider errors/no-speech events to reduce battery use. */
+    private fun scheduleRetry() {
+        val delay = retryDelayMs
+        retryDelayMs = (retryDelayMs * 2L).coerceAtMost(MAX_RETRY_MS)
+        handler.removeCallbacks(restartListening)
+        handler.postDelayed(restartListening, delay)
+    }
+
+    private val restartListening = Runnable { startListening() }
 
     private fun speakWakeReply(reply: String) {
         pendingReply = null
         val result = tts?.speak(reply, TextToSpeech.QUEUE_FLUSH, null, WAKE_UTTERANCE)
         if (result == TextToSpeech.ERROR) {
-            handler.postDelayed({ startListening() }, RETRY_MS)
+            scheduleRetry()
         }
     }
 
@@ -160,7 +172,7 @@ class WakeWordService : Service(), RecognitionListener {
         listening = false
         val phrase = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
         if (!phrase.isNullOrBlank()) handleRecognized(phrase)
-        else handler.postDelayed({ startListening() }, RETRY_MS)
+        else scheduleRetry()
     }
     override fun onPartialResults(partialResults: android.os.Bundle?) {}
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
@@ -193,6 +205,7 @@ class WakeWordService : Service(), RecognitionListener {
         private const val CHANNEL_ID = "nexa_wake_listener"
         private const val NOTIFICATION_ID = 3601
         private const val WAKE_UTTERANCE = "nexa-wake"
-        private const val RETRY_MS = 1200L
+        private const val INITIAL_RETRY_MS = 1200L
+        private const val MAX_RETRY_MS = 15_000L
     }
 }
