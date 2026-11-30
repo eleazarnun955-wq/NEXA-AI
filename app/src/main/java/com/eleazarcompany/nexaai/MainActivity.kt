@@ -332,48 +332,10 @@ fun NexaApp() {
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
     val startBrainSetup: () -> Unit = {
-        aiReady = false
-        brainWorking = true
+        aiReady = true
+        brainWorking = false
         downloadProgress = 0
-        aiStatus = "Comprobando el cerebro local…"
-        if (localAi.hasModel()) {
-            aiStatus = "Iniciando cerebro local…"
-            localAi.initialize(
-                ready = {
-                    aiReady = true
-                    brainWorking = false
-                    aiStatus = "Estoy listo para conversar."
-                },
-                failed = {
-                    brainWorking = false
-                    aiStatus = "No pude iniciar el modelo: $it"
-                }
-            )
-        } else {
-            aiStatus = "Descargando el cerebro de NEXA por primera vez…"
-            localAi.download(
-                progress = { downloadProgress = it; aiStatus = "Descargando cerebro local: $it%" },
-                complete = {
-                    downloadProgress = 100
-                    aiStatus = "Modelo descargado. Preparando conversación…"
-                    localAi.initialize(
-                        ready = {
-                            aiReady = true
-                            brainWorking = false
-                            aiStatus = "Estoy listo para conversar."
-                        },
-                        failed = {
-                            brainWorking = false
-                            aiStatus = "No pude iniciar el modelo: $it"
-                        }
-                    )
-                },
-                failed = {
-                    brainWorking = false
-                    aiStatus = "No pude descargar el modelo. Revisa internet y espacio libre. Detalle: $it"
-                }
-            )
-        }
+        aiStatus = "NEXA BRAIN propio activo: respuestas locales, sin descargar ni iniciar modelos pesados."
     }
 
     LaunchedEffect(localAi) { startBrainSetup() }
@@ -406,33 +368,11 @@ fun NexaApp() {
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
-            } else if (aiReady) {
-                busy = true
-                liveResponse = ""
-                val roleContext = resolveAvatarRole(question)
-                val conversationContext = buildConversationContext(messages.dropLast(1))
-                localAi.send(
-                    prompt = "Enfoque para esta consulta: ${roleContext.instruction}\nContexto reciente de la conversación:\n$conversationContext\nPregunta actual del usuario: $question",
-                    update = { liveResponse = it },
-                    complete = { answer ->
-                        val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
-                        messages = messages + "$assistantDisplayName: $cleanAnswer"
-                        if (voiceEnabled) speech.speak(cleanAnswer, TextToSpeech.QUEUE_FLUSH, null, "nexa-reply")
-                        liveResponse = ""
-                        busy = false
-                    },
-                    failed = { error ->
-                        messages = messages + "$assistantDisplayName: Ocurrió un problema al responder: $error"
-                        liveResponse = ""
-                        busy = false
-                    }
-                )
             } else {
-                val known = findBestKnowledgeMatch(question, allKnowledge)
-                val fallback = known?.let { "Sobre ${it.title}: ${it.body}\n\nPuedo ampliar la explicación cuando mi cerebro local termine de prepararse." }
-                    ?: "Todavía estoy preparando mi cerebro local, así que no quiero inventarte una respuesta. Estado: $aiStatus. Inténtalo de nuevo en un momento."
+                val fallback = known?.let { "Sobre ${it.title}: ${it.body}" }
+                    ?: "Estoy funcionando con mi cerebro propio y respondo sin cargar modelos pesados. Todavía no tengo una ficha fiable para esa pregunta en mi biblioteca local. Puedes ampliar mi conocimiento importando un paquete JSON desde «Ampliar biblioteca local». Prefiero reconocer lo que aún no sé antes que inventarte una respuesta."
                 messages = messages + "$assistantDisplayName: $fallback"
-                if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-fallback")
+                if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
         }
     }
