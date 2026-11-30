@@ -20,3 +20,18 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v44` (versionCode 44),
 
 ## Compilación
 GitHub Actions compila y publica el APK independiente de depuración.
+
+
+## v45 — voz hablada en español optimizada
+
+Paquete Android independiente: `com.eleazarcompany.nexaai.v45` (versionCode 45), con etiqueta visible NEXA AI v45.
+
+### Mejoras
+- Configura la síntesis de voz en español de México y recurre al español general cuando el motor no ofrece esa variante.
+- Ajusta una velocidad de habla ligeramente más natural y aplica la preferencia Hombre/Mujer cuando el motor de voz expone esa información.
+- Informa en el estado de escucha si la síntesis en español está lista o si faltan datos de voz en el dispositivo.
+- Conserva el reconocimiento local preferente y la conversación de seguimiento de v44.
+
+### Límites
+- Las voces disponibles dependen de los paquetes instalados en Android.
+- La identificación biométrica del hablante y la escucha permanente con la app cerrada no se declaran implementadas.
