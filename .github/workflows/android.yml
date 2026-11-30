@@ -1,4 +1,4 @@
-name: Build NEXA AI APK
+name: Build NEXA AI v36 APK
 on:
   workflow_dispatch:
   push:
@@ -18,9 +18,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build independent v36 debug APK
+        run: gradle --no-daemon clean assembleDebug
+      - name: Verify APK artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          echo "APK generated: $APK"
+          ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-debug-apk
+          name: NEXA-AI-v36-independent-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
