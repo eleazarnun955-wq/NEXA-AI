@@ -116,3 +116,16 @@ Archivo JSON UTF-8 con `formatVersion: 1` y una lista `items`. Cada ficha contie
 
 ### Límites
 La biblioteca inicial es una base ampliable, no una enciclopedia completa ni un modelo entrenado desde cero. Los paquetes deben ser preparados con fuentes fiables; el importador no verifica la veracidad del contenido. La respuesta del modelo local puede seguir tardando en preguntas abiertas.
+
+
+## v54 — NEXA BRAIN propio y ligero
+Paquete Android independiente: `com.eleazarcompany.nexaai.v54` (versionCode 54).
+
+- Desactiva la descarga, inicialización e inferencia de LiteRT-LM/Qwen; elimina la dependencia de LiteRT-LM para reducir carga, almacenamiento y espera de arranque.
+- Activa directamente el motor local de respuestas rápidas: saludos, aritmética y recuperación de fichas de conocimiento.
+- Conserva importación de bibliotecas JSON y amplía el contenido inicial en Mundo DJ y educación sexual/salud sexual, con respuestas respetuosas, consentimiento y prevención.
+- Si no existe una coincidencia fiable, reconoce el límite en vez de inventar una respuesta.
+- Conserva notas, recordatorios, voz, activación por nombre e historial de v53.
+
+### Alcance honesto
+Este motor es una arquitectura ligera de reglas y recuperación local, no un modelo generativo entrenado desde cero ni un equivalente inmediato a un asistente de frontera. Las preguntas abiertas que no estén en la biblioteca requieren añadir contenido fiable. El proyecto queda preparado para ampliar el cerebro por módulos sin obligar a descargar un modelo pesado.
