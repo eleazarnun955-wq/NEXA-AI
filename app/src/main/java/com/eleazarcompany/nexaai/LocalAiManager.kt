@@ -26,6 +26,11 @@ class LocalAiManager(context: Context) {
         private const val MIN_MODEL_BYTES = 100_000_000L
         private const val MIN_FREE_BYTES = 550L * 1024L * 1024L
         private const val RESPONSE_TIMEOUT_MS = 90_000L
+        @Volatile private var sharedInstance: LocalAiManager? = null
+
+        fun shared(context: Context): LocalAiManager = synchronized(this) {
+            sharedInstance ?: LocalAiManager(context.applicationContext).also { sharedInstance = it }
+        }
     }
 
     private val appContext = context.applicationContext
@@ -34,6 +39,22 @@ class LocalAiManager(context: Context) {
     private val modelFile = File(File(appContext.filesDir, "models"), MODEL_NAME)
     private var engine: Engine? = null
     private var conversation: com.google.ai.edge.litertlm.Conversation? = null
+    private var clientCount = 0
+
+    @Synchronized fun retain() { clientCount++ }
+
+    fun release() {
+        val shouldClose = synchronized(this) {
+            clientCount = (clientCount - 1).coerceAtLeast(0)
+            clientCount == 0
+        }
+        if (shouldClose) worker.execute {
+            runCatching { conversation?.close() }
+            conversation = null
+            runCatching { engine?.close() }
+            engine = null
+        }
+    }
 
     fun hasModel(): Boolean = modelFile.isFile && modelFile.length() > MIN_MODEL_BYTES
 
@@ -171,13 +192,4 @@ Puedes ayudar con conocimiento general, Mundo DJ y producción musical, ciencia 
         }
     }
 
-    fun close() {
-        worker.execute {
-            runCatching { conversation?.close() }
-            conversation = null
-            runCatching { engine?.close() }
-            engine = null
-            worker.shutdown()
-        }
-    }
 }
