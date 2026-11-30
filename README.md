@@ -72,3 +72,16 @@ Comandos:
 - “NEXA, borra mis notas” para eliminar únicamente esas notas.
 
 Las notas se conservan en el almacenamiento privado de la aplicación. No se sincronizan ni se envían a servidores. Se limita la cantidad y longitud de notas para mantener el almacenamiento controlado. v48 permanece intacta y se puede instalar junto a v49.
+
+
+## v50 — recordatorios por voz sin conexión
+
+Paquete independiente `com.eleazarcompany.nexaai.v50` (versionCode 50). Añade recordatorios locales programados por voz, sin consultar el modelo de IA ni requerir internet.
+
+Ejemplos:
+- “NEXA, recuérdame tomar agua en 30 minutos”.
+- “NEXA, avísame llamar a mi mamá en 2 horas”.
+- “NEXA, lee mis recordatorios”.
+- “NEXA, cancela mis recordatorios”.
+
+Los recordatorios se programan con AlarmManager y se muestran como notificaciones locales. Android puede retrasar las alarmas no exactas para ahorrar batería; la hora es aproximada. Se requiere permiso de notificaciones para ver el aviso. No se solicitan permisos de alarma exacta ni se envían datos a servidores. Conserva v49 sin modificar.
