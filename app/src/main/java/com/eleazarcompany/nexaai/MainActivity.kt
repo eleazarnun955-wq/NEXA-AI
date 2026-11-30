@@ -1,7 +1,9 @@
 package com.eleazarcompany.nexaai
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.IntentFilter
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -181,19 +183,42 @@ fun NexaApp() {
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
+    var wakeStatus by remember { mutableStateOf(if (wakeListening) "Comprobando escucha…" else "Escucha apagada") }
+    DisposableEffect(context) {
+        val statusReceiver = object : BroadcastReceiver() {
+            override fun onReceive(receiverContext: Context?, intent: Intent?) {
+                if (intent?.action != WakeWordService.ACTION_STATUS) return
+                val active = intent.getBooleanExtra(WakeWordService.EXTRA_ACTIVE, false)
+                val message = intent.getStringExtra(WakeWordService.EXTRA_MESSAGE).orEmpty()
+                wakeListening = active
+                wakeStatus = message.ifBlank { if (active) "Escucha activa" else "Escucha apagada" }
+                prefs.edit().putBoolean("wakeListening", active).apply()
+            }
+        }
+        ContextCompat.registerReceiver(
+            context, statusReceiver, IntentFilter(WakeWordService.ACTION_STATUS),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        onDispose { runCatching { context.unregisterReceiver(statusReceiver) } }
+    }
     val startWakeService = {
+        wakeListening = false
+        wakeStatus = "Iniciando escucha…"
+        prefs.edit().putBoolean("wakeListening", false).apply()
         runCatching {
             ContextCompat.startForegroundService(context, Intent(context, WakeWordService::class.java))
-            wakeListening = true
-            prefs.edit().putBoolean("wakeListening", true).apply()
         }.onFailure {
             wakeListening = false
+            wakeStatus = "No se pudo iniciar: ${it.message ?: "revisa permisos"}"
             prefs.edit().putBoolean("wakeListening", false).apply()
         }
     }
     val microphonePermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) startWakeService() }
+    ) { granted ->
+        if (granted) startWakeService()
+        else wakeStatus = "Permiso de micrófono denegado."
+    }
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
@@ -489,6 +514,7 @@ fun NexaApp() {
                             if (wakeListening) {
                                 context.stopService(Intent(context, WakeWordService::class.java))
                                 wakeListening = false
+                                wakeStatus = "Deteniendo escucha…"
                                 prefs.edit().putBoolean("wakeListening", false).apply()
                             } else if (android.os.Build.VERSION.SDK_INT >= 33 &&
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -504,6 +530,7 @@ fun NexaApp() {
                         Text(if (wakeListening) "Detener escucha" else "Activar escucha por nombre")
                     }
                 }
+                Text(wakeStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 3.dp))
                 Text(
                     "La escucha usa un servicio visible de Android. Actívala con NEXA abierta; puedes detenerla cuando quieras.",
                     style = MaterialTheme.typography.labelSmall,
