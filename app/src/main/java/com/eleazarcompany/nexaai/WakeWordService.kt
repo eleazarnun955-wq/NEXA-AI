@@ -169,10 +169,37 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
+
+    private fun quickVoiceGreeting(question: String): String? {
+        val q = normalize(question)
+            .replace(Regex("[¿?¡!,.;]+"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        return when (q) {
+            "hola", "holaa", "hey", "hello", "hi", "que onda" ->
+                "¡Hola! 😊 Aquí estoy. ¿Qué te gustaría hacer hoy?"
+            "buenos dias", "buen dia" ->
+                "¡Muy buenos días! 😊 ¿Cómo amaneciste? Estoy aquí para ayudarte."
+            "buenas tardes" ->
+                "¡Muy buenas tardes! 😊 ¿Qué hacemos hoy?"
+            "buenas noches" ->
+                "¡Muy buenas noches! 😊 ¿En qué puedo ayudarte?"
+            "que tal", "como estas", "como esta" ->
+                "¡Muy bien y listo para conversar! 😊 ¿Cómo estás tú?"
+            else -> null
+        }
+    }
+
     private fun processQuestion(question: String) {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
+        // Keep simple greetings off the local LLM path for near-instant replies.
+        quickVoiceGreeting(question)?.let { greeting ->
+            processingQuestion = false
+            speakResponse(greeting)
+            return
+        }
         val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Pregunta: $question"
         localAi.initialize(
             ready = {
