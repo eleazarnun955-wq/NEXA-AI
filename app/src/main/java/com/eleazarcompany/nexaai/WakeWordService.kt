@@ -199,7 +199,7 @@ class WakeWordService : Service(), RecognitionListener {
             val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
             (0 until array.length()).map { array.getString(it) }.takeLast(10)
         }.getOrDefault(emptyList())
-        val conversationContext = history.joinToString("\\n").takeLast(5000)
+        val conversationContext = history.joinToString("\n").takeLast(5000)
         appendVoiceHistory("Tú: $question")
         // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
@@ -207,7 +207,7 @@ class WakeWordService : Service(), RecognitionListener {
             speakResponse(greeting)
             return
         }
-        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Contexto reciente:\\n$conversationContext\\nPregunta actual: $question"
+        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Contexto reciente:\n$conversationContext\nPregunta actual: $question"
         localAi.initialize(
             ready = {
                 localAi.send(
