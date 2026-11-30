@@ -126,17 +126,28 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
 
 
 private fun quickGreeting(question: String, name: String): String? {
-    val q = normalize(question).trim().replace(Regex("[¿?¡!,.;]+"), " ").replace(Regex("\\s+"), " ")
-    val greetings = setOf("hola", "holaa", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "que tal", "como estas", "como esta", "que onda", "hey", "hello", "hi")
+    // This path is deliberately local and synchronous: greetings never wait for LiteRT/model startup.
+    val q = normalize(question)
+        .replace(Regex("[^a-z0-9 ]"), " ")
+        .trim()
+        .replace(Regex("\\s+"), " ")
+    val words = q.split(" ").filter { it.isNotBlank() }
+    if (words.size > 6) return null
+    val compact = words.joinToString(" ")
+    val isMorning = compact == "buen dia" || compact == "buenos dias" ||
+        compact.startsWith("buen dia ") || compact.startsWith("buenos dias ")
+    val isAfternoon = compact == "buenas tardes" || compact.startsWith("buenas tardes ")
+    val isNight = compact == "buenas noches" || compact.startsWith("buenas noches ")
+    val isHello = compact in setOf("hola", "holaa", "hey", "hello", "hi", "que tal", "que onda") ||
+        compact.startsWith("hola ") || compact.startsWith("hey ")
+    val isHowAreYou = compact == "como estas" || compact == "como esta" ||
+        compact.startsWith("como estas ") || compact.startsWith("como esta ")
     return when {
-        q in greetings -> when (q) {
-            "buenos dias", "buen dia" -> "¡Muy buenos días! 😊 ¿Cómo amaneciste? Estoy aquí para ayudarte."
-            "buenas tardes" -> "¡Muy buenas tardes! 😊 ¿Qué hacemos hoy?"
-            "buenas noches" -> "¡Muy buenas noches! 😊 ¿En qué puedo ayudarte?"
-            "como estas", "como esta" -> "¡Muy bien y listo para conversar! 😊 ¿Cómo estás tú?"
-            "que tal", "que onda", "hey", "hello", "hi" -> "¡Hola! 😊 Qué gusto leerte. ¿Qué te gustaría hacer hoy?"
-            else -> "¡Hola! 😊 Soy $name. Estoy aquí para ayudarte. ¿Qué te gustaría platicar?"
-        }
+        isMorning -> "¡Muy buenos días! 😊 ¿Cómo amaneciste? Estoy aquí para ayudarte."
+        isAfternoon -> "¡Muy buenas tardes! 😊 ¿Qué hacemos hoy?"
+        isNight -> "¡Muy buenas noches! 😊 ¿En qué puedo ayudarte?"
+        isHowAreYou -> "¡Muy bien y listo para conversar! 😊 ¿Cómo estás tú?"
+        isHello -> "¡Hola! 😊 Soy $name. Qué gusto leerte. ¿Qué te gustaría hacer hoy?"
         else -> null
     }
 }
