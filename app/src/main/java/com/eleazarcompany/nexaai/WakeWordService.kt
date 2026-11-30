@@ -391,7 +391,7 @@ class WakeWordService : Service(), RecognitionListener {
             if (rawNote.isNotBlank()) {
                 val saved = savePersonalNote(rawNote)
                 processingQuestion = false
-                speakResponse(if (saved) "Listo. Guardé tu nota en este teléfono." else "No pude guardar la nota. El límite es de 100 notas.")
+                speakResponse(if (saved) "Listo. Guardé tu nota en este teléfono." else "No pude guardar la nota. Inténtalo de nuevo.")
             } else {
                 processingQuestion = false
                 speakResponse("Dime qué quieres que anote después de la palabra anota.")
@@ -401,14 +401,14 @@ class WakeWordService : Service(), RecognitionListener {
         if (command in setOf("lee mis notas", "leer mis notas", "que tengo anotado", "mis notas", "lee mis apuntes")) {
             val notes = readPersonalNotes()
             val answer = if (notes.isEmpty()) "Todavía no tienes notas guardadas." else
-                "Estas son tus notas recientes: " + notes.takeLast(5).mapIndexed { index, note -> "\${index + 1}: $note" }.joinToString(". ")
+                "Estas son tus notas recientes: " + notes.takeLast(5).mapIndexed { index, note -> "${index + 1}: $note" }.joinToString(". ")
             processingQuestion = false
             speakResponse(answer)
             return true
         }
         if (command in setOf("cuantas notas tengo", "cuantas notas hay")) {
             processingQuestion = false
-            speakResponse("Tienes \${readPersonalNotes().size} notas guardadas en este teléfono.")
+            speakResponse("Tienes ${readPersonalNotes().size} notas guardadas en este teléfono.")
             return true
         }
         if (command in setOf("borra mis notas", "borra todas mis notas", "elimina mis notas")) {
@@ -489,9 +489,8 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun savePersonalNote(note: String): Boolean = runCatching {
         val existing = readPersonalNotes()
-        if (existing.size >= 100) return false
         val updated = org.json.JSONArray()
-        existing.forEach { updated.put(it) }
+        existing.takeLast(99).forEach { updated.put(it) }
         updated.put(note.trim().take(500))
         prefs.edit().putString("personal_notes", updated.toString()).apply()
         true
