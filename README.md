@@ -190,3 +190,13 @@ La biblioteca integrada de v58 amplía los temas base con fichas educativas de m
 ## NEXA v60 — expansión multidisciplinaria de conocimiento
 
 Añade fichas educativas locales sobre química, física, biología, inmunología, ecosistemas, sueño, nutrición, razones y probabilidad, finanzas personales, copias de seguridad, pensamiento crítico y audio DJ. Se mantiene el razonamiento por evidencias y la continuidad de v59. Identidad independiente: `com.eleazarcompany.nexaai.v60`, `versionCode 60`. El contenido es introductorio y no sustituye asesoría médica, legal o financiera profesional.
+
+
+## v62 — biblioteca de conocimiento experto
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v62` (versionCode 62).
+- Amplía la biblioteca local con fichas de producción y audio DJ, compases irregulares, fase, limitación, sidechain, MIDI y formatos.
+- Refuerza información educativa de salud sexual: anticoncepción, prevención del VIH, PrEP/PEP, VPH, vacunas, consentimiento y efectos de medicamentos.
+- Añade fundamentos de biología, física, matemáticas, redes Wi-Fi, HTTPS, pensamiento crítico, clima y finanzas personales.
+- Conserva el procesamiento rápido de cálculos y saludos, y el reconocimiento explícito de preguntas que aún no tienen evidencia suficiente.
+- Esta biblioteca es un sistema local de recuperación de conocimiento, no un modelo generativo universal ni un sustituto de asesoría médica.
