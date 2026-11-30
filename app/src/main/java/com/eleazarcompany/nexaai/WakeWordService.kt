@@ -381,6 +381,41 @@ class WakeWordService : Service(), RecognitionListener {
             )
             return true
         }
+        // Local reminders: approximate alarms avoid the special exact-alarm permission.
+        val reminderMatch = Regex("^(recuerdame|avisame|recuerda)\\s+(.+?)\\s+en\\s+(\\d{1,4})\\s+(minuto|minutos|hora|horas)$").matchEntire(command)
+        if (reminderMatch != null) {
+            val label = reminderMatch.groupValues[2].trim()
+            val amount = reminderMatch.groupValues[3].toIntOrNull() ?: 0
+            val unit = reminderMatch.groupValues[4]
+            val minutes = if (unit.startsWith("hora")) amount * 60 else amount
+            val scheduled = label.isNotBlank() && minutes in 1..10080 && scheduleReminder(label, minutes)
+            processingQuestion = false
+            speakResponse(if (scheduled) "Listo. Programé tu recordatorio para dentro de " + minutes + " minutos aproximadamente."
+                else "No pude programarlo. Dime, por ejemplo: recuérdame tomar agua en 20 minutos. El límite es de siete días.")
+            return true
+        }
+        if (command in setOf("lee mis recordatorios", "leer mis recordatorios", "que recordatorios tengo", "mis recordatorios")) {
+            val reminders = readScheduledReminders()
+            val answer = if (reminders.isEmpty()) "No tienes recordatorios pendientes."
+                else "Tienes " + reminders.size + " recordatorios. " + reminders.take(5).mapIndexed { index, item ->
+                    (index + 1).toString() + ": " + item.second + ", " +
+                        java.text.SimpleDateFormat("EEE d MMM, HH:mm", Locale("es", "MX")).format(java.util.Date(item.first))
+                }.joinToString(". ")
+            processingQuestion = false
+            speakResponse(answer)
+            return true
+        }
+        if (command in setOf("cuantos recordatorios tengo", "cuantos recordatorios hay")) {
+            processingQuestion = false
+            speakResponse("Tienes " + readScheduledReminders().size + " recordatorios pendientes.")
+            return true
+        }
+        if (command in setOf("cancela mis recordatorios", "borra mis recordatorios", "elimina mis recordatorios")) {
+            cancelAllReminders()
+            processingQuestion = false
+            speakResponse("Listo. Cancelé todos tus recordatorios pendientes.")
+            return true
+        }
         // Private on-device notes: these commands do not initialize or query the language model.
         val notePrefixes = listOf("anota ", "guarda nota ", "recuerda que ")
         val normalizedPrefix = notePrefixes.firstOrNull { command.startsWith(it) }
@@ -475,11 +510,60 @@ class WakeWordService : Service(), RecognitionListener {
             }
             "que puedes hacer", "que sabes hacer", "ayuda" -> {
                 processingQuestion = false
-                speakResponse("Puedo responder preguntas, guardar notas diciendo anota, leer tus notas, repetir mi última respuesta y borrar el historial de voz. También puedes detener la escucha con el comando deja de escuchar.")
+                speakResponse("Puedo responder preguntas, guardar y leer notas, programar recordatorios por voz, consultar la hora y la batería, hacer cálculos, repetir mi última respuesta y detener la escucha.")
                 return true
             }
         }
         return false
+    }
+
+    private fun scheduleReminder(label: String, minutes: Int): Boolean = runCatching {
+        val triggerAt = System.currentTimeMillis() + minutes.toLong() * 60_000L
+        val id = (System.currentTimeMillis() and 0x7fffffff).toInt().coerceAtLeast(1)
+        val intent = Intent(this, ReminderReceiver::class.java)
+            .putExtra(ReminderReceiver.EXTRA_ID, id)
+            .putExtra(ReminderReceiver.EXTRA_TEXT, label.take(240))
+        val pending = android.app.PendingIntent.getBroadcast(
+            this, id, intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        val alarm = getSystemService(android.app.AlarmManager::class.java)
+        alarm.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, pending)
+        val array = org.json.JSONArray(prefs.getString("scheduled_reminders", "[]"))
+        array.put(org.json.JSONObject().put("id", id).put("text", label.take(240)).put("at", triggerAt))
+        prefs.edit().putString("scheduled_reminders", array.toString()).apply()
+        true
+    }.getOrDefault(false)
+
+    private fun readScheduledReminders(): List<Pair<Long, String>> = runCatching {
+        val array = org.json.JSONArray(prefs.getString("scheduled_reminders", "[]"))
+        val now = System.currentTimeMillis()
+        (0 until array.length()).mapNotNull { index ->
+            val item = array.getJSONObject(index)
+            val at = item.optLong("at", 0L)
+            if (at > now) at to item.optString("text") else null
+        }.sortedBy { it.first }
+    }.getOrDefault(emptyList())
+
+    private fun cancelAllReminders() {
+        runCatching {
+            val array = org.json.JSONArray(prefs.getString("scheduled_reminders", "[]"))
+            val alarm = getSystemService(android.app.AlarmManager::class.java)
+            for (index in 0 until array.length()) {
+                val id = array.getJSONObject(index).optInt("id", 0)
+                if (id == 0) continue
+                val intent = Intent(this, ReminderReceiver::class.java)
+                val pending = android.app.PendingIntent.getBroadcast(
+                    this, id, intent,
+                    android.app.PendingIntent.FLAG_NO_CREATE or android.app.PendingIntent.FLAG_IMMUTABLE
+                )
+                if (pending != null) {
+                    alarm.cancel(pending)
+                    pending.cancel()
+                }
+            }
+            prefs.edit().putString("scheduled_reminders", "[]").apply()
+        }
     }
 
     private fun readPersonalNotes(): List<String> = runCatching {
