@@ -210,7 +210,7 @@ fun NexaApp() {
     }
     DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
 
-    val localAi = remember(context) { LocalAiManager(context) }
+    val localAi = remember(context) { LocalAiManager.shared(context).also { it.retain() } }
     var aiReady by remember { mutableStateOf(false) }
     var brainWorking by remember { mutableStateOf(true) }
     var aiStatus by remember { mutableStateOf("Preparando tu asistente…") }
@@ -231,7 +231,7 @@ fun NexaApp() {
     val avatarRole = remember(latestQuestion) { resolveAvatarRole(latestQuestion) }
     val avatarFace = if (selectedGender == "Hombre") avatarRole.male else avatarRole.female
 
-    DisposableEffect(localAi) { onDispose { localAi.close() } }
+    DisposableEffect(localAi) { onDispose { localAi.release() } }
 
     val startBrainSetup: () -> Unit = {
         aiReady = false
