@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
+import java.math.BigDecimal
+import java.math.RoundingMode
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,6 +132,43 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
     return best.first.takeIf { best.second >= 3 && best.second > second }
 }
 
+
+/** Answers basic arithmetic locally, without starting LiteRT inference. */
+private fun quickMathAnswer(question: String): String? {
+    val q = normalize(question)
+    val pattern = Regex(
+        """(?<![a-z0-9])(-?\\d+(?:[.,]\\d+)?)\\s*(multiplicado por|dividido entre|dividido por|por|entre|mas|menos|x|×|÷|\\+|-)\\s*(-?\\d+(?:[.,]\\d+)?)(?![a-z0-9])"""
+    )
+    val match = pattern.find(q) ?: return null
+    val leftText = match.groupValues[1].replace(',', '.')
+    val operator = match.groupValues[2]
+    val rightText = match.groupValues[3].replace(',', '.')
+    return try {
+        val left = BigDecimal(leftText)
+        val right = BigDecimal(rightText)
+        val result = when (operator) {
+            "por", "x", "×", "multiplicado por" -> left.multiply(right)
+            "mas", "+" -> left.add(right)
+            "menos", "-" -> left.subtract(right)
+            "entre", "÷", "dividido entre", "dividido por" -> {
+                if (right.compareTo(BigDecimal.ZERO) == 0) return "No se puede dividir entre cero."
+                left.divide(right, 8, RoundingMode.HALF_UP)
+            }
+            else -> return null
+        }.stripTrailingZeros().toPlainString()
+        val symbol = when (operator) {
+            "por", "x", "×", "multiplicado por" -> "×"
+            "mas", "+" -> "+"
+            "menos", "-" -> "−"
+            else -> "÷"
+        }
+        "${left.stripTrailingZeros().toPlainString()} $symbol ${right.stripTrailingZeros().toPlainString()} = $result."
+    } catch (_: NumberFormatException) {
+        null
+    } catch (_: ArithmeticException) {
+        null
+    }
+}
 
 private fun quickGreeting(question: String, name: String): String? {
     val q = normalize(question).trim().replace(Regex("[¿?¡!,.;]+"), " ").replace(Regex("\\s+"), " ")
@@ -331,10 +370,12 @@ fun NexaApp() {
         if (question.isNotEmpty() && !busy) {
             messages = messages + "Tú: $question"
             prompt = ""
+            val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            if (greetingReply != null) {
-                messages = messages + "$assistantDisplayName: $greetingReply"
-                if (voiceEnabled && speechReady) speech.speak(greetingReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-greeting")
+            val instantReply = mathReply ?: greetingReply
+            if (instantReply != null) {
+                messages = messages + "$assistantDisplayName: $instantReply"
+                if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
