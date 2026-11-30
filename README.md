@@ -129,3 +129,16 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v54` (versionCode 54).
 
 ### Alcance honesto
 Este motor es una arquitectura ligera de reglas y recuperación local, no un modelo generativo entrenado desde cero ni un equivalente inmediato a un asistente de frontera. Las preguntas abiertas que no estén en la biblioteca requieren añadir contenido fiable. El proyecto queda preparado para ampliar el cerebro por módulos sin obligar a descargar un modelo pesado.
+
+
+## v55 — biblioteca local ampliada
+Paquete Android independiente: `com.eleazarcompany.nexaai.v55` (versionCode 55), derivado de v54 sin modificar las versiones anteriores.
+
+- Amplía la biblioteca integrada con fichas prácticas sobre técnicas y equipos DJ, preparación de sets, audio, producción y derechos musicales.
+- Añade educación sexual y salud íntima: consentimiento, privacidad, anatomía, anticoncepción, ITS, PrEP/PEP, embarazo, menstruación, menopausia, dolor y comunicación.
+- Añade fundamentos de seguridad eléctrica, evaluación de fuentes y resolución de problemas.
+- Todo el contenido inicial se consulta sin internet y sin cargar modelos pesados; las bibliotecas JSON del usuario se conservan e importan como antes.
+- La búsqueda local clasifica coincidencias por título y palabras clave; cuando no encuentra una ficha suficientemente clara, NEXA reconoce el límite en vez de inventar una respuesta.
+
+### Límites y validación
+La biblioteca ampliada no equivale a una enciclopedia completa ni a un modelo generativo entrenado desde cero. La información de salud es educativa y no sustituye diagnóstico, tratamiento ni atención urgente. La compilación y las pruebas de instalación deben completarse en GitHub Actions antes de considerar el APK listo para instalar.
