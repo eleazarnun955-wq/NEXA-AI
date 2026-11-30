@@ -59,3 +59,16 @@ Paquete independiente `com.eleazarcompany.nexaai.v47` (versionCode 47). Añade c
 ## v48 — calculadora por voz sin conexión
 
 Paquete independiente `com.eleazarcompany.nexaai.v48` (versionCode 48). Agrega un analizador aritmético local y seguro para operaciones básicas con suma, resta, multiplicación, división y paréntesis. Las operaciones se resuelven en el dispositivo sin cargar el modelo ni usar internet. Conserva los comandos locales de v46 y v47.
+
+
+## v49 — notas personales por voz sin conexión
+
+Paquete independiente `com.eleazarcompany.nexaai.v49` (versionCode 49). Añade una memoria práctica de notas personales guardadas localmente en el teléfono y accesibles mediante comandos de voz, sin cargar el modelo de IA ni necesitar internet.
+
+Comandos:
+- “NEXA, anota …” o “NEXA, recuerda que …” para guardar una nota.
+- “NEXA, lee mis notas” para escuchar las notas recientes.
+- “NEXA, ¿cuántas notas tengo?” para consultar el total.
+- “NEXA, borra mis notas” para eliminar únicamente esas notas.
+
+Las notas se conservan en el almacenamiento privado de la aplicación. No se sincronizan ni se envían a servidores. Se limita la cantidad y longitud de notas para mantener el almacenamiento controlado. v48 permanece intacta y se puede instalar junto a v49.
