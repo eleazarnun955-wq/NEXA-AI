@@ -54,3 +54,8 @@ Los comandos se procesan localmente. La activación y escucha siguen sujetas a p
 ## v47 — respuestas locales rápidas
 
 Paquete independiente `com.eleazarcompany.nexaai.v47` (versionCode 47). Añade comandos de voz locales para consultar hora, fecha y nivel de batería del dispositivo sin cargar el modelo de IA ni necesitar internet. Conserva los atajos de voz y mejoras de español de versiones anteriores.
+
+
+## v48 — calculadora por voz sin conexión
+
+Paquete independiente `com.eleazarcompany.nexaai.v48` (versionCode 48). Agrega un analizador aritmético local y seguro para operaciones básicas con suma, resta, multiplicación, división y paréntesis. Las operaciones se resuelven en el dispositivo sin cargar el modelo ni usar internet. Conserva los comandos locales de v46 y v47.
