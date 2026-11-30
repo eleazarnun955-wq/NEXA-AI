@@ -499,8 +499,7 @@ fun NexaApp() {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
             } else {
-                val fallback = known?.let { "Sobre ${it.title}: ${it.body}" }
-                    ?: "Estoy funcionando con mi cerebro propio y respondo sin cargar modelos pesados. Todavía no tengo una ficha fiable para esa pregunta en mi biblioteca local. Puedes ampliar mi conocimiento importando un paquete JSON desde «Ampliar biblioteca local». Prefiero reconocer lo que aún no sé antes que inventarte una respuesta."
+                val fallback = "Estoy funcionando con mi cerebro propio y respondo sin cargar modelos pesados. Todavía no tengo información suficientemente fiable para esa pregunta en mi biblioteca local. Puedes ampliar mi conocimiento importando un paquete JSON desde «Ampliar biblioteca local». Prefiero reconocer lo que aún no sé antes que inventarte una respuesta."
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
