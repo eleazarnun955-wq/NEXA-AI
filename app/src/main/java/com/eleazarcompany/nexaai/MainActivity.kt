@@ -142,26 +142,59 @@ private fun normalize(value: String): String = value.lowercase()
     .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
 
 private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): Knowledge? {
-    val query = normalize(question)
-    val words = query.split(Regex("[^a-z0-9]+")).filter { it.length >= 3 }.toSet()
-    if (words.isEmpty()) return null
+    // Lightweight local retrieval: rank title, curated keywords and body terms.
+    // No network, embeddings, model download or heavyweight inference is required.
+    val stopWords = setOf(
+        "que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para",
+        "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al",
+        "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te",
+        "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero",
+        "saber", "puedes", "podrias", "favor", "porfa", "porfavor"
+    )
+    fun tokens(value: String): Set<String> =
+        normalize(value).split(Regex("[^a-z0-9]+"))
+            .filter { it.length >= 3 && it !in stopWords }.toSet()
 
-    val ranked = entries.map { entry ->
+    val query = normalize(question)
+    val queryTokens = tokens(question)
+    if (queryTokens.isEmpty()) return null
+
+    val documentTokens = entries.map { entry ->
+        tokens(entry.title + " " + entry.body + " " + entry.keywords.joinToString(" "))
+    }
+    val documentFrequency = queryTokens.associateWith { token ->
+        documentTokens.count { token in it }
+    }
+    fun idf(token: String): Double {
+        val df = documentFrequency[token] ?: 0
+        return kotlin.math.ln(1.0 + (entries.size - df + 0.5) / (df + 0.5))
+    }
+
+    val ranked = entries.mapIndexed { index, entry ->
         val title = normalize(entry.title)
-        val titleWords = title.split(Regex("[^a-z0-9]+")).filter { it.length >= 3 }.toSet()
-        val keywords = entry.keywords.map(::normalize).filter { it.length >= 3 }
-        val keywordHits = keywords.count { key ->
-            if (key.contains(" ")) query.contains(key) else key in words
-        }
-        val titleHits = titleWords.count { it in words }
-        val phraseBonus = if (query.contains(title)) 4 else 0
-        val score = keywordHits * 3 + titleHits * 2 + phraseBonus
-        entry to score
+        val titleTokens = tokens(entry.title)
+        val keywordTexts = entry.keywords.map(::normalize)
+        val keywordTokens = tokens(entry.keywords.joinToString(" "))
+        val bodyTokens = tokens(entry.body)
+        val matched = queryTokens.count { it in titleTokens || it in keywordTokens || it in bodyTokens }
+        val titleScore = queryTokens.filter { it in titleTokens }.sumOf { idf(it) * 4.0 }
+        val keywordScore = queryTokens.filter { it in keywordTokens }.sumOf { idf(it) * 4.5 }
+        val bodyScore = queryTokens.filter { it in bodyTokens }.sumOf { idf(it) * 0.65 }
+        val exactTitle = query.contains(title) || (title.isNotBlank() && title in query)
+        val exactKeyword = keywordTexts.any { key -> key.length >= 4 && query.contains(key) }
+        val phraseBonus = (if (exactTitle) 9.0 else 0.0) + (if (exactKeyword) 6.0 else 0.0)
+        val coverage = matched.toDouble() / queryTokens.size
+        val score = (titleScore + keywordScore + bodyScore + phraseBonus) * (0.55 + 0.45 * coverage)
+        Triple(entry, score, coverage)
     }.sortedByDescending { it.second }
 
     val best = ranked.firstOrNull() ?: return null
-    val second = ranked.getOrNull(1)?.second ?: 0
-    return best.first.takeIf { best.second >= 3 && best.second > second }
+    val secondScore = ranked.getOrNull(1)?.second ?: 0.0
+    val confidentPhrase = query.contains(normalize(best.first.title)) ||
+        best.first.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
+    val hasEnoughEvidence = best.second >= 4.0 && best.third >= 0.34
+    val clearlyBest = best.second >= secondScore + 1.0 || best.second >= secondScore * 1.18
+    return best.first.takeIf { hasEnoughEvidence && (clearlyBest || confidentPhrase) }
 }
 
 
