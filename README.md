@@ -142,3 +142,15 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v55` (versionCode 55),
 
 ### Límites y validación
 La biblioteca ampliada no equivale a una enciclopedia completa ni a un modelo generativo entrenado desde cero. La información de salud es educativa y no sustituye diagnóstico, tratamiento ni atención urgente. La compilación y las pruebas de instalación deben completarse en GitHub Actions antes de considerar el APK listo para instalar.
+
+
+## v56 — recuperación local de conocimiento mejorada
+Paquete Android independiente: `com.eleazarcompany.nexaai.v56` (versionCode 56), derivado de v55 sin modificar versiones anteriores.
+
+- Mejora la búsqueda local para considerar títulos, palabras clave y contenido de cada ficha, no solo coincidencias exactas de palabras clave.
+- Reduce palabras de relleno frecuentes en español y pondera términos más distintivos para mejorar la selección del conocimiento pertinente.
+- Exige evidencia y una diferencia razonable entre resultados; cuando la pregunta es ambigua o la biblioteca no contiene información suficiente, NEXA evita presentar una coincidencia débil como respuesta segura.
+- Mantiene el funcionamiento sin internet, el motor ligero, la importación de paquetes JSON, la biblioteca DJ y educación sexual, y el identificador de paquete independiente.
+
+### Validación
+La compilación de GitHub Actions y las pruebas en un teléfono Android real deben completarse antes de declarar el APK listo. Esta mejora refuerza la recuperación documental local; no convierte por sí sola el motor en un modelo generativo entrenado desde cero.
