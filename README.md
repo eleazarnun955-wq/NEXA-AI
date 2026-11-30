@@ -49,3 +49,8 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v46` (versionCode 46).
 - Conserva español de México en voz TTS y reconocimiento local preferente de v44/v45.
 
 Los comandos se procesan localmente. La activación y escucha siguen sujetas a permisos y restricciones de Android.
+
+
+## v47 — respuestas locales rápidas
+
+Paquete independiente `com.eleazarcompany.nexaai.v47` (versionCode 47). Añade comandos de voz locales para consultar hora, fecha y nivel de batería del dispositivo sin cargar el modelo de IA ni necesitar internet. Conserva los atajos de voz y mejoras de español de versiones anteriores.
