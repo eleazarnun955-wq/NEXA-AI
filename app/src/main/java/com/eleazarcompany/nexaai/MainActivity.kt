@@ -1,12 +1,16 @@
 package com.eleazarcompany.nexaai
 
+import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -169,6 +173,29 @@ fun NexaApp() {
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
+    var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
+    val startWakeService = {
+        runCatching {
+            ContextCompat.startForegroundService(context, Intent(context, WakeWordService::class.java))
+            wakeListening = true
+            prefs.edit().putBoolean("wakeListening", true).apply()
+        }.onFailure {
+            wakeListening = false
+            prefs.edit().putBoolean("wakeListening", false).apply()
+        }
+    }
+    val microphonePermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) startWakeService() }
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startWakeService()
+        } else {
+            microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
     var speechReady by remember { mutableStateOf(false) }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
@@ -424,6 +451,36 @@ fun NexaApp() {
                         }
                     }
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = {
+                            if (wakeListening) {
+                                context.stopService(Intent(context, WakeWordService::class.java))
+                                wakeListening = false
+                                prefs.edit().putBoolean("wakeListening", false).apply()
+                            } else if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                startWakeService()
+                            } else {
+                                microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(if (wakeListening) "Detener escucha" else "Activar escucha por nombre")
+                    }
+                }
+                Text(
+                    "La escucha usa un servicio visible de Android. Actívala con NEXA abierta; puedes detenerla cuando quieras.",
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(bottom = 6.dp)
+                )
                 OutlinedTextField(
                     value = prompt,
                     onValueChange = { prompt = it },
