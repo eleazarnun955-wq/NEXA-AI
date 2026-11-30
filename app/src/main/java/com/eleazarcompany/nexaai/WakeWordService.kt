@@ -55,12 +55,18 @@ class WakeWordService : Service(), RecognitionListener {
         prefs.edit().putBoolean("wakeListening", true).apply()
         sendStatus(true, "Escucha activa. Di el nombre que configuraste.")
         tts = TextToSpeech(this) { status ->
-            ttsReady = status == TextToSpeech.SUCCESS
-            val reply = pendingReply
-            if (ttsReady && reply != null) speakWakeReply(reply)
-            else if (!ttsReady && reply != null) {
-                pendingReply = null
-                scheduleRetry()
+            val engine = tts
+            ttsReady = status == TextToSpeech.SUCCESS && engine != null && configureSpanishVoice(engine)
+            if (ttsReady) {
+                sendStatus(true, "Voz en español preparada.")
+                val reply = pendingReply
+                if (reply != null) speakWakeReply(reply)
+            } else {
+                sendStatus(true, "El motor de voz en español no está disponible; revisa los datos de voz del teléfono.")
+                if (pendingReply != null) {
+                    pendingReply = null
+                    scheduleRetry()
+                }
             }
         }.also { engine ->
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -111,6 +117,29 @@ class WakeWordService : Service(), RecognitionListener {
             return START_NOT_STICKY
         }
         return START_STICKY
+    }
+
+    /** Configure Spanish (Mexico) TTS, falling back to generic Spanish if needed. */
+    private fun configureSpanishVoice(engine: TextToSpeech): Boolean {
+        val mexicanSpanish = Locale("es", "MX")
+        var languageStatus = engine.setLanguage(mexicanSpanish)
+        if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
+            languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
+            languageStatus = engine.setLanguage(Locale("es"))
+        }
+        if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
+            languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) return false
+
+        engine.setSpeechRate(0.96f)
+        engine.setPitch(1.0f)
+        val wantedGender = prefs.getString("gender", "Mujer")
+            .orEmpty().let { if (it.equals("Hombre", true)) "male" else "female" }
+        val spanishVoice = engine.voices?.firstOrNull { voice ->
+            voice.locale.language == "es" &&
+                voice.features.any { it.contains("gender=$wantedGender", ignoreCase = true) }
+        }
+        if (spanishVoice != null) runCatching { engine.voice = spanishVoice }
+        return true
     }
 
     private fun sendStatus(active: Boolean, message: String) {
