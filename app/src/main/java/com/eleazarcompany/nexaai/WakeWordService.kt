@@ -159,8 +159,20 @@ class WakeWordService : Service(), RecognitionListener {
         if (wakeName != null) {
             val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
-            val reply = "Aquí estoy. Te escucho."
-            if (ttsReady) speakWakeReply(reply) else pendingReply = reply
+            // If the user says "NEXA, ¿qué hora es?" in one breath, keep the
+            // command instead of throwing it away and asking them to repeat it.
+            val namePosition = spoken.indexOf(wakeName)
+            val command = spoken.substring(namePosition + wakeName.length)
+                .trim()
+                .removePrefix("oye ")
+                .removePrefix("por favor ")
+                .trim()
+            if (command.length >= 2) {
+                processQuestion(command)
+            } else {
+                val reply = "Aquí estoy. Te escucho."
+                if (ttsReady) speakWakeReply(reply) else pendingReply = reply
+            }
         } else {
             scheduleRetry()
         }
@@ -262,13 +274,20 @@ class WakeWordService : Service(), RecognitionListener {
         if (result == TextToSpeech.ERROR) scheduleRetry()
     }
 
-    override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true }
+    override fun onReadyForSpeech(params: android.os.Bundle?) {
+        listening = true
+        retryDelayMs = INITIAL_RETRY_MS
+        sendStatus(true, "Reconocimiento listo. Di el nombre de NEXA para activarla.")
+    }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
     override fun onBufferReceived(buffer: ByteArray?) {}
     override fun onEndOfSpeech() { listening = false }
     override fun onError(error: Int) {
         listening = false
+        if (retryDelayMs == INITIAL_RETRY_MS) {
+            sendStatus(true, "El servicio sigue activo, pero el proveedor de voz falló (código $error). Reintentando…")
+        }
         scheduleRetry()
     }
     override fun onResults(results: android.os.Bundle?) {
