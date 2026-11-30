@@ -85,3 +85,18 @@ Ejemplos:
 - “NEXA, cancela mis recordatorios”.
 
 Los recordatorios se programan con AlarmManager y se muestran como notificaciones locales. Android puede retrasar las alarmas no exactas para ahorrar batería; la hora es aproximada. Se requiere permiso de notificaciones para ver el aviso. No se solicitan permisos de alarma exacta ni se envían datos a servidores. Conserva v49 sin modificar.
+
+
+
+## v51 — estabilidad y recuperación de recordatorios
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v51` (versionCode 51). Conserva las funciones de voz, reconocimiento preferentemente local, nombre de activación configurable, respuestas sin conexión, calculadora, notas y recordatorios de v50.
+
+### Mejora de esta versión
+- Restaura los recordatorios locales pendientes después de reiniciar el teléfono o actualizar NEXA, usando los datos guardados en el almacenamiento privado.
+- Mantiene alarmas aproximadas para no solicitar el permiso especial de alarmas exactas.
+- La escucha por micrófono sigue siendo voluntaria y debe iniciarse desde la app visible; Android no permite garantizar escucha permanente o reinicio automático del micrófono en segundo plano.
+- La identificación biométrica del hablante no se activa en esta compilación: requiere un modelo de verificación de voz dedicado, inscripción explícita y pruebas contra falsos positivos. No se simula con una simple coincidencia de palabras.
+
+### Validación pendiente
+GitHub Actions debe completar la compilación y generar el APK. Después deben probarse instalación, escucha, funciones locales, notificaciones y restauración tras reinicio en un dispositivo Android real. El reconocimiento sin internet depende del proveedor y del paquete de idioma instalado en el teléfono.
