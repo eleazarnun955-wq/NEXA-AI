@@ -2,7 +2,7 @@ name: Build NEXA AI v37 APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, nexa-v37-voice-assistant]
+    branches: [main, nexa-v36-voice-assistant, nexa-v37-voice-efficiency]
 jobs:
   build:
     runs-on: ubuntu-24.04
