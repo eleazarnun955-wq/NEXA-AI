@@ -381,6 +381,42 @@ class WakeWordService : Service(), RecognitionListener {
             )
             return true
         }
+        // Private on-device notes: these commands do not initialize or query the language model.
+        val notePrefixes = listOf("anota ", "guarda nota ", "recuerda que ")
+        val normalizedPrefix = notePrefixes.firstOrNull { command.startsWith(it) }
+        if (normalizedPrefix != null) {
+            val rawNote = question.trim().replace(
+                Regex("(?i)^(anota|guarda\\s+nota|recuerda\\s+que)\\s*[:,]?\\s*"), ""
+            ).trim()
+            if (rawNote.isNotBlank()) {
+                val saved = savePersonalNote(rawNote)
+                processingQuestion = false
+                speakResponse(if (saved) "Listo. Guardé tu nota en este teléfono." else "No pude guardar la nota. El límite es de 100 notas.")
+            } else {
+                processingQuestion = false
+                speakResponse("Dime qué quieres que anote después de la palabra anota.")
+            }
+            return true
+        }
+        if (command in setOf("lee mis notas", "leer mis notas", "que tengo anotado", "mis notas", "lee mis apuntes")) {
+            val notes = readPersonalNotes()
+            val answer = if (notes.isEmpty()) "Todavía no tienes notas guardadas." else
+                "Estas son tus notas recientes: " + notes.takeLast(5).mapIndexed { index, note -> "\${index + 1}: $note" }.joinToString(". ")
+            processingQuestion = false
+            speakResponse(answer)
+            return true
+        }
+        if (command in setOf("cuantas notas tengo", "cuantas notas hay")) {
+            processingQuestion = false
+            speakResponse("Tienes \${readPersonalNotes().size} notas guardadas en este teléfono.")
+            return true
+        }
+        if (command in setOf("borra mis notas", "borra todas mis notas", "elimina mis notas")) {
+            prefs.edit().remove("personal_notes").apply()
+            processingQuestion = false
+            speakResponse("Listo. Borré tus notas personales de este teléfono.")
+            return true
+        }
         when (command) {
             "repite", "repite eso", "repite la respuesta", "puedes repetir" -> {
                 val previousAnswer = runCatching {
@@ -439,12 +475,27 @@ class WakeWordService : Service(), RecognitionListener {
             }
             "que puedes hacer", "que sabes hacer", "ayuda" -> {
                 processingQuestion = false
-                speakResponse("Puedo responder preguntas, mantener el contexto de esta conversación, repetir mi última respuesta y borrar el historial de voz. También puedes detener la escucha con el comando deja de escuchar.")
+                speakResponse("Puedo responder preguntas, guardar notas diciendo anota, leer tus notas, repetir mi última respuesta y borrar el historial de voz. También puedes detener la escucha con el comando deja de escuchar.")
                 return true
             }
         }
         return false
     }
+
+    private fun readPersonalNotes(): List<String> = runCatching {
+        val array = org.json.JSONArray(prefs.getString("personal_notes", "[]"))
+        (0 until array.length()).map { array.getString(it) }.takeLast(100)
+    }.getOrDefault(emptyList())
+
+    private fun savePersonalNote(note: String): Boolean = runCatching {
+        val existing = readPersonalNotes()
+        if (existing.size >= 100) return false
+        val updated = org.json.JSONArray()
+        existing.forEach { updated.put(it) }
+        updated.put(note.trim().take(500))
+        prefs.edit().putString("personal_notes", updated.toString()).apply()
+        true
+    }.getOrDefault(false)
 
     private fun appendVoiceHistory(line: String) {
         runCatching {
