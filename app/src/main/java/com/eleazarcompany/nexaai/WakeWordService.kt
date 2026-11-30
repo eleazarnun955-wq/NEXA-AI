@@ -33,11 +33,16 @@ class WakeWordService : Service(), RecognitionListener {
     private var pendingReply: String? = null
     private val handler = Handler(Looper.getMainLooper())
     private var retryDelayMs = INITIAL_RETRY_MS
+    private lateinit var localAi: LocalAiManager
+    private var awaitingQuestion = false
+    private var processingQuestion = false
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
+        localAi = LocalAiManager.shared(this)
+        localAi.retain()
         val notification: Notification = buildNotification(
             "NEXA está escuchando",
             "Escucha activada. Di el nombre que configuraste."
@@ -126,6 +131,10 @@ class WakeWordService : Service(), RecognitionListener {
     ).map(::normalize).filter { it.length >= 2 }.distinct()
 
     private fun handleRecognized(text: String) {
+        if (awaitingQuestion) {
+            processQuestion(text)
+            return
+        }
         val spoken = normalize(text)
         val wakeName = wakeNames().firstOrNull { name ->
             spoken == name || spoken.startsWith("$name ") || spoken.contains(" $name ")
@@ -153,10 +162,43 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun speakWakeReply(reply: String) {
         pendingReply = null
+        awaitingQuestion = true
         val result = tts?.speak(reply, TextToSpeech.QUEUE_FLUSH, null, WAKE_UTTERANCE)
         if (result == TextToSpeech.ERROR) {
             scheduleRetry()
         }
+    }
+
+    private fun processQuestion(question: String) {
+        if (processingQuestion) return
+        awaitingQuestion = false
+        processingQuestion = true
+        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Pregunta: $question"
+        localAi.initialize(
+            ready = {
+                localAi.send(
+                    prompt,
+                    update = {},
+                    complete = { answer ->
+                        processingQuestion = false
+                        speakResponse(answer)
+                    },
+                    failed = { error ->
+                        processingQuestion = false
+                        speakResponse("Tuve un problema al responder: $error")
+                    }
+                )
+            },
+            failed = { error ->
+                processingQuestion = false
+                speakResponse("Mi cerebro local no está listo. $error")
+            }
+        )
+    }
+
+    private fun speakResponse(answer: String) {
+        val result = tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, RESPONSE_UTTERANCE)
+        if (result == TextToSpeech.ERROR) scheduleRetry()
     }
 
     override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true }
@@ -179,6 +221,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        if (::localAi.isInitialized) localAi.release()
         runCatching { recognizer?.cancel(); recognizer?.destroy() }
         recognizer = null
         tts?.stop()
@@ -205,6 +248,7 @@ class WakeWordService : Service(), RecognitionListener {
         private const val CHANNEL_ID = "nexa_wake_listener"
         private const val NOTIFICATION_ID = 3601
         private const val WAKE_UTTERANCE = "nexa-wake"
+        private const val RESPONSE_UTTERANCE = "nexa-response"
         private const val INITIAL_RETRY_MS = 1200L
         private const val MAX_RETRY_MS = 15_000L
     }
