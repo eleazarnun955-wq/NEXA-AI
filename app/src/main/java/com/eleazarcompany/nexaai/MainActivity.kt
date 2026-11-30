@@ -145,6 +145,12 @@ private fun quickGreeting(question: String, name: String): String? {
     }
 }
 
+private fun buildConversationContext(lines: List<String>): String =
+    lines.takeLast(10).joinToString("\n") { line ->
+        val speaker = if (line.startsWith("Tú:")) "Usuario" else "NEXA"
+        "$speaker: ${line.substringAfter(":").trim().take(700)}"
+    }.takeLast(6000)
+
 private data class AvatarRole(val label: String, val male: String, val female: String, val instruction: String)
 private fun resolveAvatarRole(question: String): AvatarRole {
  val q = normalize(question)
@@ -171,6 +177,7 @@ fun NexaApp() {
     var setupNickname by remember { mutableStateOf(assistantNickname) }
     var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
@@ -307,8 +314,9 @@ fun NexaApp() {
                 busy = true
                 liveResponse = ""
                 val roleContext = resolveAvatarRole(question)
+                val conversationContext = buildConversationContext(messages.dropLast(1))
                 localAi.send(
-                    prompt = "Enfoque para esta consulta: ${roleContext.instruction}\nPregunta del usuario: $question",
+                    prompt = "Enfoque para esta consulta: ${roleContext.instruction}\nContexto reciente de la conversación:\n$conversationContext\nPregunta actual del usuario: $question",
                     update = { liveResponse = it },
                     complete = { answer ->
                         val cleanAnswer = answer.trim().ifBlank { "No pude generar una respuesta esta vez. Inténtalo de nuevo." }
@@ -344,6 +352,9 @@ fun NexaApp() {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY", style = MaterialTheme.typography.bodySmall)
                     }
+                    IconButton(onClick = { showClearHistoryDialog = true }) {
+                        Text("🗑️", style = MaterialTheme.typography.titleLarge)
+                    }
                     IconButton(onClick = {
                         voiceEnabled = !voiceEnabled
                         prefs.edit().putBoolean("voice", voiceEnabled).apply()
@@ -353,6 +364,23 @@ fun NexaApp() {
                 }
             }
         ) { padding ->
+            if (showClearHistoryDialog) {
+                AlertDialog(
+                    onDismissRequest = { showClearHistoryDialog = false },
+                    title = { Text("Borrar conversación y memoria reciente") },
+                    text = { Text("Se borrarán del teléfono el historial visible y el contexto reciente guardado por NEXA. Esta acción no se puede deshacer.") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            messages = listOf("$assistantDisplayName: Historial borrado. Empezamos de nuevo.")
+                            prefs.edit().putString("messages", "[]").putString("voice_messages", "[]").apply()
+                            showClearHistoryDialog = false
+                        }) { Text("Borrar") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancelar") }
+                    }
+                )
+            }
             if (showGenderSetup) {
                 AlertDialog(onDismissRequest = { }, title = { Text("Personaliza a tu asistente") }, text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
