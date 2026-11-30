@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -13,52 +14,84 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
-import android.content.pm.ServiceInfo
+import android.speech.tts.UtteranceProgressListener
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Opt-in wake-word listener. It runs only after the user explicitly starts it
- * while NEXA is visible and RECORD_AUDIO has been granted.
- *
- * Android's speech recognition provider may use network services and may stop
- * listening under OEM battery policies. This is not yet an offline speaker
- * biometric system; that requires a separately bundled speaker model.
+ * Opt-in name listener. The user must start it while NEXA is visible and
+ * RECORD_AUDIO has been granted. Android/provider and OEM battery policies
+ * may interrupt recognition. This is not speaker-biometric authentication.
  */
 class WakeWordService : Service(), RecognitionListener {
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var listening = false
+    private var pendingReply: String? = null
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
 
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("NEXA está escuchando")
-            .setContentText("Escucha activada. Di el nombre que configuraste.")
-            .setOngoing(true)
-            .setCategory(NotificationCompat.CATEGORY_SERVICE)
-            .build()
+        val notification: Notification = buildNotification(
+            "NEXA está escuchando",
+            "Escucha activada. Di el nombre que configuraste."
+        )
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, notification,
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
         )
-        tts = TextToSpeech(this) { status -> ttsReady = status == TextToSpeech.SUCCESS }
+        tts = TextToSpeech(this) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+            val reply = pendingReply
+            if (ttsReady && reply != null) speakWakeReply(reply)
+            else if (!ttsReady && reply != null) {
+                pendingReply = null
+                handler.postDelayed({ startListening() }, RETRY_MS)
+            }
+        }.also { engine ->
+            engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) {
+                    handler.postDelayed({ startListening() }, 350L)
+                }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) {
+                    handler.postDelayed({ startListening() }, RETRY_MS)
+                }
+            })
+        }
+
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this).also { it.setRecognitionListener(this) }
+            recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
+                it.setRecognitionListener(this)
+            }
             startListening()
         } else {
             stopSelf()
         }
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
+    private fun buildNotification(title: String, message: String): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
 
     private fun startListening() {
         if (listening || recognizer == null) return
@@ -84,6 +117,7 @@ class WakeWordService : Service(), RecognitionListener {
             .replace(Regex("\\p{Mn}+"), "")
             .replace(Regex("[^a-z0-9 ]"), " ")
             .trim()
+            .replace(Regex("\\s+"), " ")
 
     private fun wakeNames(): List<String> = listOf(
         prefs.getString("nickname", "").orEmpty(),
@@ -92,22 +126,25 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun handleRecognized(text: String) {
         val spoken = normalize(text)
-        val wakeName = wakeNames().firstOrNull { name -> spoken == name || spoken.startsWith("$name ") || spoken.contains(" $name ") }
-        if (wakeName != null) {
-            val reply = "Aquí estoy. Te escucho."
-            if (ttsReady) {
-                tts?.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-wake")
-            }
-            val updated = NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("NEXA te escuchó")
-                .setContentText("Activación por voz detectada.")
-                .setOngoing(true)
-                .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                .build()
-            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
+        val wakeName = wakeNames().firstOrNull { name ->
+            spoken == name || spoken.startsWith("$name ") || spoken.contains(" $name ")
         }
-        handler.postDelayed({ startListening() }, if (wakeName != null) 1800L else RETRY_MS)
+        if (wakeName != null) {
+            val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
+            getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
+            val reply = "Aquí estoy. Te escucho."
+            if (ttsReady) speakWakeReply(reply) else pendingReply = reply
+        } else {
+            handler.postDelayed({ startListening() }, RETRY_MS)
+        }
+    }
+
+    private fun speakWakeReply(reply: String) {
+        pendingReply = null
+        val result = tts?.speak(reply, TextToSpeech.QUEUE_FLUSH, null, WAKE_UTTERANCE)
+        if (result == TextToSpeech.ERROR) {
+            handler.postDelayed({ startListening() }, RETRY_MS)
+        }
     }
 
     override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true }
@@ -122,7 +159,8 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onResults(results: android.os.Bundle?) {
         listening = false
         val phrase = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-        if (!phrase.isNullOrBlank()) handleRecognized(phrase) else handler.postDelayed({ startListening() }, RETRY_MS)
+        if (!phrase.isNullOrBlank()) handleRecognized(phrase)
+        else handler.postDelayed({ startListening() }, RETRY_MS)
     }
     override fun onPartialResults(partialResults: android.os.Bundle?) {}
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
@@ -142,7 +180,9 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(CHANNEL_ID, "Escucha de NEXA", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(
+                CHANNEL_ID, "Escucha de NEXA", NotificationManager.IMPORTANCE_LOW
+            )
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
@@ -152,6 +192,7 @@ class WakeWordService : Service(), RecognitionListener {
         const val ACTION_STOP = "com.eleazarcompany.nexaai.action.STOP_WAKE"
         private const val CHANNEL_ID = "nexa_wake_listener"
         private const val NOTIFICATION_ID = 3601
+        private const val WAKE_UTTERANCE = "nexa-wake"
         private const val RETRY_MS = 1200L
     }
 }
