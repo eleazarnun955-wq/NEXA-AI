@@ -36,7 +36,7 @@ class LocalAiManager(context: Context) {
     fun send(prompt: String, update: (String) -> Unit, complete: (String) -> Unit, failed: (String) -> Unit) {
         val question = prompt.substringAfter("Pregunta actual:", prompt).trim()
         val normalized = question.lowercase()
-        val arithmetic = Regex("""(-?\\d+(?:[.,]\\d+)?)\\s*(multiplicado por|dividido entre|dividido por|por|entre|x|×|÷|\\+|-)\\s*(-?\\d+(?:[.,]\\d+)?)""")
+        val arithmetic = Regex("""(-?\d+(?:[.,]\d+)?)\s*(multiplicado por|dividido entre|dividido por|por|entre|x|×|÷|\+|-)\s*(-?\d+(?:[.,]\d+)?)""")
             .find(normalized)
         val answer = if (arithmetic != null) {
             runCatching {
