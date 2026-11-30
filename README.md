@@ -35,3 +35,17 @@ Paquete Android independiente: `com.eleazarcompany.nexaai.v45` (versionCode 45),
 ### Límites
 - Las voces disponibles dependen de los paquetes instalados en Android.
 - La identificación biométrica del hablante y la escucha permanente con la app cerrada no se declaran implementadas.
+
+
+
+## v46 — comandos rápidos por voz
+
+Paquete Android independiente: `com.eleazarcompany.nexaai.v46` (versionCode 46).
+
+- Repetir la última respuesta sin consultar el modelo.
+- Borrar el historial de voz local mediante comando hablado.
+- Detener el servicio de escucha mediante comando hablado.
+- Consultar una ayuda breve de comandos disponibles.
+- Conserva español de México en voz TTS y reconocimiento local preferente de v44/v45.
+
+Los comandos se procesan localmente. La activación y escucha siguen sujetas a permisos y restricciones de Android.
