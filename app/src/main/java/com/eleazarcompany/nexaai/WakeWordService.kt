@@ -78,10 +78,16 @@ class WakeWordService : Service(), RecognitionListener {
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
             runCatching {
                 // Prefer Android on-device speech when the installed provider exposes it.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
-                    recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+                val onDeviceAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(this) }.getOrDefault(false)
+                val onDeviceRecognizer = if (onDeviceAvailable) {
+                    runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(this) }.getOrNull()
+                } else null
+                if (onDeviceRecognizer != null) {
+                    recognizer = onDeviceRecognizer
                     usingOnDeviceRecognition = true
                 } else {
+                    // Fall back gracefully if the local recognizer is missing or cannot initialize.
                     recognizer = SpeechRecognizer.createSpeechRecognizer(this)
                     usingOnDeviceRecognition = false
                 }
