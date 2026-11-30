@@ -198,6 +198,26 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
 }
 
 
+/**
+ * Adds the previous user topic to short follow-up questions.
+ * This keeps retrieval contextual without loading a language model or using the network.
+ */
+private fun contextualizeQuestion(question: String, previousMessages: List<String>): String {
+    val normalized = normalize(question).trim()
+    val words = normalized.split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
+    val followUpCues = listOf(
+        "por que", "porque", "y eso", "eso", "explica mas", "mas detalles",
+        "dame un ejemplo", "otro ejemplo", "como asi", "continua", "amplia",
+        "y luego", "que significa", "y como"
+    )
+    val looksLikeFollowUp = words.size <= 5 || followUpCues.any { normalized.contains(it) }
+    if (!looksLikeFollowUp) return question
+    val previousQuestion = previousMessages.lastOrNull { it.startsWith("Tú:") }
+        ?.substringAfter("Tú:")?.trim().orEmpty()
+    if (previousQuestion.isBlank()) return question
+    return "$previousQuestion. Seguimiento: $question"
+}
+
 /** Answers basic arithmetic locally, without starting LiteRT inference. */
 private fun quickMathAnswer(question: String): String? {
     val q = normalize(question)
@@ -422,11 +442,13 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            val previousConversation = messages
+            val contextualQuestion = contextualizeQuestion(question, previousConversation)
             messages = messages + "Tú: $question"
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val known = findBestKnowledgeMatch(question, allKnowledge)
+            val known = findBestKnowledgeMatch(contextualQuestion, allKnowledge)
             val knowledgeReply = known?.let { "Sobre ${it.title}: ${it.body}" }
             // Route deterministic and indexed local answers before waking the language model.
             val instantReply = mathReply ?: greetingReply ?: knowledgeReply
