@@ -2,9 +2,9 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
-## v39 — paquete independiente y mejoras integradas
+## v40 — paquete independiente y mejoras integradas
 
-Esta rama prepara una versión Android independiente (applicationId com.eleazarcompany.nexaai.v39, versionCode 39), sin reemplazar v37 ni v38.
+Esta rama prepara una versión Android independiente (applicationId com.eleazarcompany.nexaai.v40, versionCode 40), sin reemplazar v37 ni v38.
 
 ### Áreas de trabajo integradas
 
@@ -14,7 +14,7 @@ Esta rama prepara una versión Android independiente (applicationId com.eleazarc
 - **Estabilidad:** ciclo de vida del motor compartido protegido frente a liberaciones concurrentes; reintentos de escucha con espera progresiva.
 - **Perfil:** nombre, apodo, apariencia y conversación guardados localmente.
 
-### Límites y pruebas pendientes
+- **Continuidad:** chat y voz incorporan contexto reciente local; el botón de papelera permite borrar historial y contexto guardados en el dispositivo.\n\n### Límites y pruebas pendientes
 
 - La API de reconocimiento depende del proveedor instalado. La preferencia offline no garantiza que el proveedor pueda reconocer voz sin internet ni escuchar indefinidamente.
 - La detección del nombre no es identificación biométrica del hablante. El reconocimiento del propietario requiere un modelo dedicado, inscripción voluntaria y pruebas de falsos positivos/negativos; no se anuncia como función terminada.
