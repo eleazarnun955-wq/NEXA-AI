@@ -36,6 +36,7 @@ class WakeWordService : Service(), RecognitionListener {
     private lateinit var localAi: LocalAiManager
     private var awaitingQuestion = false
     private var processingQuestion = false
+    private var usingOnDeviceRecognition = false
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
 
     override fun onCreate() {
@@ -76,9 +77,17 @@ class WakeWordService : Service(), RecognitionListener {
 
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
             runCatching {
-                recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
-                    it.setRecognitionListener(this)
+                // Prefer Android on-device speech when the installed provider exposes it.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+                    recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+                    usingOnDeviceRecognition = true
+                } else {
+                    recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+                    usingOnDeviceRecognition = false
                 }
+                recognizer?.setRecognitionListener(this)
+                val mode = if (usingOnDeviceRecognition) "Reconocimiento local seleccionado." else "Reconocimiento del sistema seleccionado; se solicita modo sin conexión si está disponible."
+                sendStatus(true, mode)
                 startListening()
             }.onFailure { error ->
                 sendStatus(false, "No se pudo preparar el reconocimiento: ${error.message ?: "error del sistema"}")
@@ -124,6 +133,8 @@ class WakeWordService : Service(), RecognitionListener {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 450L)
         }
         runCatching {
             listening = true
@@ -270,6 +281,8 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun speakResponse(answer: String) {
         appendVoiceHistory("NEXA: $answer")
+        // Keep the conversation open after NEXA answers; stop listening from the app control.
+        awaitingQuestion = true
         val result = tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, RESPONSE_UTTERANCE)
         if (result == TextToSpeech.ERROR) scheduleRetry()
     }
@@ -277,7 +290,9 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onReadyForSpeech(params: android.os.Bundle?) {
         listening = true
         retryDelayMs = INITIAL_RETRY_MS
-        sendStatus(true, "Reconocimiento listo. Di el nombre de NEXA para activarla.")
+        val mode = if (usingOnDeviceRecognition) "local" else "del sistema"
+        val nextStep = if (awaitingQuestion) "Puedes continuar hablando." else "Di el nombre configurado para activarla."
+        sendStatus(true, "Reconocimiento $mode listo. $nextStep")
     }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
