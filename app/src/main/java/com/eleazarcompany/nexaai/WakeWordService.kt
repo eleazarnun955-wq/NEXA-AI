@@ -194,7 +194,7 @@ class WakeWordService : Service(), RecognitionListener {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
-        // Keep simple greetings off the local LLM path for near-instant replies.
+        // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
             processingQuestion = false
             speakResponse(greeting)
