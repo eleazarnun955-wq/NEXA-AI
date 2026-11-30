@@ -1,10 +1,10 @@
-name: Build NEXA AI v41 APK
+name: Build NEXA AI v42 APK
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v41-voice-context-fixes]
+    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v42-voice-reliability]
 jobs:
   build:
     runs-on: ubuntu-24.04
