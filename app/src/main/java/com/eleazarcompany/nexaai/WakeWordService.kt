@@ -334,6 +334,30 @@ class WakeWordService : Service(), RecognitionListener {
                 stopSelf()
                 return true
             }
+            "que hora es", "dime la hora", "hora actual" -> {
+                val now = java.time.LocalTime.now()
+                val answer = "Son las " + now.format(java.time.format.DateTimeFormatter.ofPattern("H:mm", Locale("es", "MX"))) + "."
+                processingQuestion = false
+                speakResponse(answer)
+                return true
+            }
+            "que fecha es", "dime la fecha", "fecha de hoy", "que dia es hoy" -> {
+                val today = java.time.LocalDate.now()
+                val answer = "Hoy es " + today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX"))) + "."
+                processingQuestion = false
+                speakResponse(answer)
+                return true
+            }
+            "nivel de bateria", "cuanta bateria tengo", "como esta la bateria" -> {
+                val battery = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val level = battery?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                val scale = battery?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+                val percent = if (level >= 0 && scale > 0) (level * 100 / scale) else -1
+                val answer = if (percent >= 0) "La batería está al $percent por ciento." else "No pude consultar el nivel de batería."
+                processingQuestion = false
+                speakResponse(answer)
+                return true
+            }
             "que puedes hacer", "que sabes hacer", "ayuda" -> {
                 processingQuestion = false
                 speakResponse("Puedo responder preguntas, mantener el contexto de esta conversación, repetir mi última respuesta y borrar el historial de voz. También puedes detener la escucha con el comando deja de escuchar.")
