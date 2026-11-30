@@ -160,3 +160,15 @@ La compilación de GitHub Actions y las pruebas en un teléfono Android real deb
 Paquete independiente `com.eleazarcompany.nexaai.v57` (versionCode 57). Añade contexto a preguntas breves de seguimiento para que NEXA pueda recuperar información relacionada con la pregunta anterior sin cargar un modelo pesado. Mantiene las respuestas matemáticas y saludos rápidos como rutas prioritarias.
 
 La compilación de esta rama se valida mediante GitHub Actions; no se considera lista para instalar hasta comprobar el resultado y el APK.
+
+
+## v58 — continuidad de contexto en varios turnos
+
+Paquete Android independiente: `com.eleazarcompany.nexaai.v58` (versionCode 58).
+
+- Conserva el tema original cuando el usuario encadena seguimientos breves como “explícame”, “dame otro ejemplo” y “¿por qué?”.
+- Añade una parte acotada de la respuesta anterior como contexto para mejorar la recuperación local.
+- Mantiene los cálculos y saludos rápidos separados del contexto conversacional.
+- No descarga modelos grandes ni necesita conexión para esta recuperación.
+
+Esta versión sigue siendo un motor local de recuperación de fichas; no se presenta como un modelo generativo capaz de responder cualquier pregunta.
