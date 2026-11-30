@@ -43,6 +43,7 @@ class WakeWordService : Service(), RecognitionListener {
         createNotificationChannel()
         localAi = LocalAiManager.shared(this)
         localAi.retain()
+        prefs.edit().putBoolean("wakeListening", true).apply()
         val notification: Notification = buildNotification(
             "NEXA está escuchando",
             "Escucha activada. Di el nombre que configuraste."
@@ -194,13 +195,19 @@ class WakeWordService : Service(), RecognitionListener {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
+        val history = runCatching {
+            val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
+            (0 until array.length()).map { array.getString(it) }.takeLast(10)
+        }.getOrDefault(emptyList())
+        val conversationContext = history.joinToString("\\n").takeLast(5000)
+        appendVoiceHistory("Tú: $question")
         // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
             processingQuestion = false
             speakResponse(greeting)
             return
         }
-        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Pregunta: $question"
+        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Contexto reciente:\\n$conversationContext\\nPregunta actual: $question"
         localAi.initialize(
             ready = {
                 localAi.send(
@@ -223,7 +230,19 @@ class WakeWordService : Service(), RecognitionListener {
         )
     }
 
+    private fun appendVoiceHistory(line: String) {
+        runCatching {
+            val existing = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
+            val updated = org.json.JSONArray()
+            val start = (existing.length() - 19).coerceAtLeast(0)
+            for (index in start until existing.length()) updated.put(existing.getString(index))
+            updated.put(line.take(2000))
+            prefs.edit().putString("voice_messages", updated.toString()).apply()
+        }
+    }
+
     private fun speakResponse(answer: String) {
+        appendVoiceHistory("NEXA: $answer")
         val result = tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, RESPONSE_UTTERANCE)
         if (result == TextToSpeech.ERROR) scheduleRetry()
     }
@@ -248,6 +267,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        prefs.edit().putBoolean("wakeListening", false).apply()
         if (::localAi.isInitialized) localAi.release()
         runCatching { recognizer?.cancel(); recognizer?.destroy() }
         recognizer = null
