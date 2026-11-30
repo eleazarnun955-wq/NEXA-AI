@@ -43,7 +43,6 @@ class WakeWordService : Service(), RecognitionListener {
         createNotificationChannel()
         localAi = LocalAiManager.shared(this)
         localAi.retain()
-        prefs.edit().putBoolean("wakeListening", true).apply()
         val notification: Notification = buildNotification(
             "NEXA está escuchando",
             "Escucha activada. Di el nombre que configuraste."
@@ -52,6 +51,8 @@ class WakeWordService : Service(), RecognitionListener {
             this, NOTIFICATION_ID, notification,
             if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
         )
+        prefs.edit().putBoolean("wakeListening", true).apply()
+        sendStatus(true, "Escucha activa. Di el nombre que configuraste.")
         tts = TextToSpeech(this) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
             val reply = pendingReply
@@ -74,11 +75,17 @@ class WakeWordService : Service(), RecognitionListener {
         }
 
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
-                it.setRecognitionListener(this)
+            runCatching {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
+                    it.setRecognitionListener(this)
+                }
+                startListening()
+            }.onFailure { error ->
+                sendStatus(false, "No se pudo preparar el reconocimiento: ${error.message ?: "error del sistema"}")
+                stopSelf()
             }
-            startListening()
         } else {
+            sendStatus(false, "Este teléfono no tiene un servicio de reconocimiento de voz disponible.")
             stopSelf()
         }
     }
@@ -89,6 +96,14 @@ class WakeWordService : Service(), RecognitionListener {
             return START_NOT_STICKY
         }
         return START_STICKY
+    }
+
+    private fun sendStatus(active: Boolean, message: String) {
+        sendBroadcast(
+            Intent(ACTION_STATUS).setPackage(packageName)
+                .putExtra(EXTRA_ACTIVE, active)
+                .putExtra(EXTRA_MESSAGE, message)
+        )
     }
 
     private fun buildNotification(title: String, message: String): Notification =
@@ -268,6 +283,7 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         prefs.edit().putBoolean("wakeListening", false).apply()
+        sendStatus(false, "Escucha apagada.")
         if (::localAi.isInitialized) localAi.release()
         runCatching { recognizer?.cancel(); recognizer?.destroy() }
         recognizer = null
@@ -292,6 +308,9 @@ class WakeWordService : Service(), RecognitionListener {
     companion object {
         const val ACTION_START = "com.eleazarcompany.nexaai.action.START_WAKE"
         const val ACTION_STOP = "com.eleazarcompany.nexaai.action.STOP_WAKE"
+        const val ACTION_STATUS = "com.eleazarcompany.nexaai.action.WAKE_STATUS"
+        const val EXTRA_ACTIVE = "active"
+        const val EXTRA_MESSAGE = "message"
         private const val CHANNEL_ID = "nexa_wake_listener"
         private const val NOTIFICATION_ID = 3601
         private const val WAKE_UTTERANCE = "nexa-wake"
