@@ -162,36 +162,21 @@ private fun normalize(value: String): String = value.lowercase()
     .replace("á", "a").replace("é", "e").replace("í", "i")
     .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
 
-private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): Knowledge? {
-    // Lightweight local retrieval: rank title, curated keywords and body terms.
-    // No network, embeddings, model download or heavyweight inference is required.
-    val stopWords = setOf(
-        "que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para",
-        "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al",
-        "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te",
-        "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero",
-        "saber", "puedes", "podrias", "favor", "porfa", "porfavor"
-    )
-    fun tokens(value: String): Set<String> =
-        normalize(value).split(Regex("[^a-z0-9]+"))
-            .filter { it.length >= 3 && it !in stopWords }.toSet()
+private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
+private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
+    val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
+    fun tokens(value: String): Set<String> = normalize(value).split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in stopWords }.toSet()
     val query = normalize(question)
     val queryTokens = tokens(question)
-    if (queryTokens.isEmpty()) return null
-
-    val documentTokens = entries.map { entry ->
-        tokens(entry.title + " " + entry.body + " " + entry.keywords.joinToString(" "))
-    }
-    val documentFrequency = queryTokens.associateWith { token ->
-        documentTokens.count { token in it }
-    }
+    if (queryTokens.isEmpty() || entries.isEmpty()) return emptyList()
+    val documentTokens = entries.map { tokens(it.title + " " + it.body + " " + it.keywords.joinToString(" ")) }
+    val documentFrequency = queryTokens.associateWith { token -> documentTokens.count { token in it } }
     fun idf(token: String): Double {
         val df = documentFrequency[token] ?: 0
         return kotlin.math.ln(1.0 + (entries.size - df + 0.5) / (df + 0.5))
     }
-
-    val ranked = entries.mapIndexed { index, entry ->
+    val ranked = entries.map { entry ->
         val title = normalize(entry.title)
         val titleTokens = tokens(entry.title)
         val keywordTexts = entry.keywords.map(::normalize)
@@ -202,22 +187,33 @@ private fun findBestKnowledgeMatch(question: String, entries: List<Knowledge>): 
         val keywordScore = queryTokens.filter { it in keywordTokens }.sumOf { idf(it) * 4.5 }
         val bodyScore = queryTokens.filter { it in bodyTokens }.sumOf { idf(it) * 0.65 }
         val exactTitle = query.contains(title) || (title.isNotBlank() && title in query)
-        val exactKeyword = keywordTexts.any { key -> key.length >= 4 && query.contains(key) }
+        val exactKeyword = keywordTexts.any { it.length >= 4 && query.contains(it) }
         val phraseBonus = (if (exactTitle) 9.0 else 0.0) + (if (exactKeyword) 6.0 else 0.0)
         val coverage = matched.toDouble() / queryTokens.size
-        val score = (titleScore + keywordScore + bodyScore + phraseBonus) * (0.55 + 0.45 * coverage)
-        Triple(entry, score, coverage)
-    }.sortedByDescending { it.second }
-
-    val best = ranked.firstOrNull() ?: return null
-    val secondScore = ranked.getOrNull(1)?.second ?: 0.0
-    val confidentPhrase = query.contains(normalize(best.first.title)) ||
-        best.first.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
-    val hasEnoughEvidence = best.second >= 4.0 && best.third >= 0.34
-    val clearlyBest = best.second >= secondScore + 1.0 || best.second >= secondScore * 1.18
-    return best.first.takeIf { hasEnoughEvidence && (clearlyBest || confidentPhrase) }
+        KnowledgeMatch(entry, (titleScore + keywordScore + bodyScore + phraseBonus) * (0.55 + 0.45 * coverage), coverage)
+    }.sortedByDescending { it.score }
+    val best = ranked.firstOrNull() ?: return emptyList()
+    val secondScore = ranked.getOrNull(1)?.score ?: 0.0
+    val confidentPhrase = query.contains(normalize(best.entry.title)) || best.entry.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
+    val hasEnoughEvidence = best.score >= 4.0 && best.coverage >= 0.34
+    val clearlyBest = best.score >= secondScore + 1.0 || best.score >= secondScore * 1.18
+    if (!hasEnoughEvidence || !(clearlyBest || confidentPhrase)) return emptyList()
+    return ranked.filterIndexed { index, item ->
+        index == 0 || (item.score >= best.score * 0.52 && item.coverage >= 0.25)
+    }.take(limit)
 }
 
+private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
+    val primary = matches.firstOrNull()?.entry ?: return null
+    val related = matches.drop(1).map { it.entry }.distinctBy { it.title }.take(2)
+    return buildString {
+        append("Sobre " + primary.title + ": " + primary.body)
+        if (related.isNotEmpty()) {
+            append("\n\nPara completar la idea:")
+            related.forEach { append("\n• " + it.title + ": " + it.body) }
+        }
+    }
+}
 
 /**
  * Adds the previous user topic to short follow-up questions.
@@ -495,8 +491,8 @@ fun NexaApp() {
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val known = findBestKnowledgeMatch(contextualQuestion, allKnowledge)
-            val knowledgeReply = known?.let { "Sobre ${it.title}: ${it.body}" }
+            val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge)
+            val knowledgeReply = composeKnowledgeAnswer(knowledgeMatches)
             // Route deterministic and indexed local answers before waking the language model.
             val instantReply = mathReply ?: greetingReply ?: knowledgeReply
             if (instantReply != null) {
