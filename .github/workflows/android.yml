@@ -2,7 +2,7 @@ name: Build NEXA AI APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, nexa-v34-fast-replies]
+    branches: [main, nexa-v34-fast-replies, nexa-v35-independent]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -22,5 +22,5 @@ jobs:
         run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-debug-apk
+          name: NEXA-AI-v35-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
