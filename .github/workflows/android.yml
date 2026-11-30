@@ -1,10 +1,10 @@
-name: Build NEXA AI v52 APK
+name: Build NEXA AI v53 APK
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v50-voice-reminders, nexa-v51-final-hardening, nexa-v52-fast-replies]
+    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v50-voice-reminders, nexa-v51-final-hardening, nexa-v52-fast-replies, nexa-v53-brain-local]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v52-independent-debug-apk
+          name: NEXA-AI-v53-brain-local-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
