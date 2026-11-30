@@ -2,25 +2,20 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
-## v40 — paquete independiente y mejoras integradas
+## v43 — comandos naturales con activación por nombre
 
-Esta rama prepara una versión Android independiente (applicationId com.eleazarcompany.nexaai.v40, versionCode 40), sin reemplazar v37 ni v38.
+Paquete Android independiente: `com.eleazarcompany.nexaai.v43` (versionCode 43). Se instala junto con las versiones anteriores.
 
-### Áreas de trabajo integradas
+### Cambios de esta versión
+- Si dices «NEXA, [tu pregunta]» en una sola frase, NEXA conserva y procesa la pregunta en lugar de pedirte que la repitas.
+- La interfaz recibe estados más útiles cuando el proveedor de reconocimiento está listo o está reintentando.
+- Se conserva el cerebro local LiteRT-LM, el historial de voz local y las respuestas rápidas a saludos.
+- El APK no incluye el modelo de IA; se descarga por separado desde la app.
 
-- **Rapidez:** saludos comunes resueltos sin invocar el modelo generativo; respuestas del modelo local con transmisión progresiva de texto.
-- **Activación por nombre:** servicio opt-in en primer plano, nombre/apodo del perfil y reconocimiento configurado en español de México.
-- **Cerebro local:** motor LiteRT-LM compartido entre chat y servicio de voz, con modelo Qwen3 0.6B descargado fuera del APK.
-- **Estabilidad:** ciclo de vida del motor compartido protegido frente a liberaciones concurrentes; reintentos de escucha con espera progresiva.
-- **Perfil:** nombre, apodo, apariencia y conversación guardados localmente.
+### Límites transparentes
+- La activación depende del servicio de reconocimiento instalado en Android y de sus capacidades de idioma/sin conexión.
+- Android y el fabricante pueden limitar el micrófono en segundo plano; inicia la escucha desde la app abierta y mantenla con su notificación visible.
+- La identificación biométrica del hablante todavía requiere un modelo dedicado, enrolamiento voluntario y pruebas específicas; no se anuncia como incluida.
 
-- **Continuidad:** chat y voz incorporan contexto reciente local; el botón de papelera permite borrar historial y contexto guardados en el dispositivo.\n\n### Límites y pruebas pendientes
-
-- La API de reconocimiento depende del proveedor instalado. La preferencia offline no garantiza que el proveedor pueda reconocer voz sin internet ni escuchar indefinidamente.
-- La detección del nombre no es identificación biométrica del hablante. El reconocimiento del propietario requiere un modelo dedicado, inscripción voluntaria y pruebas de falsos positivos/negativos; no se anuncia como función terminada.
-- Android puede detener el servicio por ahorro de batería, restricciones del fabricante o detención forzada. Para iniciar la escucha, el usuario debe abrir NEXA y activarla conscientemente.
-- La versión debe probarse en el teléfono real para medir tiempos, consumo y estabilidad antes de considerarla lista.
-
-## Build
-
-GitHub Actions compila el APK debug y publica un artefacto descargable al ejecutar el flujo.
+## Compilación
+GitHub Actions compila y publica el APK independiente de depuración.
