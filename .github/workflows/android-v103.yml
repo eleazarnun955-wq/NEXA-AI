@@ -9,7 +9,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v103-semantic-retrieval]
+    branches: [main, nexa-v103-precision-retrieval]
 jobs:
   build:
     runs-on: ubuntu-24.04
