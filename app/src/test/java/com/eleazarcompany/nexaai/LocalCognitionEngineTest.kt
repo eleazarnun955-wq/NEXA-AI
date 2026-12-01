@@ -1,0 +1,40 @@
+package com.eleazarcompany.nexaai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LocalCognitionEngineTest {
+    private fun match(title: String, body: String) =
+        KnowledgeMatch(Knowledge("Test", title, body, listOf("test")), 10.0, 1.0)
+
+    @Test fun classifiesComparisonAndSteps() {
+        assertEquals(LocalCognitionEngine.Intent.COMPARE, LocalCognitionEngine.classify("Compara estas opciones"))
+        assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Explícame paso a paso cómo se hace"))
+    }
+
+    @Test fun composesGroundedDefinition() {
+        val answer = LocalCognitionEngine.compose("¿Qué es la fotosíntesis?", listOf(
+            match("Fotosíntesis", "Proceso por el que las plantas convierten energía luminosa en energía química.")
+        ))
+        assertNotNull(answer)
+        assertTrue(answer!!.contains("energía luminosa"))
+    }
+
+    @Test fun refusesUnsupportedComparison() {
+        val answer = LocalCognitionEngine.compose("Compara dos métodos", listOf(
+            match("Método A", "Descripción disponible del método A.")
+        ))
+        assertTrue(answer!!.contains("no una segunda ficha"))
+    }
+
+    @Test fun usesOnlyConceptuallyRelatedSecondaryFacts() {
+        val first = match("Ecualización", "Ajusta graves, medios y agudos al mezclar audio.")
+        val related = match("Frecuencias de audio", "Las frecuencias se perciben como graves, medios y agudos.")
+        val unrelated = match("Geografía", "La latitud mide posición al norte o sur.")
+        val answer = LocalCognitionEngine.compose("Explica la ecualización", listOf(first, related, unrelated))
+        assertTrue(answer!!.contains("Frecuencias de audio"))
+        org.junit.Assert.assertFalse(answer.contains("Geografía"))
+    }
+}
