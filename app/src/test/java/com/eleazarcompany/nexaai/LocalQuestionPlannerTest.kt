@@ -19,6 +19,16 @@ class LocalQuestionPlannerTest {
         assertTrue(plan.subQuestions.size >= 2)
     }
 
+    @Test fun splitsFollowUpQuestionsAboutRisksAndRequirements() {
+        val risks = LocalQuestionPlanner.create("Explícame cómo funciona el alternador y qué riesgos tiene")
+        assertTrue(risks.isMultiPart)
+        assertEquals(2, risks.subQuestions.size)
+
+        val requirements = LocalQuestionPlanner.create("Qué es una red doméstica y cuáles son sus requisitos y dónde se configura")
+        assertTrue(requirements.isMultiPart)
+        assertTrue(requirements.subQuestions.size >= 2)
+    }
+
     @Test fun doesNotSplitAnOrdinarySingleQuestion() {
         val plan = LocalQuestionPlanner.create("¿Cómo funciona el sistema de refrigeración de un motor?")
         assertFalse(plan.isMultiPart)
