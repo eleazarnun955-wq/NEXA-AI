@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v106-multipart-planner]
+    branches: [main, nexa-v106-intent-coverage]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -34,12 +34,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v106' versionCode='105' versionName='1.0.0-v106'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v106' versionCode='106' versionName='1.0.0-v106'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v106-multipart-planner-apk
+          name: NEXA-AI-v106-intent-coverage-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
