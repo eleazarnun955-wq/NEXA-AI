@@ -38,7 +38,10 @@ class LocalQuestionPlannerTest {
     @Test fun recognizesRequestedOutputFormat() {
         assertEquals("lista", LocalQuestionPlanner.create("Haz una lista de los componentes").requestedFormat)
         assertEquals("pasos", LocalQuestionPlanner.create("Explícame paso a paso cómo revisar").requestedFormat)
-        assertEquals("breve", LocalQuestionPlanner.create("Dame un resumen breve").requestedFormat)
+        assertEquals("resumen", LocalQuestionPlanner.create("Dame un resumen breve").requestedFormat)
+        assertEquals("pros_contras", LocalQuestionPlanner.create("Dime las ventajas y desventajas de la energía solar").requestedFormat)
+        assertEquals("pros_contras", LocalQuestionPlanner.create("Compara los pros y contras de usar baterías").requestedFormat)
+        assertEquals("ejemplos", LocalQuestionPlanner.create("Explícalo con ejemplos concretos").requestedFormat)
     }
 
     @Test fun preservesComparisonIntent() {
