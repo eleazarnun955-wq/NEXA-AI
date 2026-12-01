@@ -11,6 +11,13 @@ class LocalMemoryCommandTest {
         assertEquals("mi apodo es Alex", LocalMemoryCommand.forgetTarget("quita de mi memoria mi apodo es Alex"))
     }
 
+    @Test fun parsesSpecificMemorySearchRequests() {
+        assertEquals("mi color favorito", LocalMemoryCommand.searchTarget("NEXA, busca en mis recuerdos mi color favorito"))
+        assertEquals("mi ciudad", LocalMemoryCommand.searchTarget("¿Qué recuerdas sobre mi ciudad?"))
+        assertEquals(null, LocalMemoryCommand.searchTarget("¿Qué recuerdas?"))
+        assertEquals(null, LocalMemoryCommand.searchTarget("¿Cómo funciona la memoria?"))
+    }
+
     @Test fun leavesOrdinaryQuestionsAlone() {
         assertNull(LocalMemoryCommand.forgetTarget("¿Qué recuerdas de mi?"))
         assertNull(LocalMemoryCommand.forgetTarget("Olvida mis recuerdos"))
