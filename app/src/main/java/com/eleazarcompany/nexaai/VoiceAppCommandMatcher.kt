@@ -25,8 +25,15 @@ internal object VoiceAppCommandMatcher {
         phrase = phrase.removePrefix("por favor ").removeSuffix(" por favor").trim()
         val settingsPhrases = setOf(
             "ajustes", "configuracion", "configuraciones", "configuracion del telefono",
-            "ajustes del telefono", "configuracion del sistema"
+            "ajustes del telefono", "configuracion del sistema", "telefono", "del telefono"
         )
+        if (phrase.startsWith("abre la configuracion") ||
+            phrase.startsWith("abrir la configuracion") ||
+            phrase.startsWith("abre configuracion") ||
+            phrase.startsWith("abre los ajustes") ||
+            phrase.startsWith("abrir los ajustes") ||
+            phrase.startsWith("abre ajustes del telefono")
+        ) return VoiceAppLaunch(openSettings = true)
         val openPrefixes = listOf(
             "quiero abrir ", "abre la aplicacion de ", "abre la aplicacion ",
             "abre la app de ", "abre la app ", "abrir la aplicacion de ",
