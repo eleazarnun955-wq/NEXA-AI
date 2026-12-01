@@ -34,8 +34,10 @@ class VoiceAppCommandMatcherTest {
     @Test fun recognizesVolumeControlsWithoutConfusingOrdinaryQuestions() {
         assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("NEXA, sube el volumen"))
         assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("volumen arriba"))
+        assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("sube el audio"))
         assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja volumen"))
         assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("volumen abajo"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja el audio"))
         assertEquals(VolumeAction.MUTE, VoiceAppCommandMatcher.resolveVolumeAction("silencia el teléfono"))
         assertEquals(VolumeAction.UNMUTE, VoiceAppCommandMatcher.resolveVolumeAction("quita el silencio"))
         assertNull(VoiceAppCommandMatcher.resolveVolumeAction("qué es el volumen"))
@@ -46,6 +48,7 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceInfoAction.TIME, VoiceAppCommandMatcher.resolveDeviceInfoAction("NEXA, qué hora es"))
         assertEquals(DeviceInfoAction.TIME, VoiceAppCommandMatcher.resolveDeviceInfoAction("dime qué hora es"))
         assertEquals(DeviceInfoAction.DATE, VoiceAppCommandMatcher.resolveDeviceInfoAction("dime la fecha"))
+        assertEquals(DeviceInfoAction.DATE, VoiceAppCommandMatcher.resolveDeviceInfoAction("en qué fecha estamos"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceInfoAction("qué es una batería"))
     }
 
@@ -61,7 +64,9 @@ class VoiceAppCommandMatcherTest {
 
     @Test fun recognizesBuiltInPhoneUtilities() {
         assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("abre la cámara"))
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("quiero tomar una foto"))
         assertEquals(DeviceUtilityAction.CALCULATOR, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA abre calculadora"))
+        assertEquals(DeviceUtilityAction.CALCULATOR, VoiceAppCommandMatcher.resolveDeviceUtility("haz una cuenta"))
         assertEquals(DeviceUtilityAction.CALENDAR, VoiceAppCommandMatcher.resolveDeviceUtility("abre el calendario"))
         assertEquals(DeviceUtilityAction.CLOCK, VoiceAppCommandMatcher.resolveDeviceUtility("abre reloj"))
         assertEquals(DeviceUtilityAction.CONTACTS, VoiceAppCommandMatcher.resolveDeviceUtility("abre los contactos"))
