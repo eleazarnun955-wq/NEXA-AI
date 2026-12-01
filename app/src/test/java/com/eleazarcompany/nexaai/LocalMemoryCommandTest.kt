@@ -20,7 +20,6 @@ class LocalMemoryCommandTest {
     @Test fun incompleteForgetCommandDoesNotProduceAnEmptyTarget() {
         assertNull(LocalMemoryCommand.forgetTarget("NEXA, olvida que"))
     }
-}
 
     @Test fun clearAllRequiresAnExplicitConfirmationPhrase() {
         assertEquals(true, LocalMemoryCommand.isClearAllRequest("NEXA, olvida mis recuerdos"))
@@ -28,3 +27,4 @@ class LocalMemoryCommandTest {
         assertEquals(false, LocalMemoryCommand.isClearAllConfirmation("si"))
         assertEquals(true, LocalMemoryCommand.isClearAllCancellation("NEXA, cancelar borrado de memoria"))
     }
+}
