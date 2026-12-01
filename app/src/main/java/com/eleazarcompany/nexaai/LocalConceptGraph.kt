@@ -40,7 +40,10 @@ internal object LocalConceptGraph {
         Concept("construction-materials", setOf("construccion", "concreto", "cemento", "mortero", "varilla", "block", "ladrillo")),
         Concept("first-aid", setOf("primeros auxilios", "hemorragia", "quemadura", "atragantamiento", "reanimacion cardiopulmonar", "rcp")),
         Concept("legal-jurisdiction", setOf("ley", "legislacion", "jurisdiccion", "reglamento", "derechos", "obligaciones")),
-        Concept("home-network-security", setOf("router", "firewall", "cortafuegos", "red domestica", "malware", "virus informatico"))
+        Concept("home-network-security", setOf("router", "firewall", "cortafuegos", "red domestica", "malware", "virus informatico")),
+        Concept("renewable-energy", setOf("energia solar", "panel solar", "fotovoltaica", "energia eolica", "aerogenerador", "turbina eolica", "energia renovable")),
+        Concept("computer-hardware", setOf("procesador", "cpu", "memoria ram", "ram", "tarjeta grafica", "gpu", "disco solido", "ssd", "placa madre", "motherboard")),
+        Concept("water-quality", setOf("agua potable", "potabilizacion", "filtracion de agua", "desinfeccion de agua", "cloro residual", "turbidez", "contaminacion del agua"))
     )
 
     private fun normalize(value: String): String =
