@@ -1,6 +1,6 @@
-name: Build NEXA AI v93 System Tools APK
+name: Build NEXA AI v94 Expanded Phone Tools APK
 concurrency:
-  group: nexa-v93-build-${{ github.ref }}
+  group: nexa-v94-build-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v93-system-tools]
+    branches: [main, nexa-v94-expanded-phone-tools]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v93 APK
+      - name: Run JVM tests and build independent v94 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -35,12 +35,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v93' versionCode='93' versionName='1.0.0-v93'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v94' versionCode='94' versionName='1.0.0-v94'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v93-system-tools-apk
+          name: NEXA-AI-v94-expanded-phone-tools-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
