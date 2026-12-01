@@ -8,7 +8,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
-internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC }
+internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -47,6 +47,12 @@ internal object VoiceAppCommandMatcher {
             "ajustes de bateria", "configuracion de bateria", "abre bateria",
             "abre ahorro de bateria", "ahorro de bateria" -> DeviceSettingsTarget.BATTERY
             "ajustes de nfc", "abre nfc", "configuracion de nfc" -> DeviceSettingsTarget.NFC
+            "ajustes de bluetooth", "abre bluetooth", "configuracion de bluetooth",
+            "abre ajustes de bluetooth" -> DeviceSettingsTarget.BLUETOOTH
+            "ajustes de pantalla", "abre pantalla", "configuracion de pantalla" -> DeviceSettingsTarget.DISPLAY
+            "ajustes de ubicacion", "abre ubicacion", "configuracion de ubicacion",
+            "abre la ubicacion" -> DeviceSettingsTarget.LOCATION
+            "ajustes de almacenamiento", "abre almacenamiento", "configuracion de almacenamiento" -> DeviceSettingsTarget.STORAGE
             else -> null
         }
     }
@@ -61,7 +67,14 @@ internal object VoiceAppCommandMatcher {
         "facebook" to "com.facebook.katana",
         "instagram" to "com.instagram.android",
         "tiktok" to "com.zhiliaoapp.musically",
-        "gmail" to "com.google.android.gm"
+        "gmail" to "com.google.android.gm",
+        "telegram" to "org.telegram.messenger",
+        "messenger" to "com.facebook.orca",
+        "x" to "com.twitter.android",
+        "twitter" to "com.twitter.android",
+        "fotos" to "com.google.android.apps.photos",
+        "google fotos" to "com.google.android.apps.photos",
+        "play store" to "com.android.vending"
     )
 
     fun resolve(command: String): VoiceAppLaunch? {
