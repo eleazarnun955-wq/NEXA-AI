@@ -34,6 +34,27 @@ class LocalConceptGraphTest {
         ).size)
     }
 
+    @Test fun expandsCrossDomainAliasesForBetterLocalRetrieval() {
+        val expanded = LocalConceptGraph.expandTokens(setOf("alternador"))
+        assertTrue(expanded.contains("alternador"))
+        assertTrue(expanded.contains("bateria"))
+        assertTrue(expanded.contains("carga"))
+        val software = LocalConceptGraph.expandTokens(setOf("programacion"))
+        assertTrue(software.contains("algoritmo"))
+        assertTrue(software.contains("codigo"))
+    }
+
+    @Test fun linksAutomotiveAndSafetyConceptsOnlyWhenTheyShareARealDomain() {
+        assertTrue(LocalConceptGraph.sharedConceptIds(
+            "El alternador recarga la batería del automóvil",
+            "La batería recibe carga del alternador"
+        ).contains("automotive-charging"))
+        assertTrue(LocalConceptGraph.sharedConceptIds(
+            "Revisar el sistema ABS y los frenos",
+            "Las balatas y discos forman parte de los frenos"
+        ).contains("automotive-brakes"))
+    }
+
     @Test fun doesNotConnectUnrelatedTopics() {
         assertEquals(0, LocalConceptGraph.sharedConceptCount(
             "Cómo ajustar el ecualizador de una mezcladora DJ",
