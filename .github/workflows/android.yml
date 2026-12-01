@@ -1,10 +1,10 @@
-name: Build NEXA AI v86 Reasoning Core APK
+name: Build NEXA AI v87 Grounded Reasoning APK
 on:
   workflow_dispatch:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v50-voice-reminders, nexa-v51-final-hardening, nexa-v52-fast-replies, nexa-v53-brain-local, nexa-v55-brain-lightweight, nexa-v55-expanded-local-brain, nexa-v71-math-tests, nexa-v81-wisdom-engine, nexa-v82-local-cognition, nexa-v83-complete-local-brain, nexa-v84-conversation-core, nexa-v85-universal-brain, nexa-v86-reasoning-core]
+    branches: [main, nexa-v36-voice-assistant, nexa-v38-fast-voice, nexa-v38-parallel-final, nexa-v50-voice-reminders, nexa-v51-final-hardening, nexa-v52-fast-replies, nexa-v53-brain-local, nexa-v55-brain-lightweight, nexa-v55-expanded-local-brain, nexa-v71-math-tests, nexa-v81-wisdom-engine, nexa-v82-local-cognition, nexa-v83-complete-local-brain, nexa-v84-conversation-core, nexa-v85-universal-brain, nexa-v86-reasoning-core, nexa-v87-grounded-reasoning]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -20,7 +20,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v86 APK
+      - name: Run JVM tests and build independent v87 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK artifact
         shell: bash
@@ -32,7 +32,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v86-reasoning-core-apk
+          name: NEXA-AI-v87-grounded-reasoning-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
