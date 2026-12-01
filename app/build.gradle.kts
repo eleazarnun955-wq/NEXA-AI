@@ -11,11 +11,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v71"
+        applicationId = "com.eleazarcompany.nexaai.v72"
         minSdk = 26
         targetSdk = 35
-        versionCode = 71
-        versionName = "1.0.0-v71"
+        versionCode = 72
+        versionName = "1.0.0-v72"
     }
 
     compileOptions {
@@ -24,11 +24,8 @@ android {
     }
 
     kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
     buildFeatures { compose = true }
 }
 
