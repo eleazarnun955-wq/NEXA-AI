@@ -32,8 +32,8 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
             val target = LocalQueryLanguage.normalize(searchTarget)
             val matches = read().filter { LocalQueryLanguage.normalize(it).contains(target) }
             return if (matches.isEmpty()) "No encontré recuerdos relacionados con «" + searchTarget + "». Puedes enseñarme ese dato diciendo: «NEXA, recuerda que…»."
-            else "Encontré " + matches.size + " recuerdo(s) relacionado(s) con «" + searchTarget + "»:\\n" +
-                matches.takeLast(10).mapIndexed { index, item -> (index + 1).toString() + ". " + item }.joinToString("\\n")
+            else "Encontré " + matches.size + " recuerdo(s) relacionado(s) con «" + searchTarget + "»:\n" +
+                matches.takeLast(10).mapIndexed { index, item -> (index + 1).toString() + ". " + item }.joinToString("\n")
         }
         if (listOf("que recuerdas", "que recuerdas de mi", "lee mis recuerdos", "mis recuerdos").any(normalized::contains)) {
             val items = read()
