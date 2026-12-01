@@ -17,7 +17,6 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import java.text.Normalizer
 import java.util.Locale
 
 /**
@@ -193,12 +192,7 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
-    private fun normalize(value: String): String =
-        Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
-            .replace(Regex("[^a-z0-9 ]"), " ")
-            .trim()
-            .replace(Regex("\\s+"), " ")
+    private fun normalize(value: String): String = WakePhraseMatcher.normalize(value)
 
     private fun wakeNames(): List<String> = listOf(
         prefs.getString("nickname", "").orEmpty(),
@@ -210,22 +204,14 @@ class WakeWordService : Service(), RecognitionListener {
             processQuestion(text)
             return
         }
-        val spoken = normalize(text)
-        val wakeName = wakeNames().firstOrNull { name ->
-            spoken == name || spoken.startsWith("$name ") || spoken.contains(" $name ")
-        }
+        val match = WakePhraseMatcher.match(text, wakeNames())
         retryDelayMs = INITIAL_RETRY_MS
-        if (wakeName != null) {
+        if (match != null) {
             val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
             // If the user says "NEXA, ¿qué hora es?" in one breath, keep the
             // command instead of throwing it away and asking them to repeat it.
-            val namePosition = spoken.indexOf(wakeName)
-            val command = spoken.substring(namePosition + wakeName.length)
-                .trim()
-                .removePrefix("oye ")
-                .removePrefix("por favor ")
-                .trim()
+            val command = match.command
             if (command.length >= 2) {
                 processQuestion(command)
             } else {
