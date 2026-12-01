@@ -13,6 +13,7 @@ import android.view.KeyEvent
 internal object AndroidActionRouter {
     fun execute(context: Context, command: String): String? {
         val q = command.lowercase().trim()
+        createAlarm(context, q)?.let { return it }
         val packageName = when {
             q == "abre whatsapp" || q == "abrir whatsapp" || q == "inicia whatsapp" -> "com.whatsapp"
             q == "abre youtube" || q == "abrir youtube" -> "com.google.android.youtube"
@@ -34,6 +35,30 @@ internal object AndroidActionRouter {
             context.startActivity(launch)
             "Abriendo la aplicación."
         }.getOrElse { "Android no permitió abrir esa aplicación: ${it.localizedMessage ?: "error del sistema"}" }
+    }
+
+    private fun createAlarm(context: Context, command: String): String? {
+        val match = Regex("^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\\\\d{1,2})(?::(\\\\d{2}))?\\\\s*(am|pm|de la manana|de la tarde|de la noche)?$").matchEntire(command)
+            ?: return null
+        var hour = match.groupValues[1].toIntOrNull() ?: return "No entendí la hora de la alarma."
+        val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: 0
+        val period = match.groupValues[3]
+        if (hour !in 1..12 || minute !in 0..59) return "La hora indicada no es válida."
+        if (period == "pm" || period == "de la tarde" || period == "de la noche") {
+            if (hour < 12) hour += 12
+        } else if (period == "am" || period == "de la manana") {
+            if (hour == 12) hour = 0
+        }
+        val intent = Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+            .putExtra(android.provider.AlarmClock.EXTRA_HOUR, hour)
+            .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minute)
+            .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, "Alarma de NEXA")
+            .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching {
+            context.startActivity(intent)
+            "Abrí el reloj con la alarma preparada. Confirma y guarda la alarma en tu aplicación de reloj."
+        }.getOrElse { "No pude abrir la aplicación de alarmas de este teléfono." }
     }
 
     private fun handleMedia(context: Context, command: String): String? {
