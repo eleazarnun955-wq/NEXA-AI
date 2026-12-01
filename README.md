@@ -230,3 +230,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v67` (versionCode 67). 
 ## v68 — motor matemático local
 
 Identidad independiente `com.eleazarcompany.nexaai.v68` (versionCode 68). El cálculo local ahora admite precedencia de operaciones, paréntesis, potencias enteras acotadas, porcentajes y división con redondeo explícito. Rechaza expresiones incompletas o divisiones entre cero y no necesita red ni modelos pesados.
+
+
+## v69 — ampliación de biblioteca especializada
+
+Identidad independiente `com.eleazarcompany.nexaai.v69` (versionCode 69). Se agregan 30 fichas locales en ciencia, matemáticas, informática, pensamiento crítico, DJ/audio, salud sexual, finanzas, historia e idiomas. Las fichas explican conceptos y límites de interpretación; no requieren internet ni un modelo pesado.
