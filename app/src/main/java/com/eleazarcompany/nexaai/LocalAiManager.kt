@@ -110,7 +110,7 @@ class LocalAiManager(context: Context) {
             try {
                 activeConversation.sendMessageAsync(prompt, object : MessageCallback {
                     override fun onMessage(message: Message) {
-                        val chunk = message.text
+                        val chunk = message.toString()
                         if (chunk.isNotEmpty()) {
                             answer.append(chunk)
                             main.post { update(answer.toString()) }
