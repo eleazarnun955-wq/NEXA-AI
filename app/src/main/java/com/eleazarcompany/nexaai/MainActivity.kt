@@ -289,98 +289,8 @@ private fun normalize(value: String): String = value.lowercase()
 
 internal data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
-private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
-    val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
-    fun tokens(value: String): Set<String> = LocalQueryLanguage.tokens(value, stopWords)
-    // Small, transparent synonym map: expansions help users who use a different
-    // everyday term, while original query matches keep the strongest weight.
-    val synonyms = mapOf(
-        "cancion" to setOf("pista", "tema"), "pista" to setOf("cancion", "tema"),
-        "tema" to setOf("cancion", "pista"), "mezclar" to setOf("mezcla", "mix"),
-        "mezcla" to setOf("mezclar", "mix"), "condon" to setOf("preservativo"),
-        "preservativo" to setOf("condon"), "its" to setOf("infeccion", "transmision"),
-        "bpm" to setOf("tempo", "beats"), "tempo" to setOf("bpm", "velocidad"),
-        "audifonos" to setOf("auriculares"), "auriculares" to setOf("audifonos"),
-        "computadora" to setOf("ordenador", "pc"), "ordenador" to setOf("computadora", "pc"),
-        "celular" to setOf("telefono", "movil"), "telefono" to setOf("celular", "movil"),
-        "respaldo" to setOf("backup", "copia"), "backup" to setOf("respaldo", "copia"),
-        "ahorrar" to setOf("ahorro"), "ahorro" to setOf("ahorrar"),
-        "contrasena" to setOf("clave"), "clave" to setOf("contrasena"),
-        "microfono" to setOf("micro"), "micro" to setOf("microfono"),
-        "bocina" to setOf("altavoz", "parlante"), "altavoz" to setOf("bocina", "parlante"),
-        "parlante" to setOf("bocina", "altavoz"), "mezcladora" to setOf("mixer", "controlador"),
-        "mixer" to setOf("mezcladora"), "audicion" to setOf("oido", "escucha"),
-        "oido" to setOf("audicion", "escucha"), "laptop" to setOf("portatil", "computadora"),
-        "portatil" to setOf("laptop", "computadora"), "wifi" to setOf("inalambrico", "red"),
-        "inalambrico" to setOf("wifi", "wireless"), "internet" to setOf("red", "web"),
-        "web" to setOf("internet", "sitio"), "embarazo" to setOf("gestacion"),
-        "gestacion" to setOf("embarazo"), "menstruacion" to setOf("regla", "periodo"),
-        "regla" to setOf("menstruacion", "periodo"), "periodo" to setOf("menstruacion", "regla"),
-        "vih" to setOf("sida"), "sida" to setOf("vih"),
-        "presion" to setOf("tension"), "tension" to setOf("presion"),
-        "temperatura" to setOf("calor", "frio"), "calor" to setOf("temperatura"),
-        "velocidad" to setOf("rapidez"), "rapidez" to setOf("velocidad"),
-        "promedio" to setOf("media"), "media" to setOf("promedio"),
-        "porcentaje" to setOf("tanto por ciento"), "dinero" to setOf("finanzas", "efectivo"),
-        "finanzas" to setOf("dinero", "economia"), "economia" to setOf("finanzas"),
-        "copia" to setOf("respaldo", "backup"), "restaurar" to setOf("recuperar"),
-        "recuperar" to setOf("restaurar")
-    )
-    val query = normalize(question)
-    val queryTokens = tokens(question)
-    if (queryTokens.isEmpty() || entries.isEmpty()) return emptyList()
-    val expandedTokens = queryTokens.flatMap { token -> setOf(token) + synonyms[token].orEmpty() }.toSet()
-    val documentTokens = entries.map { tokens(it.title + " " + it.body + " " + it.keywords.joinToString(" ")) }
-    val documentFrequency = expandedTokens.associateWith { token -> documentTokens.count { token in it } }
-    fun idf(token: String): Double {
-        val df = documentFrequency[token] ?: 0
-        return kotlin.math.ln(1.0 + (entries.size - df + 0.5) / (df + 0.5))
-    }
-    val ranked = entries.map { entry ->
-        val title = normalize(entry.title)
-        val titleTokens = tokens(entry.title)
-        val keywordTexts = entry.keywords.map(::normalize)
-        val keywordTokens = tokens(entry.keywords.joinToString(" "))
-        val bodyTokens = tokens(entry.body)
-        val allEntryTokens = titleTokens + keywordTokens + bodyTokens
-        val matched = queryTokens.count { it in allEntryTokens }
-        val originalTitleScore = queryTokens.filter { it in titleTokens }.sumOf { idf(it) * 4.0 }
-        val originalKeywordScore = queryTokens.filter { it in keywordTokens }.sumOf { idf(it) * 4.5 }
-        val originalBodyScore = queryTokens.filter { it in bodyTokens }.sumOf { idf(it) * 0.65 }
-        val expandedOnly = expandedTokens - queryTokens
-        val synonymTitleScore = expandedOnly.filter { it in titleTokens }.sumOf { idf(it) * 1.1 }
-        val synonymKeywordScore = expandedOnly.filter { it in keywordTokens }.sumOf { idf(it) * 1.25 }
-        val synonymBodyScore = expandedOnly.filter { it in bodyTokens }.sumOf { idf(it) * 0.18 }
-        val exactTitle = query.contains(title) || (title.isNotBlank() && title in query)
-        val exactKeyword = keywordTexts.any { it.length >= 4 && query.contains(it) }
-        val phraseBonus = (if (exactTitle) 9.0 else 0.0) + (if (exactKeyword) 6.0 else 0.0)
-        val coverage = matched.toDouble() / queryTokens.size
-        val score = originalTitleScore + originalKeywordScore + originalBodyScore +
-            synonymTitleScore + synonymKeywordScore + synonymBodyScore + phraseBonus
-        KnowledgeMatch(entry, score * (0.55 + 0.45 * coverage), coverage)
-    }.sortedByDescending { it.score }
-    val best = ranked.firstOrNull() ?: return emptyList()
-    val secondScore = ranked.getOrNull(1)?.score ?: 0.0
-    // Do not confidently answer a long, multi-part query from a tiny token overlap.
-    val hasNegation = queryTokens.any { it in setOf("no", "nunca", "jamas", "tampoco", "sin") }
-    val bestTokens = tokens(best.entry.title + " " + best.entry.keywords.joinToString(" ") + " " + best.entry.body)
-    val negationSupported = !hasNegation || queryTokens.any { it in bestTokens && it in setOf("no", "nunca", "jamas", "tampoco", "sin") }
-    val hasFocusedMatch = queryTokens.any { it in tokens(best.entry.title + " " + best.entry.keywords.joinToString(" ")) }
-    val confidentPhrase = query.contains(normalize(best.entry.title)) || best.entry.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
-    val evidenceDecision = RetrievalEvidencePolicy.evaluate(
-        score = best.score,
-        coverage = best.coverage,
-        queryTokenCount = queryTokens.size,
-        secondScore = secondScore,
-        hasFocusedMatch = hasFocusedMatch,
-        negationSupported = negationSupported,
-        confidentPhrase = confidentPhrase
-    )
-    if (evidenceDecision != EvidenceDecision.ACCEPT) return emptyList()
-    return ranked.filterIndexed { index, item ->
-        index == 0 || (item.score >= best.score * 0.52 && item.coverage >= 0.25)
-    }.take(limit)
-}
+private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> =
+    LocalKnowledgeSearchIndex.search(question, entries, limit)
 
 private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
     val primaryMatch = matches.firstOrNull() ?: return null
@@ -733,10 +643,9 @@ fun NexaApp() {
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
-                val recentContext = previousConversation.takeLast(8).joinToString("\\n")
                 val localEvidence = knowledgeMatches.take(if (questionPlan.isMultiPart) 5 else 3).joinToString("\\n") { match ->
                     "• ${match.entry.title}: ${match.entry.body.take(700)}"
-                }.take(if (questionPlan.isMultiPart) 3500 else 2600)
+                }.take(if (questionPlan.isMultiPart) 3000 else 2100)
                 val planningGuidance = questionPlan.toPromptSection()
                 val evidenceSection = if (localEvidence.isBlank()) {
                     "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
@@ -749,7 +658,7 @@ fun NexaApp() {
                     "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
                     "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
                     "$planningGuidance " +
-                    "Contexto reciente:\\n$recentContext\\n$evidenceSection\\nPregunta actual: $contextualQuestion"
+                    "$evidenceSection\\nPregunta actual: $contextualQuestion"
                 localAi.send(
                     modelPrompt,
                     update = { liveResponse = it },
