@@ -1,4 +1,4 @@
-name: Build NEXA AI v114 Memory Library Controls APK
+name: Build and verify NEXA AI v114 Memory Library Controls APK
 concurrency:
   group: nexa-v114-build-${{ github.ref }}
   cancel-in-progress: true
