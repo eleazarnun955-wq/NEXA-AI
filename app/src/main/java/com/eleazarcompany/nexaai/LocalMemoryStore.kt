@@ -27,6 +27,14 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
             write(items.takeLast(MAX_ITEMS))
             return "Guardé este dato en la memoria privada de este teléfono: $fact"
         }
+        val searchTarget = LocalMemoryCommand.searchTarget(q)
+        if (searchTarget != null) {
+            val target = LocalQueryLanguage.normalize(searchTarget)
+            val matches = read().filter { LocalQueryLanguage.normalize(it).contains(target) }
+            return if (matches.isEmpty()) "No encontré recuerdos relacionados con «" + searchTarget + "». Puedes enseñarme ese dato diciendo: «NEXA, recuerda que…»."
+            else "Encontré " + matches.size + " recuerdo(s) relacionado(s) con «" + searchTarget + "»:\\n" +
+                matches.takeLast(10).mapIndexed { index, item -> (index + 1).toString() + ". " + item }.joinToString("\\n")
+        }
         if (listOf("que recuerdas", "que recuerdas de mi", "lee mis recuerdos", "mis recuerdos").any(normalized::contains)) {
             val items = read()
             return if (items.isEmpty()) "Todavía no me has pedido guardar recuerdos. Puedes decir: «NEXA, recuerda que…»."
