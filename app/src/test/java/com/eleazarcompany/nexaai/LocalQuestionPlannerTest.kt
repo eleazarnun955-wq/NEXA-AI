@@ -29,6 +29,15 @@ class LocalQuestionPlannerTest {
         assertTrue(requirements.subQuestions.size >= 2)
     }
 
+    @Test fun splitsRequestsJoinedWithYTambienAndPorOtraParte() {
+        val plan = LocalQuestionPlanner.create(
+            "Qué es el Wi-Fi, cómo funciona y también cómo puedo protegerlo y por otra parte cómo mejorar la señal"
+        )
+        assertTrue(plan.isMultiPart)
+        assertTrue(plan.subQuestions.size >= 3)
+        assertTrue(plan.subQuestions.any { it.contains("protegerlo") })
+    }
+
     @Test fun doesNotSplitAnOrdinarySingleQuestion() {
         val plan = LocalQuestionPlanner.create("¿Cómo funciona el sistema de refrigeración de un motor?")
         assertFalse(plan.isMultiPart)
