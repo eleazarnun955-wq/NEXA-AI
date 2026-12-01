@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v101-memory-safety]
+    branches: [main, nexa-v101-memory-guardrails]
 jobs:
   build:
     runs-on: ubuntu-24.04
