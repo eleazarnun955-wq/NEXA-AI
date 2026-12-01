@@ -21,7 +21,9 @@ class VoiceAppCommandMatcherTest {
 
     @Test fun recognizesVolumeControlsWithoutConfusingOrdinaryQuestions() {
         assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("NEXA, sube el volumen"))
+        assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("volumen arriba"))
         assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja volumen"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("volumen abajo"))
         assertEquals(VolumeAction.MUTE, VoiceAppCommandMatcher.resolveVolumeAction("silencia el teléfono"))
         assertEquals(VolumeAction.UNMUTE, VoiceAppCommandMatcher.resolveVolumeAction("quita el silencio"))
         assertNull(VoiceAppCommandMatcher.resolveVolumeAction("qué es el volumen"))
@@ -30,6 +32,7 @@ class VoiceAppCommandMatcherTest {
     @Test fun recognizesDeviceInformationRequests() {
         assertEquals(DeviceInfoAction.BATTERY, VoiceAppCommandMatcher.resolveDeviceInfoAction("¿Cuánta batería me queda?"))
         assertEquals(DeviceInfoAction.TIME, VoiceAppCommandMatcher.resolveDeviceInfoAction("NEXA, qué hora es"))
+        assertEquals(DeviceInfoAction.TIME, VoiceAppCommandMatcher.resolveDeviceInfoAction("dime qué hora es"))
         assertEquals(DeviceInfoAction.DATE, VoiceAppCommandMatcher.resolveDeviceInfoAction("dime la fecha"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceInfoAction("qué es una batería"))
     }
