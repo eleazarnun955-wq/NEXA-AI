@@ -44,6 +44,13 @@ class VoiceAppCommandMatcherTest {
         assertEquals("com.android.chrome", VoiceAppCommandMatcher.resolve("abre el navegador por favor")?.packageName)
     }
 
+    @Test fun acceptsCourtesyWordsAroundWakeNameForDeviceControls() {
+        assertEquals(DeviceSettingsTarget.WIFI, VoiceAppCommandMatcher.resolveDeviceSettings("Por favor, NEXA, abre ajustes de Wi-Fi"))
+        assertEquals(DeviceSettingsTarget.BLUETOOTH, VoiceAppCommandMatcher.resolveDeviceSettings("NEXA, por favor abre Bluetooth"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("Por favor, NEXA, baja el volumen"))
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, por favor abre la cámara"))
+    }
+
     @Test fun recognizesSettingsAndAccents() {
         assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
