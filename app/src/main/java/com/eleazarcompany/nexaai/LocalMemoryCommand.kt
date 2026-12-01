@@ -1,6 +1,6 @@
 package com.eleazarcompany.nexaai
 
-/** Small deterministic parser for explicit requests to remove one saved memory. */
+/** Small deterministic parser for explicit requests to remove saved memories. */
 internal object LocalMemoryCommand {
     private val forgetPrefixes = listOf(
         "olvida que ", "olvida: ", "borra recuerdo ", "elimina recuerdo ",
@@ -13,5 +13,29 @@ internal object LocalMemoryCommand {
         val prefix = forgetPrefixes.firstOrNull(normalized::startsWith) ?: return null
         return command.substring(prefix.length.coerceAtMost(command.length)).trim()
             .takeIf(String::isNotBlank)
+    }
+
+    fun isClearAllRequest(raw: String): Boolean {
+        val normalized = LocalQueryLanguage.normalize(raw.trim().replace(Regex("(?i)^nexa[, ]+"), ""))
+        return listOf(
+            "olvida mis recuerdos", "borra mis recuerdos",
+            "olvida todo lo que recuerdas", "borra toda mi memoria",
+            "elimina todos mis recuerdos"
+        ).any(normalized::contains)
+    }
+
+    fun isClearAllConfirmation(raw: String): Boolean {
+        val normalized = LocalQueryLanguage.normalize(raw.trim().replace(Regex("(?i)^nexa[, ]+"), ""))
+        return normalized in setOf(
+            "confirmo borrar todos mis recuerdos",
+            "si confirmo borrar todos mis recuerdos",
+            "confirmar borrado total de memoria",
+            "si borra todos mis recuerdos"
+        )
+    }
+
+    fun isClearAllCancellation(raw: String): Boolean {
+        val normalized = LocalQueryLanguage.normalize(raw.trim().replace(Regex("(?i)^nexa[, ]+"), ""))
+        return normalized in setOf("cancelar borrado de memoria", "no cancelar", "cancela", "mejor no")
     }
 }
