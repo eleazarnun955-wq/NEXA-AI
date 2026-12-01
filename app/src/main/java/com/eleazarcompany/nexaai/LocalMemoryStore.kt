@@ -8,6 +8,8 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
     companion object {
         private const val KEY = "nexa_explicit_local_memory_v1"
         private const val KEY_CLEAR_ALL_PENDING = "nexa_memory_clear_all_pending"
+        private const val KEY_CLEAR_ALL_REQUESTED_AT = "nexa_memory_clear_all_requested_at"
+        private const val CLEAR_ALL_CONFIRMATION_WINDOW_MS = 5 * 60 * 1000L
         private const val MAX_ITEMS = 100
         private const val MAX_LENGTH = 1000
     }
@@ -36,15 +38,20 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
             return "Cancelé el borrado. Tus recuerdos siguen guardados."
         }
         if (LocalMemoryCommand.isClearAllConfirmation(q)) {
-            if (!prefs.getBoolean(KEY_CLEAR_ALL_PENDING, false)) {
-                return "No hay ningún borrado total pendiente. Tus recuerdos siguen intactos."
+            val requestedAt = prefs.getLong(KEY_CLEAR_ALL_REQUESTED_AT, 0L)
+            val isPending = prefs.getBoolean(KEY_CLEAR_ALL_PENDING, false)
+            val isFresh = requestedAt > 0L &&
+                System.currentTimeMillis() - requestedAt in 0..CLEAR_ALL_CONFIRMATION_WINDOW_MS
+            if (!isPending || !isFresh) {
+                prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).remove(KEY_CLEAR_ALL_REQUESTED_AT).apply()
+                return "La solicitud de borrado expiró o no está pendiente. Tus recuerdos siguen intactos. Si aún deseas borrarlos, vuelve a solicitarlo."
             }
             write(emptyList())
-            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).apply()
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).remove(KEY_CLEAR_ALL_REQUESTED_AT).apply()
             return "Confirmado. Borré todos los recuerdos explícitos guardados por NEXA en este teléfono."
         }
         if (LocalMemoryCommand.isClearAllRequest(q)) {
-            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, true).apply()
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, true).putLong(KEY_CLEAR_ALL_REQUESTED_AT, System.currentTimeMillis()).apply()
             return "Esto borrará todos los recuerdos explícitos guardados en este teléfono. Para continuar di: «NEXA, confirmo borrar todos mis recuerdos». Para conservarlos di: «NEXA, cancelar borrado de memoria»."
         }
         val forgetTarget = LocalMemoryCommand.forgetTarget(q)
