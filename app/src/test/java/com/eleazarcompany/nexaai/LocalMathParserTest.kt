@@ -37,6 +37,8 @@ class LocalMathParserTest {
 
     @Test fun supportsUnarySignsAndDecimals() {
         assertDecimal("-1.5", calculate("-(2.5 - 1)"))
+        assertDecimal("1", calculate("-2 + 3"))
+        assertDecimal("-6", calculate("2 * -3"))
     }
 
     @Test fun rejectsDivisionByZeroAndMalformedInput() {
