@@ -14,6 +14,8 @@ internal object AndroidActionRouter {
     fun execute(context: Context, command: String): String? {
         val q = command.lowercase().trim()
         createAlarm(context, q)?.let { return it }
+        VoiceAppCommandMatcher.resolveDeviceInfoAction(q)?.let { return deviceInfo(context, it) }
+        VoiceAppCommandMatcher.resolveDeviceSettings(q)?.let { return openDeviceSettings(context, it) }
         VoiceAppCommandMatcher.resolveVolumeAction(q)?.let { action ->
             return adjustMusicVolume(context, action)
         }
@@ -32,6 +34,44 @@ internal object AndroidActionRouter {
             }.getOrElse { "Android no permitió abrir esa aplicación: ${it.localizedMessage ?: "error del sistema"}" }
         }
         return handleMedia(context, q)
+    }
+
+    private fun deviceInfo(context: Context, action: DeviceInfoAction): String =
+        runCatching {
+            when (action) {
+                DeviceInfoAction.BATTERY -> {
+                    val battery = context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                        ?: return "No pude consultar el estado de la batería."
+                    val level = battery.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+                    val scale = battery.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1)
+                    if (level < 0 || scale <= 0) return "El teléfono no informó el nivel de batería."
+                    val percent = (level * 100) / scale
+                    val status = battery.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+                    val charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+                        status == android.os.BatteryManager.BATTERY_STATUS_FULL
+                    "Tu batería está al ${percent}%${if (charging) " y está conectada a la carga" else ""}."
+                }
+                DeviceInfoAction.TIME -> "Son las " + java.time.LocalTime.now().format(
+                    java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale("es", "MX"))
+                ) + "."
+                DeviceInfoAction.DATE -> "Hoy es " + java.time.LocalDate.now().format(
+                    java.time.format.DateTimeFormatter.ofPattern("EEEE d 'de' MMMM 'de' yyyy", java.util.Locale("es", "MX"))
+                ) + "."
+            }
+        }.getOrElse { "No pude consultar esa información del teléfono." }
+
+    private fun openDeviceSettings(context: Context, target: DeviceSettingsTarget): String {
+        val action = when (target) {
+            DeviceSettingsTarget.WIFI -> android.provider.Settings.ACTION_WIFI_SETTINGS
+            DeviceSettingsTarget.INTERNET -> android.provider.Settings.ACTION_WIRELESS_SETTINGS
+            DeviceSettingsTarget.SOUND -> android.provider.Settings.ACTION_SOUND_SETTINGS
+            DeviceSettingsTarget.BATTERY -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
+            DeviceSettingsTarget.NFC -> android.provider.Settings.ACTION_NFC_SETTINGS
+        }
+        return runCatching {
+            context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            "Abriendo los ajustes solicitados."
+        }.getOrElse { "Este teléfono no ofrece esos ajustes mediante un acceso directo." }
     }
 
     private fun adjustMusicVolume(context: Context, action: VolumeAction): String =
