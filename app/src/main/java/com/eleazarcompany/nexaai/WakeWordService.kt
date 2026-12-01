@@ -630,9 +630,7 @@ class WakeWordService : Service(), RecognitionListener {
                 sendStatus(true, "El proveedor de voz no respondió; volveré a intentarlo.")
             }
         }
-        if (retryDelayMs == INITIAL_RETRY_MS) {
-            sendStatus(true, "El servicio sigue activo, pero el proveedor de voz falló (código $error). Reintentando…")
-        }
+        sendStatus(true, "El servicio sigue activo, pero el proveedor de voz falló (código $error). Reintentando…")
         scheduleRetry()
     }
     override fun onResults(results: android.os.Bundle?) {
