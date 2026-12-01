@@ -49,13 +49,15 @@ internal object LocalCognitionEngine {
             Intent.ADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré ventajas que estas fuentes locales no describan explícitamente."
             Intent.DISADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré riesgos o desventajas que estas fuentes locales no describan explícitamente."
             Intent.CHECKLIST -> "Puntos que puedo respaldar sobre ${primary.entry.title}:\n$evidence\n\nEsta no es una lista exhaustiva; puedo ampliarla con información concreta del caso."
-            Intent.EXPLAIN, Intent.GENERAL -> buildString {
+            Intent.EXPLAIN -> buildString {
                 append("${primary.entry.title}: ${primary.entry.body}")
                 if (related.isNotEmpty()) {
-                    append("\n\nConceptos relacionados:")
+                    append("\n\nTambién relacionado:")
                     related.forEach { append("\n• ${it.entry.title}: ${it.entry.body}") }
                 }
             }
+            // A normal question gets one direct answer, not an unsolicited mini-article.
+            Intent.GENERAL -> "${primary.entry.title}: ${primary.entry.body}"
         }.trim()
     }
 }
