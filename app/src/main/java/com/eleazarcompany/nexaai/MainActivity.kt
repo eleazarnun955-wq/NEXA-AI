@@ -542,8 +542,8 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + customKnowledge.size} fichas") }
-    val allKnowledge = remember(customKnowledge) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + customKnowledge }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + customKnowledge.size} fichas") }
+    val allKnowledge = remember(customKnowledge) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + customKnowledge }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -558,7 +558,7 @@ fun NexaApp() {
                     .put("formatVersion", 1)
                     .put("items", knowledgeArrayToJson(merged))
                 prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + merged.size} fichas locales."
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + merged.size} fichas locales."
             }.onFailure {
                 knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
             }
