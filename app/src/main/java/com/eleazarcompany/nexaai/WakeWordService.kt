@@ -285,7 +285,7 @@ class WakeWordService : Service(), RecognitionListener {
         }
         val prompt = "Eres NEXA, asistente personal. Responde en español natural de México y de forma clara para decirla en voz alta. " +
             "Contesta primero lo que se pregunta; si hay varias partes, responde todas. No inventes datos ni repitas la pregunta. " +
-            "\${questionPlan.toPromptSection()} " +
+            "${questionPlan.toPromptSection()} " +
             "Mantén el hilo de la conversación y usa el contexto solo cuando la pregunta sea un seguimiento. " +
             "Contexto reciente:\n$conversationContext\nPregunta actual contextualizada: $contextualQuestion"
         localAi.initialize(
