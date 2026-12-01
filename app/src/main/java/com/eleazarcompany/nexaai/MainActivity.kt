@@ -683,13 +683,46 @@ fun NexaApp() {
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
     val startBrainSetup: () -> Unit = {
-        aiReady = true
-        brainWorking = false
+        brainWorking = true
+        aiStatus = "Cargando el cerebro conversacional en este teléfono…"
+        localAi.initialize(
+            ready = {
+                aiReady = true
+                brainWorking = false
+                aiStatus = "Cerebro conversacional local listo. Tus preguntas se procesan en el teléfono."
+            },
+            failed = { error ->
+                aiReady = false
+                brainWorking = false
+                aiStatus = error
+            }
+        )
+    }
+    val installBrain: () -> Unit = {
+        brainWorking = true
         downloadProgress = 0
-        aiStatus = "NEXA BRAIN propio activo: respuestas locales, sin descargar ni iniciar modelos pesados."
+        aiStatus = "Descargando el modelo conversacional (aprox. 647 MB)…"
+        localAi.download(
+            progress = { downloadProgress = it },
+            complete = {
+                aiStatus = "Modelo descargado y verificado. Preparando NEXA…"
+                startBrainSetup()
+            },
+            failed = {
+                brainWorking = false
+                aiStatus = it
+            }
+        )
     }
 
-    LaunchedEffect(localAi) { startBrainSetup() }
+    LaunchedEffect(localAi) {
+        if (localAi.hasModel()) startBrainSetup()
+        else {
+            aiReady = false
+            brainWorking = false
+            aiStatus = "Para conversar libremente sin internet, instala el modelo local una sola vez."
+        }
+    }
 
     LaunchedEffect(messages) {
         val array = JSONArray()
@@ -724,8 +757,33 @@ fun NexaApp() {
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
+            } else if (aiReady) {
+                busy = true
+                liveResponse = ""
+                val recentContext = previousConversation.takeLast(8).joinToString("\\n")
+                val modelPrompt = "Mantén el hilo de esta conversación. Responde en español de México con naturalidad y precisión. " +
+                    "Sé directo: contesta primero y explica solo lo necesario. No repitas la pregunta. " +
+                    "Contexto reciente:\\n$recentContext\\nPregunta actual: $contextualQuestion"
+                localAi.send(
+                    modelPrompt,
+                    update = { liveResponse = it },
+                    complete = { answer ->
+                        val clean = answer.trim().ifBlank { "No pude generar una respuesta esta vez." }
+                        messages = messages + "$assistantDisplayName: $clean"
+                        busy = false
+                        liveResponse = ""
+                        if (voiceEnabled && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
+                    },
+                    failed = { error ->
+                        val reply = "No pude responder en este momento. $error"
+                        messages = messages + "$assistantDisplayName: $reply"
+                        busy = false
+                        liveResponse = ""
+                        if (voiceEnabled && speechReady) speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error")
+                    }
+                )
             } else {
-                val fallback = "No tengo información suficiente para responder eso con exactitud todavía. Dame un poco más de contexto y lo revisamos juntos."
+                val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
@@ -864,8 +922,14 @@ fun NexaApp() {
                             )
                         }
                         if (!brainWorking) {
-                            TextButton(onClick = startBrainSetup) {
-                                Text("Reintentar preparación")
+                            if (!localAi.hasModel()) {
+                                Button(onClick = installBrain, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Instalar cerebro conversacional · 647 MB")
+                                }
+                            } else {
+                                TextButton(onClick = startBrainSetup) {
+                                    Text("Cargar cerebro local")
+                                }
                             }
                         }
                     }
