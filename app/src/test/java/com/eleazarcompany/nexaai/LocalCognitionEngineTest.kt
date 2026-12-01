@@ -6,15 +6,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalCognitionEngineTest {
-    private fun match(title: String, body: String) =
-        KnowledgeMatch(Knowledge("Test", title, body, listOf("test")), 10.0, 1.0)
+    private fun match(title: String, body: String, score: Double = 10.0) =
+        KnowledgeMatch(Knowledge("Test", title, body, listOf("test")), score, 1.0)
 
-    @Test fun classifiesComparisonAndSteps() {
+    @Test fun classifiesCommonSpanishQuestionForms() {
         assertEquals(LocalCognitionEngine.Intent.COMPARE, LocalCognitionEngine.classify("Compara estas opciones"))
         assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Explícame paso a paso cómo se hace"))
         assertEquals(LocalCognitionEngine.Intent.ADVANTAGES, LocalCognitionEngine.classify("Dime las ventajas"))
         assertEquals(LocalCognitionEngine.Intent.DISADVANTAGES, LocalCognitionEngine.classify("Cuáles son los riesgos y desventajas"))
         assertEquals(LocalCognitionEngine.Intent.CHECKLIST, LocalCognitionEngine.classify("Haz una lista de lo que necesito"))
+        assertEquals(LocalCognitionEngine.Intent.PURPOSE, LocalCognitionEngine.classify("¿Para qué sirve el alternador?"))
+        assertEquals(LocalCognitionEngine.Intent.CAUSE_EFFECT, LocalCognitionEngine.classify("¿Qué pasa si se sobrecalienta?"))
+        assertEquals(LocalCognitionEngine.Intent.TROUBLESHOOT, LocalCognitionEngine.classify("Mi automóvil no arranca"))
+        assertEquals(LocalCognitionEngine.Intent.CHOOSE, LocalCognitionEngine.classify("¿Cuál me conviene elegir?"))
     }
 
     @Test fun composesGroundedDefinition() {
@@ -49,5 +53,20 @@ class LocalCognitionEngineTest {
         val answer = LocalCognitionEngine.compose("Explica la ecualización", listOf(first, related, unrelated))
         assertTrue(answer!!.contains("Frecuencias de audio"))
         org.junit.Assert.assertFalse(answer.contains("Geografía"))
+    }
+
+    @Test fun refusesWeaklyRankedRelatedFact() {
+        val first = match("Ecualización", "Ajusta graves, medios y agudos al mezclar audio.")
+        val weak = match("Frecuencias", "Las frecuencias se perciben como graves, medios y agudos.", 4.0)
+        val answer = LocalCognitionEngine.compose("Explica la ecualización", listOf(first, weak))
+        org.junit.Assert.assertFalse(answer!!.contains("Frecuencias:"))
+    }
+
+    @Test fun troubleshootingAsksForMissingDiagnosticContext() {
+        val answer = LocalCognitionEngine.compose("Mi automóvil no arranca", listOf(
+            match("Sistema de arranque", "La batería y el motor de arranque participan en el encendido del motor.")
+        ))
+        assertTrue(answer!!.contains("marca y modelo"))
+        assertTrue(answer.contains("revisión segura"))
     }
 }
