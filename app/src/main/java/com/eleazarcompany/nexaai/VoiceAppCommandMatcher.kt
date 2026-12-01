@@ -93,7 +93,24 @@ internal object VoiceAppCommandMatcher {
         "twitter" to "com.twitter.android",
         "fotos" to "com.google.android.apps.photos",
         "google fotos" to "com.google.android.apps.photos",
-        "play store" to "com.android.vending"
+        "play store" to "com.android.vending",
+        "netflix" to "com.netflix.mediaclient",
+        "prime video" to "com.amazon.avod.thirdpartyclient",
+        "amazon prime video" to "com.amazon.avod.thirdpartyclient",
+        "disney plus" to "com.disney.disneyplus",
+        "disney" to "com.disney.disneyplus",
+        "max" to "com.hbo.hbonow",
+        "hbo max" to "com.hbo.hbonow",
+        "crunchyroll" to "com.crunchyroll.crunchyroid",
+        "capcut" to "com.lemon.lvoverseas",
+        "chatgpt" to "com.openai.chatgpt",
+        "openai" to "com.openai.chatgpt",
+        "google" to "com.google.android.googlequicksearchbox",
+        "drive" to "com.google.android.apps.docs",
+        "google drive" to "com.google.android.apps.docs",
+        "meet" to "com.google.android.apps.meetings",
+        "google meet" to "com.google.android.apps.meetings",
+        "zoom" to "us.zoom.videomeetings"
     )
 
     fun resolve(command: String): VoiceAppLaunch? {
