@@ -1,6 +1,6 @@
-name: Build NEXA AI v95 Voice Device Actions APK
+name: Build NEXA AI v96 Voice Device Actions APK
 concurrency:
-  group: nexa-v95-build-${{ github.ref }}
+  group: nexa-v96-build-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v95-voice-device-actions]
+    branches: [main, nexa-v96-voice-device-actions]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v95 APK
+      - name: Run JVM tests and build independent v96 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -35,12 +35,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v95' versionCode='95' versionName='1.0.0-v95'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v96' versionCode='96' versionName='1.0.0-v96'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v95-voice-device-actions-apk
+          name: NEXA-AI-v96-voice-device-actions-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
