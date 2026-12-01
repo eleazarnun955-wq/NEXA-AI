@@ -43,7 +43,15 @@ internal object LocalConceptGraph {
         Concept("home-network-security", setOf("router", "firewall", "cortafuegos", "red domestica", "malware", "virus informatico")),
         Concept("renewable-energy", setOf("energia solar", "panel solar", "fotovoltaica", "energia eolica", "aerogenerador", "turbina eolica", "energia renovable")),
         Concept("computer-hardware", setOf("procesador", "cpu", "memoria ram", "ram", "tarjeta grafica", "gpu", "disco solido", "ssd", "placa madre", "motherboard")),
-        Concept("water-quality", setOf("agua potable", "potabilizacion", "filtracion de agua", "desinfeccion de agua", "cloro residual", "turbidez", "contaminacion del agua"))
+        Concept("water-quality", setOf("agua potable", "potabilizacion", "filtracion de agua", "desinfeccion de agua", "cloro residual", "turbidez", "contaminacion del agua")),
+        Concept("astronomy-space", setOf("astronomia", "sistema solar", "galaxia", "agujero negro", "estrella", "orbita", "telescopio", "planeta")),
+        Concept("plumbing-water-systems", setOf("plomeria", "fontaneria", "tuberia", "fuga de agua", "drenaje", "presion de agua", "valvula", "sifon")),
+        Concept("hvac-climate-control", setOf("aire acondicionado", "refrigeracion", "calefaccion", "compresor", "evaporador", "condensador", "termostato")),
+        Concept("robotics-control", setOf("robotica", "robot", "sensor", "actuador", "servomotor", "microcontrolador", "arduino")),
+        Concept("chemistry-fundamentals", setOf("quimica", "atomo", "molecula", "enlace quimico", "reaccion quimica", "ph", "mol")),
+        Concept("geography-mapping", setOf("geografia", "latitud", "longitud", "coordenadas", "relieve", "continente", "cuenca hidrografica")),
+        Concept("project-management", setOf("gestion de proyectos", "cronograma", "alcance", "entregable", "riesgo del proyecto", "metodologia agil", "scrum")),
+        Concept("data-science", setOf("ciencia de datos", "conjunto de datos", "base de datos", "analisis de datos", "visualizacion de datos", "estadistica"))
     )
 
     private fun normalize(value: String): String =
