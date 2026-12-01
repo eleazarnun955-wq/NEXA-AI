@@ -21,7 +21,7 @@ internal object LocalMemoryCommand {
         val prefixes = listOf("busca en mis recuerdos ", "busca en mi memoria ", "que recuerdas sobre ", "que recuerdas de ")
         val prefix = prefixes.firstOrNull(normalized::startsWith) ?: return null
         val prefixWordCount = prefix.split(' ').size
-        val rawPrefix = Regex("^(?:\\\\S+\\\\s+){" + prefixWordCount + "}").find(command)?.value
+        val rawPrefix = Regex("^(?:\\S+\\s+){" + prefixWordCount + "}").find(command)?.value
             ?: return null
         return command.removePrefix(rawPrefix).trim().trimEnd('?', '!', '.', ',', ':', ';')
             .takeIf { it.length >= 2 }
