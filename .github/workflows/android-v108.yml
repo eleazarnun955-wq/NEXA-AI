@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v108-context-relevance]
+    branches: [main, nexa-v108-natural-voice-commands]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -39,7 +39,7 @@ jobs:
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v108-context-relevance-apk
+          name: NEXA-AI-v108-natural-voice-commands-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
