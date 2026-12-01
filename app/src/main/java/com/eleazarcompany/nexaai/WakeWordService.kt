@@ -284,10 +284,12 @@ class WakeWordService : Service(), RecognitionListener {
         }.getOrDefault(emptyList())
         val conversationContext = history.joinToString("\n").takeLast(5000)
         val contextualQuestion = ConversationContextEngine.contextualize(question, history)
-        val questionPlan = LocalQuestionPlanner.create(question)
-        val savedMemories = LocalMemoryStore(prefs).relevantMemories(question, limit = 4)
+        // Use the same contextualized text for planning and retrieval so voice follow-ups
+        // inherit the active topic instead of being treated as unrelated fragments.
+        val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
+        val savedMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
         val learnedFacts = ExplicitMemoryMatcher.relevant(
-            question,
+            contextualQuestion,
             LocalLearningStore(prefs).readKnowledge().map { it.title + ": " + it.body },
             limit = 3
         )
