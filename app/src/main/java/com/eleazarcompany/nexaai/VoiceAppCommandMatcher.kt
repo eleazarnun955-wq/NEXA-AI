@@ -13,7 +13,7 @@ internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, C
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
-        val phrase = normalize(command).removePrefix("nexa ").trim()
+        val phrase = commandBody(command)
         return when (phrase) {
             "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen", "volumen arriba",
             "mas volumen", "mas alto", "sube el sonido", "sube el audio", "aumenta el audio", "mas fuerte" -> VolumeAction.UP
@@ -26,7 +26,7 @@ internal object VoiceAppCommandMatcher {
     }
 
     fun resolveDeviceInfoAction(command: String): DeviceInfoAction? {
-        val phrase = normalize(command).removePrefix("nexa ").trim()
+        val phrase = commandBody(command)
         return when (phrase) {
             "cuanta bateria tengo", "cuanta bateria me queda", "nivel de bateria", "cuanto porcentaje de bateria tengo", "como anda mi bateria",
             "porcentaje de bateria", "estado de bateria", "como esta la bateria" -> DeviceInfoAction.BATTERY
@@ -37,7 +37,7 @@ internal object VoiceAppCommandMatcher {
     }
 
     fun resolveDeviceSettings(command: String): DeviceSettingsTarget? {
-        val phrase = normalize(command).removePrefix("nexa ").trim()
+        val phrase = commandBody(command)
         return when (phrase) {
             "abre wifi", "abre wi fi", "abre el wifi", "abre el wi fi",
             "ajustes de wifi", "ajustes de wi fi", "configuracion de wifi", "configuracion de wi fi",
@@ -61,7 +61,7 @@ internal object VoiceAppCommandMatcher {
     }
 
     fun resolveDeviceUtility(command: String): DeviceUtilityAction? {
-        val phrase = normalize(command).removePrefix("nexa ").trim()
+        val phrase = commandBody(command)
             .removePrefix("por favor ").removeSuffix(" por favor").trim()
         return when (phrase) {
             "abre camara", "abre la camara", "abrir camara", "inicia la camara", "inicia camara", "quiero tomar una foto" -> DeviceUtilityAction.CAMERA
@@ -95,6 +95,7 @@ internal object VoiceAppCommandMatcher {
         "twitter" to "com.twitter.android",
         "fotos" to "com.google.android.apps.photos",
         "google fotos" to "com.google.android.apps.photos",
+        "galeria" to "com.google.android.apps.photos",
         "play store" to "com.android.vending",
         "netflix" to "com.netflix.mediaclient",
         "prime video" to "com.amazon.avod.thirdpartyclient",
@@ -116,7 +117,7 @@ internal object VoiceAppCommandMatcher {
     )
 
     fun resolve(command: String): VoiceAppLaunch? {
-        var phrase = normalize(command)
+        var phrase = commandBody(command)
         phrase = phrase.removePrefix("por favor ").removeSuffix(" por favor").trim()
         val settingsPhrases = setOf(
             "ajustes", "configuracion", "configuraciones", "configuracion del telefono",
@@ -143,6 +144,10 @@ internal object VoiceAppCommandMatcher {
         val packageName = apps[target] ?: return null
         return VoiceAppLaunch(packageName = packageName)
     }
+
+    /** Normalize punctuation/accents and accept the assistant wake name before a command. */
+    private fun commandBody(value: String): String =
+        normalize(value).removePrefix("nexa ").trim()
 
     private fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
