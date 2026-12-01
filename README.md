@@ -205,3 +205,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v62` (versionCode 62).
 ## v63 — biblioteca de sabiduría profunda
 
 Paquete Android independiente `com.eleazarcompany.nexaai.v63` (versionCode 63). Añade 30 fichas de conocimiento práctico y especializado: técnicas de mezcla y producción DJ, audio digital, salud sexual y prevención, lectura crítica de estudios, estadística, electricidad, hardware, seguridad digital, aprendizaje, historia, finanzas y diagnóstico de problemas. Mantiene el procesamiento local y la recuperación basada en evidencias de la biblioteca; no afirma ser un modelo generativo ni inventa respuestas cuando no encuentra respaldo suficiente.
+
+
+## v64 — recuperación semántica ampliada
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v64` (versionCode 64). El buscador local incorpora una tabla pequeña y explícita de sinónimos cotidianos en español e inglés, con peso menor que las coincidencias directas. La cobertura y los umbrales de evidencia siguen basándose en los términos originales para reducir respuestas fuera de tema. No requiere conexión ni modelo pesado.
