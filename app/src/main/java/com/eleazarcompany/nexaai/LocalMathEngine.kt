@@ -42,22 +42,25 @@ internal class LocalMathParser(private val source: String) {
             }
         }
     }
+    // Exponentiation binds more tightly than a leading sign: -2^2 = -(2^2).
+    // The exponent parses a unary expression so negative exponents remain valid.
     private fun power(): BigDecimal {
-        var value = unary()
-        if (take('^')) {
-            val exponentValue = unary().stripTrailingZeros()
-            val exponent = exponentValue.intValueExact()
-            require(exponent in -12..12) { "Exponente fuera del rango permitido" }
-            if (exponent < 0) {
-                require(value.compareTo(BigDecimal.ZERO) != 0) { "División entre cero" }
-                value = BigDecimal.ONE.divide(value.pow(-exponent), 10, RoundingMode.HALF_UP)
-            } else value = value.pow(exponent)
-        }
-        return value
+        val base = primary()
+        if (!take('^')) return base
+        val exponentValue = unary().stripTrailingZeros()
+        val exponent = exponentValue.intValueExact()
+        require(exponent in -12..12) { "Exponente fuera del rango permitido" }
+        return if (exponent < 0) {
+            require(base.compareTo(BigDecimal.ZERO) != 0) { "División entre cero" }
+            BigDecimal.ONE.divide(base.pow(-exponent), 10, RoundingMode.HALF_UP)
+        } else base.pow(exponent)
     }
     private fun unary(): BigDecimal {
         if (take('+')) return unary()
         if (take('-')) return unary().negate()
+        return power()
+    }
+    private fun primary(): BigDecimal {
         var value = if (take('(')) {
             val inside = expression()
             require(take(')')) { "Falta cerrar paréntesis" }
