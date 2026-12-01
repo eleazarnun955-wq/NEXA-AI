@@ -380,10 +380,16 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
     val negationSupported = !hasNegation || queryTokens.any { it in bestTokens && it in setOf("no", "nunca", "jamas", "tampoco", "sin") }
     val hasFocusedMatch = queryTokens.any { it in tokens(best.entry.title + " " + best.entry.keywords.joinToString(" ")) }
     val confidentPhrase = query.contains(normalize(best.entry.title)) || best.entry.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
-    val hasEnoughEvidence = best.score >= 4.0 && best.coverage >= 0.34
-    val clearlyBest = best.score >= secondScore + 1.0 || best.score >= secondScore * 1.18
-    val adequateCoverage = queryTokens.size < 4 || best.coverage >= 0.45
-    if (!hasEnoughEvidence || !adequateCoverage || !hasFocusedMatch || !negationSupported || !(clearlyBest || confidentPhrase)) return emptyList()
+    val evidenceDecision = RetrievalEvidencePolicy.evaluate(
+        score = best.score,
+        coverage = best.coverage,
+        queryTokenCount = queryTokens.size,
+        secondScore = secondScore,
+        hasFocusedMatch = hasFocusedMatch,
+        negationSupported = negationSupported,
+        confidentPhrase = confidentPhrase
+    )
+    if (evidenceDecision != EvidenceDecision.ACCEPT) return emptyList()
     return ranked.filterIndexed { index, item ->
         index == 0 || (item.score >= best.score * 0.52 && item.coverage >= 0.25)
     }.take(limit)
