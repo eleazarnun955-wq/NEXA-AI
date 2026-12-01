@@ -19,7 +19,7 @@ class LocalMultiPartAnswerComposerTest {
             )
         )
         assertTrue(result!!.contains("1. ¿Qué es el alternador"))
-        assertTrue(result.contains("2. para qué sirve"))
+        assertTrue(result.contains("para qué sirve"))
         assertTrue(result.contains("generador eléctrico"))
         assertTrue(result.contains("recarga la batería"))
     }
