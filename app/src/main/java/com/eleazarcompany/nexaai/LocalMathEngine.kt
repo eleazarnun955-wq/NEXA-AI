@@ -6,6 +6,8 @@ import java.math.RoundingMode
 /** Deterministic offline expression parser, isolated from Android UI for JVM tests. */
 internal class LocalMathParser(private val source: String) {
     private var position = 0
+    init { require(source.length <= MAX_EXPRESSION_LENGTH) { "Expresión demasiado larga" } }
+
     private fun skipSpaces() { while (position < source.length && source[position].isWhitespace()) position++ }
     private fun take(char: Char): Boolean {
         skipSpaces()
@@ -16,14 +18,17 @@ internal class LocalMathParser(private val source: String) {
         val value = expression()
         skipSpaces()
         require(position == source.length) { "Texto adicional" }
+        require(value.precision() <= MAX_RESULT_PRECISION && kotlin.math.abs(value.scale()) <= MAX_RESULT_SCALE) {
+            "Resultado fuera del rango permitido"
+        }
         return value
     }
     private fun expression(): BigDecimal {
         var value = term()
         while (true) {
             value = when {
-                take('+') -> value.add(term())
-                take('-') -> value.subtract(term())
+                take('+') -> value.add(term()).checked()
+                take('-') -> value.subtract(term()).checked()
                 else -> return value
             }
         }
@@ -32,11 +37,11 @@ internal class LocalMathParser(private val source: String) {
         var value = unary()
         while (true) {
             value = when {
-                take('*') -> value.multiply(unary())
+                take('*') -> value.multiply(unary()).checked()
                 take('/') -> {
                     val divisor = unary()
                     require(divisor.compareTo(BigDecimal.ZERO) != 0) { "División entre cero" }
-                    value.divide(divisor, 10, RoundingMode.HALF_UP)
+                    value.divide(divisor, 10, RoundingMode.HALF_UP).checked()
                 }
                 else -> return value
             }
@@ -52,12 +57,12 @@ internal class LocalMathParser(private val source: String) {
         require(exponent in -12..12) { "Exponente fuera del rango permitido" }
         return if (exponent < 0) {
             require(base.compareTo(BigDecimal.ZERO) != 0) { "División entre cero" }
-            BigDecimal.ONE.divide(base.pow(-exponent), 10, RoundingMode.HALF_UP)
-        } else base.pow(exponent)
+            BigDecimal.ONE.divide(base.pow(-exponent), 10, RoundingMode.HALF_UP).checked()
+        } else base.pow(exponent).checked()
     }
     private fun unary(): BigDecimal {
         if (take('+')) return unary()
-        if (take('-')) return unary().negate()
+        if (take('-')) return unary().negate().checked()
         return power()
     }
     private fun primary(): BigDecimal {
@@ -66,7 +71,7 @@ internal class LocalMathParser(private val source: String) {
             require(take(')')) { "Falta cerrar paréntesis" }
             inside
         } else number()
-        while (take('%')) value = value.divide(BigDecimal("100"))
+        while (take('%')) value = value.divide(BigDecimal("100")).checked()
         return value
     }
     private fun number(): BigDecimal {
@@ -80,7 +85,20 @@ internal class LocalMathParser(private val source: String) {
             else break
         }
         require(position > begin && source.substring(begin, position) != ".") { "Número inválido" }
-        return BigDecimal(source.substring(begin, position))
+        require(position - begin <= MAX_NUMBER_LENGTH) { "Número demasiado largo" }
+        return BigDecimal(source.substring(begin, position)).checked()
+    }
+    private fun BigDecimal.checked(): BigDecimal {
+        require(precision() <= MAX_RESULT_PRECISION && kotlin.math.abs(scale()) <= MAX_RESULT_SCALE) {
+            "Resultado fuera del rango permitido"
+        }
+        return this
+    }
+
+    private companion object {
+        const val MAX_EXPRESSION_LENGTH = 128
+        const val MAX_NUMBER_LENGTH = 32
+        const val MAX_RESULT_PRECISION = 64
+        const val MAX_RESULT_SCALE = 64
     }
 }
-
