@@ -101,7 +101,7 @@ internal object AndroidActionRouter {
             DeviceSettingsTarget.LOCATION -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
             DeviceSettingsTarget.STORAGE -> android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS
             DeviceSettingsTarget.APPLICATIONS -> android.provider.Settings.ACTION_APPLICATION_SETTINGS
-            DeviceSettingsTarget.NOTIFICATIONS -> android.provider.Settings.ACTION_NOTIFICATION_SETTINGS
+            DeviceSettingsTarget.NOTIFICATIONS -> android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS
             DeviceSettingsTarget.ACCESSIBILITY -> android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
             DeviceSettingsTarget.SECURITY -> android.provider.Settings.ACTION_SECURITY_SETTINGS
         }
