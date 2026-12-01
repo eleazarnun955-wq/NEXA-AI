@@ -403,8 +403,8 @@ private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
     return buildString {
         append("Sobre " + primary.title + ": " + primary.body)
         if (related.isNotEmpty()) {
-            append("\\n\\nConceptos relacionados:")
-            related.forEach { append("\\n• " + it.title + ": " + it.body) }
+            append("\n\nConceptos relacionados:")
+            related.forEach { append("\n• " + it.title + ": " + it.body) }
         }
     }
 }
@@ -733,15 +733,15 @@ fun NexaApp() {
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
-                val recentContext = previousConversation.takeLast(8).joinToString("\\n")
-                val localEvidence = knowledgeMatches.take(if (questionPlan.isMultiPart) 5 else 3).joinToString("\\n") { match ->
+                val recentContext = previousConversation.takeLast(8).joinToString("\n")
+                val localEvidence = knowledgeMatches.take(if (questionPlan.isMultiPart) 5 else 3).joinToString("\n") { match ->
                     "• ${match.entry.title}: ${match.entry.body.take(700)}"
                 }.take(if (questionPlan.isMultiPart) 3500 else 2600)
                 val planningGuidance = questionPlan.toPromptSection()
                 val evidenceSection = if (localEvidence.isBlank()) {
                     "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
                 } else {
-                    "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\\n$localEvidence"
+                    "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\n$localEvidence"
                 }
                 val intent = LocalCognitionEngine.classify(contextualQuestion).name
                 val modelPrompt = "Eres NEXA. Mantén el hilo y responde en español natural de México. " +
@@ -749,7 +749,7 @@ fun NexaApp() {
                     "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
                     "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
                     "$planningGuidance " +
-                    "Contexto reciente:\\n$recentContext\\n$evidenceSection\\nPregunta actual: $contextualQuestion"
+                    "Contexto reciente:\n$recentContext\n$evidenceSection\nPregunta actual: $contextualQuestion"
                 localAi.send(
                     modelPrompt,
                     update = { liveResponse = it },
