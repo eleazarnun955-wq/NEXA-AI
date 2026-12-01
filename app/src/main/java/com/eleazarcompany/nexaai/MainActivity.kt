@@ -540,8 +540,8 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + customKnowledge.size} fichas") }
-    val allKnowledge = remember(customKnowledge) { starterKnowledge + customKnowledge }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + customKnowledge.size} fichas") }
+    val allKnowledge = remember(customKnowledge) { starterKnowledge + expertKnowledgeV73 + customKnowledge }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
