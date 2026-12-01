@@ -76,6 +76,21 @@ class LocalConceptGraphTest {
         ).contains("automotive-brakes"))
     }
 
+    @Test fun expandsRenewableEnergyComputerAndWaterAliases() {
+        val solar = LocalConceptGraph.expandTokens(setOf("fotovoltaica"))
+        assertTrue(solar.contains("panel"))
+        assertTrue(solar.contains("solar"))
+        val hardware = LocalConceptGraph.expandTokens(setOf("procesador"))
+        assertTrue(hardware.contains("cpu"))
+        assertTrue(hardware.contains("gpu"))
+        val water = LocalConceptGraph.expandTokens(setOf("potabilizacion"))
+        assertTrue(water.contains("filtracion"))
+        assertTrue(water.contains("desinfeccion"))
+        assertTrue(LocalConceptGraph.sharedConceptIds("panel solar fotovoltaico", "energia renovable").contains("renewable-energy"))
+        assertTrue(LocalConceptGraph.sharedConceptIds("memoria RAM y procesador", "CPU y GPU").contains("computer-hardware"))
+        assertTrue(LocalConceptGraph.sharedConceptIds("agua potable", "potabilizacion y filtracion de agua").contains("water-quality"))
+    }
+
     @Test fun doesNotConnectUnrelatedTopics() {
         assertEquals(0, LocalConceptGraph.sharedConceptCount(
             "Cómo ajustar el ecualizador de una mezcladora DJ",
