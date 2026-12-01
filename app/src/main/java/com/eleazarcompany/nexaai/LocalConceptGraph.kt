@@ -73,8 +73,11 @@ internal object LocalConceptGraph {
         val expanded = originalTokens.toMutableSet()
         concepts.forEach { concept ->
             val normalizedAliases = concept.aliases.map { normalize(it).split(' ').filter { token -> token.length >= 3 }.toSet() }
+            // Multi-word aliases must match as a whole. A single generic word such
+            // as "red" must not activate every concept containing "red doméstica".
+            // Single-word aliases remain valid exact triggers.
             val queryTouchesConcept = normalizedAliases.any { aliasTokens ->
-                aliasTokens.isNotEmpty() && aliasTokens.any { it in originalTokens }
+                aliasTokens.isNotEmpty() && originalTokens.containsAll(aliasTokens)
             }
             if (queryTouchesConcept) normalizedAliases.forEach(expanded::addAll)
         }
