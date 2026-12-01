@@ -530,7 +530,7 @@ fun NexaApp() {
         }.getOrDefault(emptyList()))
     }
     var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + customKnowledge.size} fichas") }
-    val allKnowledge = remember(customKnowledge) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + customKnowledge }
+    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -669,6 +669,7 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
@@ -676,10 +677,10 @@ fun NexaApp() {
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge)
+            val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge + LocalLearningStore(prefs).readKnowledge())
             val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             // Route deterministic and indexed local answers before waking the language model.
-            val instantReply = memoryReply ?: mathReply ?: greetingReply ?: knowledgeReply
+            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: knowledgeReply
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
