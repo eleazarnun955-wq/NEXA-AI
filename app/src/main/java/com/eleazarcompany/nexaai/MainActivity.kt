@@ -413,47 +413,8 @@ private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
  * Adds the previous user topic to short follow-up questions.
  * This keeps retrieval contextual without loading a language model or using the network.
  */
-private fun contextualizeQuestion(question: String, previousMessages: List<String>): String {
-    val normalized = normalize(question).trim()
-    val words = normalized.split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
-    val followUpCues = listOf(
-        "por que", "porque", "y eso", "eso", "explica mas", "mas detalles",
-        "dame un ejemplo", "otro ejemplo", "como asi", "continua", "amplia",
-        "y luego", "que significa", "y como", "y despues", "profundiza"
-    )
-    val startsAsContinuation = normalized.startsWith("y ") ||
-        normalized.startsWith("eso ") || normalized == "eso" ||
-        normalized.startsWith("por que") || normalized.startsWith("porque")
-    val looksLikeFollowUp = startsAsContinuation ||
-        followUpCues.any { normalized.contains(it) } ||
-        (words.size <= 2 && words.any { it in setOf("continua", "amplia", "ejemplo", "explica") })
-    if (!looksLikeFollowUp) return question
-
-    // Skip earlier follow-up prompts so a chain like "explica", "otro ejemplo",
-    // "¿por qué?" keeps the original topic instead of losing it after one turn.
-    val priorUserQuestions = previousMessages
-        .filter { it.startsWith("Tú:") }
-        .map { it.substringAfter("Tú:").trim() }
-        .filter { it.isNotBlank() }
-    val topicQuestion = priorUserQuestions.asReversed().firstOrNull { prior ->
-        val priorNormalized = normalize(prior).trim()
-        val priorWords = priorNormalized.split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
-        val priorIsFollowUp = prior.startsWith("y ", ignoreCase = true) ||
-            priorNormalized.startsWith("por que") ||
-            priorNormalized.startsWith("porque") ||
-            priorWords.size <= 2 && priorWords.any { it in setOf("continua", "amplia", "ejemplo", "explica") } ||
-            followUpCues.any { priorNormalized.contains(it) }
-        !priorIsFollowUp
-    }.orEmpty()
-    if (topicQuestion.isBlank()) return question
-
-    val lastAssistantAnswer = previousMessages.lastOrNull {
-        !it.startsWith("Tú:") && it.contains(":")
-    }?.substringAfter(":")?.trim()?.take(360).orEmpty()
-    val answerContext = lastAssistantAnswer.takeIf { it.isNotBlank() }
-        ?.let { " Contexto de la respuesta anterior: $it." }.orEmpty()
-    return "$topicQuestion.$answerContext Seguimiento: $question"
-}
+private fun contextualizeQuestion(question: String, previousMessages: List<String>): String =
+    ConversationContextEngine.contextualize(question, previousMessages)
 
 /** Answers basic arithmetic locally, without starting LiteRT inference. */
 /** Small deterministic expression parser: precedence, parentheses, powers and percentages. */
