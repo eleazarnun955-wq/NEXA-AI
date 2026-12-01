@@ -78,6 +78,8 @@ internal object VoiceAppCommandMatcher {
 
     private val apps = mapOf(
         "whatsapp" to "com.whatsapp",
+        "correo" to "com.google.android.gm",
+        "navegador" to "com.android.chrome",
         "youtube" to "com.google.android.youtube",
         "maps" to "com.google.android.apps.maps",
         "google maps" to "com.google.android.apps.maps",
@@ -128,10 +130,11 @@ internal object VoiceAppCommandMatcher {
             phrase.startsWith("abre ajustes del telefono")
         ) return VoiceAppLaunch(openSettings = true)
         val openPrefixes = listOf(
-            "quiero abrir ", "abre la aplicacion de ", "abre la aplicacion ",
+            "quiero abrir ", "abre mi aplicacion de ", "abre mi aplicacion ",
+            "abre mi app de ", "abre mi app ", "abre la aplicacion de ", "abre la aplicacion ",
             "abre la app de ", "abre la app ", "abrir la aplicacion de ",
             "abrir la aplicacion ", "abrir la app de ", "abrir la app ",
-            "inicia ", "iniciar ", "abre ", "abrir "
+            "inicia ", "iniciar ", "abre el ", "abre la ", "abre mi ", "abre ", "abrir "
         )
         val target = openPrefixes.firstOrNull { phrase.startsWith(it) }
             ?.let { phrase.removePrefix(it).trim() }
