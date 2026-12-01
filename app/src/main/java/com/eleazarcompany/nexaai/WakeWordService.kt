@@ -288,11 +288,9 @@ class WakeWordService : Service(), RecognitionListener {
         // inherit the active topic instead of being treated as unrelated fragments.
         val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
         val savedMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
-        val learnedFacts = ExplicitMemoryMatcher.relevant(
-            contextualQuestion,
-            LocalLearningStore(prefs).readKnowledge().map { it.title + ": " + it.body },
-            limit = 3
-        )
+        val learnedFacts = LocalLearningStore(prefs)
+            .relevantKnowledge(contextualQuestion, limit = 3)
+            .map { it.title + ": " + it.body }
         val personalContext = buildString {
             if (savedMemories.isNotEmpty()) {
                 append("Recuerdos explícitos del usuario (úsalos solo si son pertinentes):\n")
