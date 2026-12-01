@@ -37,7 +37,7 @@ class ConversationContextEngineTest {
         ))
     }
 
-    @Test fun doesNotInventTopicWhenThereIsNoPreviousQuestion() {
+    @Test fun standaloneHowQuestionIsNotMistakenForFollowUp() {\n        val question = "¿Cómo se hace el mantenimiento preventivo?"\n        assertEquals(question, ConversationContextEngine.contextualize(\n            question,\n            listOf("Tú: ¿Qué es la refrigeración del motor?", "NEXA: Es el sistema que disipa calor.")\n        ))\n    }\n\n    @Test fun doesNotInventTopicWhenThereIsNoPreviousQuestion() {
         val question = "¿Y cuánto cuesta?"
         assertEquals(question, ConversationContextEngine.contextualize(question, emptyList()))
     }
