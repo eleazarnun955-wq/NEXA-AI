@@ -34,6 +34,21 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
             write(emptyList())
             return "Borré los recuerdos explícitos guardados por NEXA en este teléfono."
         }
+        val forgetTarget = LocalMemoryCommand.forgetTarget(q)
+        if (forgetTarget != null) {
+            val current = read()
+            val updated = current.filterNot {
+                LocalQueryLanguage.normalize(it) == LocalQueryLanguage.normalize(forgetTarget)
+            }
+            if (updated.size == current.size) {
+                return "No encontré ese recuerdo exacto. Di «NEXA, ¿qué recuerdas?» para revisar los datos guardados."
+            }
+            write(updated)
+            return "Eliminé de la memoria privada este recuerdo: $forgetTarget"
+        }
+        if (normalized in listOf("olvida que", "olvida", "borra recuerdo", "elimina recuerdo", "quita de mi memoria")) {
+            return "Dime exactamente qué recuerdo quieres eliminar."
+        }
         return null
     }
 
