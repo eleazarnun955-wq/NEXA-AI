@@ -31,7 +31,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v89' versionCode='88' versionName='1.0.0-v89'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v89' versionCode='89' versionName='1.0.0-v89'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
