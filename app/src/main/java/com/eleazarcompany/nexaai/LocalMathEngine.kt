@@ -29,12 +29,12 @@ internal class LocalMathParser(private val source: String) {
         }
     }
     private fun term(): BigDecimal {
-        var value = power()
+        var value = unary()
         while (true) {
             value = when {
-                take('*') -> value.multiply(power())
+                take('*') -> value.multiply(unary())
                 take('/') -> {
-                    val divisor = power()
+                    val divisor = unary()
                     require(divisor.compareTo(BigDecimal.ZERO) != 0) { "División entre cero" }
                     value.divide(divisor, 10, RoundingMode.HALF_UP)
                 }
