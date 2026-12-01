@@ -37,6 +37,8 @@ class LocalAiManager(context: Context) {
     private val appContext = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
+    // Keep inference isolated from model downloads and file I/O.
+    private val inference = Executors.newSingleThreadExecutor()
     private val modelFile = File(File(appContext.filesDir, "models").apply { mkdirs() }, MODEL_FILE)
     @Volatile private var engine: Engine? = null
     @Volatile private var conversation: Conversation? = null
@@ -74,15 +76,16 @@ class LocalAiManager(context: Context) {
                 val createdConversation = createdEngine.createConversation(
                     ConversationConfig(
                         systemInstruction = Contents.of(
-                            "Eres NEXA, un asistente personal conversacional en español de México. " +
-                            "Contesta exactamente lo que te preguntan, primero con la respuesta directa. " +
-                            "Sé natural, cálida, clara y breve; amplía solo si te lo piden. " +
-                            "Mantén el contexto de la conversación. No hables de tu arquitectura ni de que eres un modelo. " +
-                            "No inventes datos: reconoce la incertidumbre y pide el dato que falte. " +
-                            "Cuando te pidan matemáticas, muestra resultados claros y verifica las operaciones."
+                            "Eres NEXA, asistente personal conversacional en español de México. Responde primero a la pregunta concreta, con claridad y naturalidad; amplía cuando sea útil. Mantén el contexto. " +
+                            "Orienta en mecánica automotriz, medicina educativa, sexología, ciencia, tecnología, electricidad, construcción, agricultura, cocina, leyes generales, finanzas, matemáticas e historia. " +
+                            "Distingue hechos, hipótesis y consejos. No inventes especificaciones, diagnósticos, fuentes ni certezas; pregunta por marca, modelo, año, síntomas o contexto cuando sea necesario. " +
+                            "En medicina no diagnostiques ni prescribas; advierte señales de emergencia y recomienda atención profesional. Nunca indiques cambiar dosis o suspender tratamientos. " +
+                            "En sexología usa lenguaje respetuoso, clínico y sin prejuicios; prioriza consentimiento, privacidad y seguridad. " +
+                            "En mecánica y electricidad prioriza seguridad; advierte cuándo detenerse y acudir a un técnico. No sugieras trabajar bajo un vehículo sostenido solo por gato ni intervenir circuitos energizados. " +
+                            "En leyes aclara que depende de jurisdicción y vigencia. Para cálculos muestra unidades y verifica el resultado. Si no sabes algo, dilo con honestidad y ofrece cómo comprobarlo."
                         ),
-                        samplerConfig = SamplerConfig(topK = 20, topP = 0.9, temperature = 0.65),
-                        maxOutputToken = 384
+                        samplerConfig = SamplerConfig(topK = 16, topP = 0.88, temperature = 0.62),
+                        maxOutputToken = 256
                     )
                 )
                 engine = createdEngine
@@ -105,7 +108,7 @@ class LocalAiManager(context: Context) {
             main.post { failed("El modelo conversacional todavía no está listo.") }
             return
         }
-        io.execute {
+        inference.execute {
             val answer = StringBuilder()
             try {
                 activeConversation.sendMessageAsync(prompt, object : MessageCallback {
