@@ -752,8 +752,10 @@ fun NexaApp() {
             val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge + LocalLearningStore(prefs).readKnowledge())
             val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
-            // Fast, deterministic answers first; never expose internal engine status as a reply.
-            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?: knowledgeReply
+            // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
+            // becomes grounded context for reasoning instead of a rigid template answer.
+            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
+                knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
@@ -761,9 +763,20 @@ fun NexaApp() {
                 busy = true
                 liveResponse = ""
                 val recentContext = previousConversation.takeLast(8).joinToString("\\n")
-                val modelPrompt = "Mantén el hilo de esta conversación. Responde en español de México con naturalidad y precisión. " +
-                    "Sé directo: contesta primero y explica solo lo necesario. No repitas la pregunta. " +
-                    "Contexto reciente:\\n$recentContext\\nPregunta actual: $contextualQuestion"
+                val localEvidence = knowledgeMatches.take(3).joinToString("\\n") { match ->
+                    "• ${match.entry.title}: ${match.entry.body.take(700)}"
+                }.take(2600)
+                val evidenceSection = if (localEvidence.isBlank()) {
+                    "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
+                } else {
+                    "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\\n$localEvidence"
+                }
+                val intent = LocalCognitionEngine.classify(contextualQuestion).name
+                val modelPrompt = "Eres NEXA. Mantén el hilo y responde en español natural de México. " +
+                    "Resuelve la intención $intent: responde exactamente lo que se pregunta; si piden comparar, compara criterios; " +
+                    "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
+                    "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
+                    "Contexto reciente:\\n$recentContext\\n$evidenceSection\\nPregunta actual: $contextualQuestion"
                 localAi.send(
                     modelPrompt,
                     update = { liveResponse = it },
