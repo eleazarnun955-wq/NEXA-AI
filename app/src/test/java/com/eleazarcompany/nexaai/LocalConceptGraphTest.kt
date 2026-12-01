@@ -91,6 +91,33 @@ class LocalConceptGraphTest {
         assertTrue(LocalConceptGraph.sharedConceptIds("agua potable", "potabilizacion y filtracion de agua").contains("water-quality"))
     }
 
+    @Test fun expandsAstronomyPlumbingClimateRoboticsAndScienceDomains() {
+        val space = LocalConceptGraph.expandTokens(setOf("astronomia"))
+        assertTrue(space.contains("galaxia"))
+        assertTrue(space.contains("telescopio"))
+        val plumbing = LocalConceptGraph.expandTokens(setOf("plomeria"))
+        assertTrue(plumbing.contains("tuberia"))
+        assertTrue(plumbing.contains("valvula"))
+        val hvac = LocalConceptGraph.expandTokens(setOf("compresor"))
+        assertTrue(hvac.contains("evaporador"))
+        assertTrue(hvac.contains("termostato"))
+        val robotics = LocalConceptGraph.expandTokens(setOf("robotica"))
+        assertTrue(robotics.contains("sensor"))
+        assertTrue(robotics.contains("microcontrolador"))
+        val chemistry = LocalConceptGraph.expandTokens(setOf("quimica"))
+        assertTrue(chemistry.contains("molecula"))
+        assertTrue(chemistry.contains("reaccion"))
+        val geography = LocalConceptGraph.expandTokens(setOf("latitud"))
+        assertTrue(geography.contains("longitud"))
+        assertTrue(geography.contains("coordenada"))
+        val projects = LocalConceptGraph.expandTokens(setOf("cronograma"))
+        assertTrue(projects.contains("entregable"))
+        val data = LocalConceptGraph.expandTokens(setOf("visualizacion", "dato"))
+        assertTrue(data.contains("estadistica"))
+        assertTrue(LocalConceptGraph.sharedConceptIds("orbita de un planeta", "astronomia y telescopio").contains("astronomy-space"))
+        assertTrue(LocalConceptGraph.sharedConceptIds("aire acondicionado y compresor", "refrigeracion y evaporador").contains("hvac-climate-control"))
+    }
+
     @Test fun doesNotConnectUnrelatedTopics() {
         assertEquals(0, LocalConceptGraph.sharedConceptCount(
             "Cómo ajustar el ecualizador de una mezcladora DJ",
