@@ -278,7 +278,26 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
         "celular" to setOf("telefono", "movil"), "telefono" to setOf("celular", "movil"),
         "respaldo" to setOf("backup", "copia"), "backup" to setOf("respaldo", "copia"),
         "ahorrar" to setOf("ahorro"), "ahorro" to setOf("ahorrar"),
-        "contrasena" to setOf("clave"), "clave" to setOf("contrasena")
+        "contrasena" to setOf("clave"), "clave" to setOf("contrasena"),
+        "microfono" to setOf("micro"), "micro" to setOf("microfono"),
+        "bocina" to setOf("altavoz", "parlante"), "altavoz" to setOf("bocina", "parlante"),
+        "parlante" to setOf("bocina", "altavoz"), "mezcladora" to setOf("mixer", "controlador"),
+        "mixer" to setOf("mezcladora"), "audicion" to setOf("oido", "escucha"),
+        "oido" to setOf("audicion", "escucha"), "laptop" to setOf("portatil", "computadora"),
+        "portatil" to setOf("laptop", "computadora"), "wifi" to setOf("inalambrico", "red"),
+        "inalambrico" to setOf("wifi", "wireless"), "internet" to setOf("red", "web"),
+        "web" to setOf("internet", "sitio"), "embarazo" to setOf("gestacion"),
+        "gestacion" to setOf("embarazo"), "menstruacion" to setOf("regla", "periodo"),
+        "regla" to setOf("menstruacion", "periodo"), "periodo" to setOf("menstruacion", "regla"),
+        "vih" to setOf("sida"), "sida" to setOf("vih"),
+        "presion" to setOf("tension"), "tension" to setOf("presion"),
+        "temperatura" to setOf("calor", "frio"), "calor" to setOf("temperatura"),
+        "velocidad" to setOf("rapidez"), "rapidez" to setOf("velocidad"),
+        "promedio" to setOf("media"), "media" to setOf("promedio"),
+        "porcentaje" to setOf("tanto por ciento"), "dinero" to setOf("finanzas", "efectivo"),
+        "finanzas" to setOf("dinero", "economia"), "economia" to setOf("finanzas"),
+        "copia" to setOf("respaldo", "backup"), "restaurar" to setOf("recuperar"),
+        "recuperar" to setOf("restaurar")
     )
     val query = normalize(question)
     val queryTokens = tokens(question)
