@@ -9,7 +9,7 @@ internal object LocalCognitionEngine {
     enum class Intent {
         DEFINE, PURPOSE, EXPLAIN, CAUSE_EFFECT, COMPARE, CHOOSE, STEPS,
         TROUBLESHOOT, EXAMPLE, SUMMARY, ADVANTAGES, DISADVANTAGES,
-        CHECKLIST, GENERAL
+        CHECKLIST, REQUIREMENTS, CONFIGURATION, COMPATIBILITY, MAINTENANCE, COST, LOCATION, GENERAL
     }
 
     fun classify(question: String): Intent {
@@ -20,6 +20,12 @@ internal object LocalCognitionEngine {
             listOf("no funciona", "no prende", "no arranca", "dejo de funcionar", "falla", "fallo", "averia", "se descompuso", "marca error", "tiene un problema").any(q::contains) -> Intent.TROUBLESHOOT
             listOf("desventajas", "riesgos", "inconvenientes", "puntos en contra", "lo malo").any(q::contains) -> Intent.DISADVANTAGES
             listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
+            listOf("requisitos", "que necesito para", "que se necesita para", "que hace falta para").any(q::contains) -> Intent.REQUIREMENTS
+            listOf("donde se configura", "como configuro", "donde encuentro la configuracion", "ajustes de").any(q::contains) -> Intent.CONFIGURATION
+            listOf("es compatible", "compatibilidad", "funciona con", "se puede conectar con").any(q::contains) -> Intent.COMPATIBILITY
+            listOf("mantenimiento", "cada cuanto se revisa", "como darle mantenimiento").any(q::contains) -> Intent.MAINTENANCE
+            listOf("cuanto cuesta", "precio", "costo", "presupuesto").any(q::contains) -> Intent.COST
+            listOf("donde esta", "donde se encuentra", "en que lugar").any(q::contains) -> Intent.LOCATION
             q.startsWith("haz una lista") || q.startsWith("dame una lista") || q.contains("lista") || q.contains("que necesito") || q.contains("que debo revisar") || q.contains("verificar") -> Intent.CHECKLIST
             listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento").any(q::contains) -> Intent.STEPS
             listOf("ejemplo", "por ejemplo", "muestrame").any(q::contains) -> Intent.EXAMPLE
@@ -61,6 +67,12 @@ internal object LocalCognitionEngine {
             Intent.ADVANTAGES -> "Sobre $title, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré ventajas que estas fichas no describan explícitamente."
             Intent.DISADVANTAGES -> "Sobre $title, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré riesgos o desventajas que estas fichas no describan explícitamente."
             Intent.CHECKLIST -> "Puntos que puedo respaldar sobre $title:\n$evidence\n\nEsta no es una lista exhaustiva; puedo ampliarla con información concreta del caso."
+            Intent.REQUIREMENTS -> "Requisitos que puedo respaldar sobre $title:\\n$evidence\\n\\nLa lista puede estar incompleta; confirma los requisitos exactos con el fabricante o la autoridad correspondiente."
+            Intent.CONFIGURATION -> "Información local relacionada con la configuración de $title:\\n$evidence\\n\\nLos menús pueden variar según la marca, el modelo y la versión. Dime cuál utilizas para indicarte una ruta más precisa."
+            Intent.COMPATIBILITY -> "Información disponible para evaluar compatibilidad con $title:\\n$evidence\\n\\nNo confirmaré compatibilidad sin conocer marca, modelo, versión y conexiones de ambos equipos."
+            Intent.MAINTENANCE -> "Información local relacionada con el mantenimiento de $title:\\n$evidence\\n\\nLos intervalos y procedimientos dependen del fabricante y del uso; consulta el manual específico."
+            Intent.COST -> "No tengo precios actuales verificados. Esto es lo que puedo explicar sobre $title:\\n$evidence\\n\\nSi me das país, marca y modelo, puedo ayudarte a identificar qué costos comparar."
+            Intent.LOCATION -> "La información local relacionada con dónde se encuentra $title es:\\n$evidence\\n\\nSi preguntas por un menú o componente de un equipo, dime la marca y el modelo."
             Intent.EXPLAIN -> buildString {
                 append("$title: $body")
                 if (related.isNotEmpty()) {
