@@ -2,6 +2,26 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
+## v116 — integración paralela de cerebro local y control Android
+
+Paquete Android independiente: `com.eleazarcompany.nexaai.v116` (versionCode 116).
+
+### Cambios de v116
+- El reconocedor de comandos acepta el nombre de activación NEXA delante de las órdenes de apertura de aplicaciones, ajustes, utilidades, batería, hora y volumen.
+- Amplía los alias de apertura de aplicaciones con “galería”, que dirige a Google Fotos si está instalada.
+- Conserva el enrutador Android explícito: abre aplicaciones y pantallas del sistema, pero no envía mensajes ni realiza llamadas sin intervención y confirmación del usuario.
+- Añade pruebas JVM para órdenes con nombre de activación y expresiones de cortesía.
+- Conserva el cerebro local, LiteRT-LM, memoria, biblioteca de conocimiento, planificador de preguntas y servicio de voz de la rama v115.
+- Mantiene un identificador de paquete y versionCode propios para instalar v116 junto a v115.
+
+### Validación y límites
+- La automatización de CI ejecuta `testDebugUnitTest` y `assembleDebug`, y verifica el identificador y la versión del APK.
+- Las pruebas JVM no sustituyen las pruebas físicas de micrófono, reconocimiento de voz, apertura de aplicaciones ni permisos en Android.
+- El alias “galería” abre Google Fotos; el resultado depende de que ese paquete esté instalado.
+- El control avanzado de otras aplicaciones, envío de mensajes, llamadas, identificación biométrica del hablante y escucha permanente no se consideran implementados por este cambio.
+
+---
+
 ## v44 — reconocimiento local preferente y conversación continua
 
 Paquete Android independiente: `com.eleazarcompany.nexaai.v44` (versionCode 44), con etiqueta visible NEXA AI v44.
