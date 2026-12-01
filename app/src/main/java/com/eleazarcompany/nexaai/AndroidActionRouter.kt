@@ -44,6 +44,9 @@ internal object AndroidActionRouter {
             DeviceUtilityAction.CALENDAR -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
             DeviceUtilityAction.CLOCK -> Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
             DeviceUtilityAction.CONTACTS -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS)
+            DeviceUtilityAction.PHONE -> Intent(Intent.ACTION_DIAL)
+            DeviceUtilityAction.MESSAGES -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)
+            DeviceUtilityAction.FILES -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_FILES)
         }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching {
             context.startActivity(intent)
@@ -53,6 +56,9 @@ internal object AndroidActionRouter {
                 DeviceUtilityAction.CALENDAR -> "Abriendo el calendario."
                 DeviceUtilityAction.CLOCK -> "Abriendo el reloj."
                 DeviceUtilityAction.CONTACTS -> "Abriendo los contactos."
+                DeviceUtilityAction.PHONE -> "Abriendo el marcador. No iniciaré llamadas sin que tú las confirmes."
+                DeviceUtilityAction.MESSAGES -> "Abriendo tus mensajes."
+                DeviceUtilityAction.FILES -> "Abriendo tus archivos."
             }
         }.getOrElse {
             "No encontré una aplicación disponible para abrir esa herramienta."
