@@ -1,4 +1,8 @@
 name: Build NEXA AI v91 Parallel Assistant APK
+concurrency:
+  group: nexa-v91-build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   pull_request:
