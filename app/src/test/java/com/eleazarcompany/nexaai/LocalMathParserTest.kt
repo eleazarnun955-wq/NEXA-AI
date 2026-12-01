@@ -24,6 +24,12 @@ class LocalMathParserTest {
         assertDecimal("0.25", calculate("2^-2"))
     }
 
+    @Test fun exponentiationBindsBeforeUnarySigns() {
+        assertDecimal("-4", calculate("-2^2"))
+        assertDecimal("4", calculate("(-2)^2"))
+        assertDecimal("512", calculate("2^3^2"))
+    }
+
     @Test fun supportsPercentages() {
         assertDecimal("0.15", calculate("15%"))
         assertDecimal("50", calculate("200 * 25%"))
