@@ -9,6 +9,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
 internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE }
+internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, CONTACTS }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -55,6 +56,19 @@ internal object VoiceAppCommandMatcher {
             "ajustes de ubicacion", "abre ubicacion", "configuracion de ubicacion",
             "abre la ubicacion" -> DeviceSettingsTarget.LOCATION
             "ajustes de almacenamiento", "abre almacenamiento", "configuracion de almacenamiento" -> DeviceSettingsTarget.STORAGE
+            else -> null
+        }
+    }
+
+    fun resolveDeviceUtility(command: String): DeviceUtilityAction? {
+        val phrase = normalize(command).removePrefix("nexa ").trim()
+            .removePrefix("por favor ").removeSuffix(" por favor").trim()
+        return when (phrase) {
+            "abre camara", "abre la camara", "abrir camara", "inicia la camara" -> DeviceUtilityAction.CAMERA
+            "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora" -> DeviceUtilityAction.CALCULATOR
+            "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario" -> DeviceUtilityAction.CALENDAR
+            "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj" -> DeviceUtilityAction.CLOCK
+            "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos" -> DeviceUtilityAction.CONTACTS
             else -> null
         }
     }
