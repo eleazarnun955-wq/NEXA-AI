@@ -714,7 +714,9 @@ fun NexaApp() {
             val knowledgeBase = allKnowledge + LocalLearningStore(prefs).readKnowledge()
             val primaryMatches = findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
             val supportingMatches = questionPlan.subQuestions.drop(1).flatMap { part ->
-                findRelevantKnowledgeMatches(part, knowledgeBase, limit = 2)
+                // Carry the first clause's subject into follow-up fragments such as
+                // "y cómo funciona", so local retrieval still knows what is being discussed.
+                findRelevantKnowledgeMatches("${questionPlan.subQuestions.first()} $part", knowledgeBase, limit = 2)
             }
             val knowledgeMatches = (primaryMatches + supportingMatches)
                 .distinctBy { it.entry.title }
