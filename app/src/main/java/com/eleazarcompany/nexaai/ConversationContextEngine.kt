@@ -17,7 +17,7 @@ internal object ConversationContextEngine {
     )
     private val shortFollowUpWords = setOf(
         "eso", "ese", "esa", "otro", "otra", "ejemplo", "explica",
-        "continua", "amplia", "mas", "porque", "cuando", "como", "donde"
+        "continua", "amplia", "mas"
     )
 
     fun contextualize(question: String, previousMessages: List<String>): String {
