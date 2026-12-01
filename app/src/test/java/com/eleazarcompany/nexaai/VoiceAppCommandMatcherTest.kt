@@ -44,6 +44,15 @@ class VoiceAppCommandMatcherTest {
         assertNull(VoiceAppCommandMatcher.resolveDeviceSettings("qué es el wifi"))
     }
 
+    @Test fun recognizesBuiltInPhoneUtilities() {
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("abre la cámara"))
+        assertEquals(DeviceUtilityAction.CALCULATOR, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA abre calculadora"))
+        assertEquals(DeviceUtilityAction.CALENDAR, VoiceAppCommandMatcher.resolveDeviceUtility("abre el calendario"))
+        assertEquals(DeviceUtilityAction.CLOCK, VoiceAppCommandMatcher.resolveDeviceUtility("abre reloj"))
+        assertEquals(DeviceUtilityAction.CONTACTS, VoiceAppCommandMatcher.resolveDeviceUtility("abre los contactos"))
+        assertNull(VoiceAppCommandMatcher.resolveDeviceUtility("qué es una cámara"))
+    }
+
     @Test fun doesNotGuessUnknownAppsOrOrdinaryQuestions() {
         assertNull(VoiceAppCommandMatcher.resolve("abre una aplicación desconocida"))
         assertNull(VoiceAppCommandMatcher.resolve("que es WhatsApp"))
