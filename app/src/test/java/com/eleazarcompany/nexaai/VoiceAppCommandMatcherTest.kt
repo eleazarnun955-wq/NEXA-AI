@@ -10,6 +10,8 @@ class VoiceAppCommandMatcherTest {
         assertEquals("com.google.android.youtube", VoiceAppCommandMatcher.resolve("Quiero abrir YouTube por favor")?.packageName)
         assertEquals("com.instagram.android", VoiceAppCommandMatcher.resolve("inicia Instagram")?.packageName)
         assertEquals("com.google.android.gm", VoiceAppCommandMatcher.resolve("abrir la aplicación Gmail")?.packageName)
+        assertEquals("org.telegram.messenger", VoiceAppCommandMatcher.resolve("abre Telegram")?.packageName)
+        assertEquals("com.android.vending", VoiceAppCommandMatcher.resolve("abre Play Store")?.packageName)
     }
 
     @Test fun recognizesSettingsAndAccents() {
@@ -36,6 +38,9 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceSettingsTarget.WIFI, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de Wi-Fi"))
         assertEquals(DeviceSettingsTarget.SOUND, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de sonido"))
         assertEquals(DeviceSettingsTarget.BATTERY, VoiceAppCommandMatcher.resolveDeviceSettings("ahorro de batería"))
+        assertEquals(DeviceSettingsTarget.BLUETOOTH, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de Bluetooth"))
+        assertEquals(DeviceSettingsTarget.LOCATION, VoiceAppCommandMatcher.resolveDeviceSettings("abre ubicación"))
+        assertEquals(DeviceSettingsTarget.DISPLAY, VoiceAppCommandMatcher.resolveDeviceSettings("ajustes de pantalla"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceSettings("qué es el wifi"))
     }
 
