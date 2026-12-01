@@ -366,6 +366,11 @@ class WakeWordService : Service(), RecognitionListener {
     /** Local voice shortcuts that do not need to load or query the language model. */
     private fun handleVoiceShortcut(question: String): Boolean {
         val command = normalize(question)
+        AndroidActionRouter.execute(this, command)?.let { result ->
+            processingQuestion = false
+            speakResponse(result)
+            return true
+        }
         val mathText = command
             .removePrefix("cuanto es ")
             .removePrefix("cuanto da ")
