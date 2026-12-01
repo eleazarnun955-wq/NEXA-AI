@@ -1,0 +1,25 @@
+package com.eleazarcompany.nexaai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class VoiceAppCommandMatcherTest {
+    @Test fun recognizesNaturalSpanishAppCommands() {
+        assertEquals("com.whatsapp", VoiceAppCommandMatcher.resolve("Abre la app de WhatsApp")?.packageName)
+        assertEquals("com.google.android.youtube", VoiceAppCommandMatcher.resolve("Quiero abrir YouTube por favor")?.packageName)
+        assertEquals("com.instagram.android", VoiceAppCommandMatcher.resolve("inicia Instagram")?.packageName)
+        assertEquals("com.google.android.gm", VoiceAppCommandMatcher.resolve("abrir la aplicación Gmail")?.packageName)
+    }
+
+    @Test fun recognizesSettingsAndAccents() {
+        assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
+        assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
+    }
+
+    @Test fun doesNotGuessUnknownAppsOrOrdinaryQuestions() {
+        assertNull(VoiceAppCommandMatcher.resolve("abre una aplicación desconocida"))
+        assertNull(VoiceAppCommandMatcher.resolve("que es WhatsApp"))
+        assertNull(VoiceAppCommandMatcher.resolve("pon música"))
+    }
+}
