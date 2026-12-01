@@ -17,6 +17,14 @@ class VoiceAppCommandMatcherTest {
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
     }
 
+    @Test fun recognizesVolumeControlsWithoutConfusingOrdinaryQuestions() {
+        assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("NEXA, sube el volumen"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja volumen"))
+        assertEquals(VolumeAction.MUTE, VoiceAppCommandMatcher.resolveVolumeAction("silencia el teléfono"))
+        assertEquals(VolumeAction.UNMUTE, VoiceAppCommandMatcher.resolveVolumeAction("quita el silencio"))
+        assertNull(VoiceAppCommandMatcher.resolveVolumeAction("qué es el volumen"))
+    }
+
     @Test fun doesNotGuessUnknownAppsOrOrdinaryQuestions() {
         assertNull(VoiceAppCommandMatcher.resolve("abre una aplicación desconocida"))
         assertNull(VoiceAppCommandMatcher.resolve("que es WhatsApp"))
