@@ -278,7 +278,7 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
         "celular" to setOf("telefono", "movil"), "telefono" to setOf("celular", "movil"),
         "respaldo" to setOf("backup", "copia"), "backup" to setOf("respaldo", "copia"),
         "ahorrar" to setOf("ahorro"), "ahorro" to setOf("ahorrar"),
-        "contraseña" to setOf("clave"), "clave" to setOf("contraseña")
+        "contrasena" to setOf("clave"), "clave" to setOf("contrasena")
     )
     val query = normalize(question)
     val queryTokens = tokens(question)
