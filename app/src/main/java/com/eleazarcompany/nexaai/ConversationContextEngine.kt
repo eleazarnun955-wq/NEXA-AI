@@ -10,8 +10,8 @@ internal object ConversationContextEngine {
         "ellos ", "ellas ", "tambien ", "ademas ", "entonces "
     )
     private val continuationCues = listOf(
-        "por que", "porque", "y eso", "que hay de", "y si", "y cuando",
-        "y como", "y donde", "explica mas", "mas detalles", "dame un ejemplo",
+        "y eso", "que hay de", "y si", "y cuando", "y como", "y donde",
+        "explica mas", "mas detalles", "dame un ejemplo",
         "otro ejemplo", "como asi", "continua", "amplia", "profundiza",
         "que significa eso", "cuanto seria", "y el otro", "y la otra"
     )
@@ -52,7 +52,7 @@ internal object ConversationContextEngine {
     private fun isFollowUp(normalized: String): Boolean {
         if (normalized.isBlank()) return false
         if (continuationPrefixes.any(normalized::startsWith)) return true
-        if (continuationCues.any(normalized::contains)) return true
+        if (continuationCues.any(normalized::startsWith)) return true
         val words = normalized.split(' ').filter(String::isNotBlank)
         return words.size <= 3 && words.any { it in shortFollowUpWords }
     }
