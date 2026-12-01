@@ -23,6 +23,8 @@ class LocalMemoryCommandTest {
 
     @Test fun clearAllRequiresAnExplicitConfirmationPhrase() {
         assertEquals(true, LocalMemoryCommand.isClearAllRequest("NEXA, olvida mis recuerdos"))
+        assertEquals(false, LocalMemoryCommand.isClearAllRequest("No quiero que olvides mis recuerdos"))
+        assertEquals(false, LocalMemoryCommand.isClearAllRequest("¿Por qué NEXA olvida mis recuerdos?"))
         assertEquals(true, LocalMemoryCommand.isClearAllConfirmation("confirmo borrar todos mis recuerdos"))
         assertEquals(false, LocalMemoryCommand.isClearAllConfirmation("si"))
         assertEquals(true, LocalMemoryCommand.isClearAllCancellation("NEXA, cancelar borrado de memoria"))
