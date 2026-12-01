@@ -42,7 +42,7 @@ internal object AndroidActionRouter {
             DeviceUtilityAction.CAMERA -> Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
             DeviceUtilityAction.CALCULATOR -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALCULATOR)
             DeviceUtilityAction.CALENDAR -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
-            DeviceUtilityAction.CLOCK -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CLOCK)
+            DeviceUtilityAction.CLOCK -> Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)
             DeviceUtilityAction.CONTACTS -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS)
         }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching {
