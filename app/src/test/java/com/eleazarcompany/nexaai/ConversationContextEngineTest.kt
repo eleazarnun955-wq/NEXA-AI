@@ -45,6 +45,22 @@ class ConversationContextEngineTest {
         ))
     }
 
+    @Test fun standaloneWhyQuestionIsNotMistakenForFollowUp() {
+        val question = "¿Por qué llueve en verano?"
+        assertEquals(question, ConversationContextEngine.contextualize(
+            question,
+            listOf("Tú: ¿Qué es la refrigeración del motor?", "NEXA: Es el sistema que disipa calor.")
+        ))
+    }
+
+    @Test fun explicitWhyFollowUpKeepsTheCurrentTopic() {
+        val result = ConversationContextEngine.contextualize(
+            "¿Y eso por qué importa?",
+            listOf("Tú: Explícame qué es la presión arterial.", "NEXA: Es la fuerza de la sangre sobre las arterias.")
+        )
+        assertTrue(result.contains("Tema original: Explícame qué es la presión arterial."))
+    }
+
     @Test fun doesNotInventTopicWhenThereIsNoPreviousQuestion() {
         val question = "¿Y cuánto cuesta?"
         assertEquals(question, ConversationContextEngine.contextualize(question, emptyList()))
