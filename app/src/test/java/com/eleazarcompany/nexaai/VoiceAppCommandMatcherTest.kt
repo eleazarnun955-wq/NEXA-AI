@@ -25,6 +25,20 @@ class VoiceAppCommandMatcherTest {
         assertNull(VoiceAppCommandMatcher.resolveVolumeAction("qué es el volumen"))
     }
 
+    @Test fun recognizesDeviceInformationRequests() {
+        assertEquals(DeviceInfoAction.BATTERY, VoiceAppCommandMatcher.resolveDeviceInfoAction("¿Cuánta batería me queda?"))
+        assertEquals(DeviceInfoAction.TIME, VoiceAppCommandMatcher.resolveDeviceInfoAction("NEXA, qué hora es"))
+        assertEquals(DeviceInfoAction.DATE, VoiceAppCommandMatcher.resolveDeviceInfoAction("dime la fecha"))
+        assertNull(VoiceAppCommandMatcher.resolveDeviceInfoAction("qué es una batería"))
+    }
+
+    @Test fun recognizesDeviceSettingsShortcuts() {
+        assertEquals(DeviceSettingsTarget.WIFI, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de Wi-Fi"))
+        assertEquals(DeviceSettingsTarget.SOUND, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de sonido"))
+        assertEquals(DeviceSettingsTarget.BATTERY, VoiceAppCommandMatcher.resolveDeviceSettings("ahorro de batería"))
+        assertNull(VoiceAppCommandMatcher.resolveDeviceSettings("qué es el wifi"))
+    }
+
     @Test fun doesNotGuessUnknownAppsOrOrdinaryQuestions() {
         assertNull(VoiceAppCommandMatcher.resolve("abre una aplicación desconocida"))
         assertNull(VoiceAppCommandMatcher.resolve("que es WhatsApp"))
