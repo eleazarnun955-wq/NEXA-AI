@@ -329,7 +329,9 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
     val query = normalize(question)
     val queryTokens = tokens(question)
     if (queryTokens.isEmpty() || entries.isEmpty()) return emptyList()
-    val expandedTokens = queryTokens.flatMap { token -> setOf(token) + synonyms[token].orEmpty() }.toSet()
+    val expandedTokens = LocalConceptGraph.expandTokens(
+        queryTokens.flatMap { token -> setOf(token) + synonyms[token].orEmpty() }.toSet()
+    )
     val documentTokens = entries.map { tokens(it.title + " " + it.body + " " + it.keywords.joinToString(" ")) }
     val documentFrequency = expandedTokens.associateWith { token -> documentTokens.count { token in it } }
     fun idf(token: String): Double {
