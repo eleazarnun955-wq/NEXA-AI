@@ -1,4 +1,4 @@
-name: Build and verify NEXA AI v116 Compound Answer Coverage APK - integration
+name: Build and verify NEXA AI v116 Compound Answer Coverage APK - final test assertion
 concurrency:
   group: nexa-v116-build-${{ github.ref }}
   cancel-in-progress: true
