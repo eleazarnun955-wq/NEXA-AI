@@ -15,6 +15,15 @@ internal object LocalMemoryCommand {
             .takeIf(String::isNotBlank)
     }
 
+    fun searchTarget(raw: String): String? {
+        val command = raw.trim().replace(Regex("(?i)^nexa[, ]+"), "")
+        val normalized = LocalQueryLanguage.normalize(command)
+        val prefixes = listOf("busca en mis recuerdos ", "busca en mi memoria ", "que recuerdas sobre ", "que recuerdas de ")
+        val prefix = prefixes.firstOrNull(normalized::startsWith) ?: return null
+        return command.substring(prefix.length.coerceAtMost(command.length)).trim()
+            .takeIf { it.length >= 2 }
+    }
+
     fun isClearAllRequest(raw: String): Boolean {
         val normalized = LocalQueryLanguage.normalize(raw.trim().replace(Regex("(?i)^nexa[, ]+"), ""))
         return normalized in setOf(
