@@ -14,6 +14,9 @@ internal object AndroidActionRouter {
     fun execute(context: Context, command: String): String? {
         val q = command.lowercase().trim()
         createAlarm(context, q)?.let { return it }
+        VoiceAppCommandMatcher.resolveVolumeAction(q)?.let { action ->
+            return adjustMusicVolume(context, action)
+        }
         val appLaunch = VoiceAppCommandMatcher.resolve(q)
         if (appLaunch != null) {
             val launch = if (appLaunch.openSettings) {
@@ -30,6 +33,23 @@ internal object AndroidActionRouter {
         }
         return handleMedia(context, q)
     }
+
+    private fun adjustMusicVolume(context: Context, action: VolumeAction): String =
+        runCatching {
+            val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            when (action) {
+                VolumeAction.UP -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+                VolumeAction.DOWN -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+                VolumeAction.MUTE -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
+                VolumeAction.UNMUTE -> audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
+            }
+            when (action) {
+                VolumeAction.UP -> "Subí el volumen multimedia."
+                VolumeAction.DOWN -> "Bajé el volumen multimedia."
+                VolumeAction.MUTE -> "Silencié el volumen multimedia."
+                VolumeAction.UNMUTE -> "Quité el silencio del volumen multimedia."
+            }
+        }.getOrElse { "Android no permitió cambiar el volumen multimedia." }
 
     private fun createAlarm(context: Context, command: String): String? {
         val match = Regex("""^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\d{1,2})(?::(\d{2}))?\s*(am|pm|de la manana|de la tarde|de la noche)?$""").matchEntire(command)
