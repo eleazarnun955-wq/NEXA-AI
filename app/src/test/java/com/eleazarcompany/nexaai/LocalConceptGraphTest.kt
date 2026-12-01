@@ -55,6 +55,16 @@ class LocalConceptGraphTest {
         assertTrue(specific.contains("malware"))
     }
 
+    @Test fun expandsAliasesContainingSpanishStopWords() {
+        val tempo = LocalConceptGraph.expandTokens(setOf("beats", "minuto"))
+        assertTrue(tempo.contains("beats"))
+        assertTrue(tempo.contains("tempo"))
+
+        val transmission = LocalConceptGraph.expandTokens(setOf("caja", "cambio"))
+        assertTrue(transmission.contains("transmision"))
+        assertTrue(transmission.contains("engranajes"))
+    }
+
     @Test fun linksAutomotiveAndSafetyConceptsOnlyWhenTheyShareARealDomain() {
         assertTrue(LocalConceptGraph.sharedConceptIds(
             "El alternador recarga la batería del automóvil",
