@@ -14,7 +14,9 @@ class LocalCognitionEngineTest {
         assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Explícame paso a paso cómo se hace"))
         assertEquals(LocalCognitionEngine.Intent.ADVANTAGES, LocalCognitionEngine.classify("Dime las ventajas"))
         assertEquals(LocalCognitionEngine.Intent.DISADVANTAGES, LocalCognitionEngine.classify("Cuáles son los riesgos y desventajas"))
-        assertEquals(LocalCognitionEngine.Intent.CHECKLIST, LocalCognitionEngine.classify("Haz una lista de lo que necesito"))
+        val checklistQuery = "Haz una lista de lo que necesito"
+        val checklistIntent = LocalCognitionEngine.classify(checklistQuery)
+        assertEquals("Normalized query: ${LocalQueryLanguage.normalize(checklistQuery)}; actual: $checklistIntent", LocalCognitionEngine.Intent.CHECKLIST, checklistIntent)
     }
 
     @Test fun composesGroundedDefinition() {
