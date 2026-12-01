@@ -254,3 +254,17 @@ Identidad Android independiente: `com.eleazarcompany.nexaai.v80` (versionCode 80
 Añade fichas locales curadas sobre evaluación de evidencia, correlación y causalidad, DNS, direcciones IP, respaldos, autenticación multifactor, APIs, caché, matemáticas financieras y estadística; técnicas DJ de transmisión, latencia, ganancia, fase y ecualización; prevención del VIH e ITS, consentimiento, anticoncepción y señales para buscar atención; nutrición, hidratación, seguridad eléctrica, diagnóstico de fallas y pensamiento crítico.
 
 La nueva biblioteca se consulta sin internet y se integra al recuperador local existente. Incluye pruebas JVM de integridad, unicidad y cobertura temática. El contenido es educativo y no reemplaza fuentes primarias ni atención profesional.
+
+
+## NEXA v81 — segunda expansión del cerebro local
+
+Identidad Android independiente: `com.eleazarcompany.nexaai.v81` (versionCode 81).
+
+- Incorpora una nueva capa de fichas educativas locales sobre pensamiento crítico, hipótesis comprobables, sesgos y lectura de evidencia.
+- Añade técnicas de aprendizaje y memoria: práctica de recuperación, repetición espaciada y explicación activa.
+- Amplía computación y redes: RAM frente a almacenamiento, CPU/GPU, bases de datos, transacciones ACID, latencia y pérdida de paquetes.
+- Refuerza seguridad digital, fundamentos de audio DJ, finanzas personales, evaluación de información sanitaria y resolución práctica de problemas.
+- Integra las fichas v81 en el recuperador local de la conversación y corrige el contador visible de la biblioteca para incluir las capas v80 y v81.
+- Añade pruebas JVM de integridad, unicidad y cobertura temática; el flujo de CI ejecuta pruebas antes de generar el APK.
+
+Alcance honesto: NEXA sigue siendo un motor local determinista de búsqueda y composición de fichas, no un modelo generativo universal. La expansión aumenta los temas que puede responder con evidencia local; las preguntas no cubiertas deben seguir identificándose como desconocidas.
