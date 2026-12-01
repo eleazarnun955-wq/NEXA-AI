@@ -27,8 +27,8 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
         if (listOf("que recuerdas", "que recuerdas de mi", "lee mis recuerdos", "mis recuerdos").any(normalized::contains)) {
             val items = read()
             return if (items.isEmpty()) "Todavía no me has pedido guardar recuerdos. Puedes decir: «NEXA, recuerda que…»."
-            else "Estos son los datos que me pediste guardar en este teléfono:\\n" +
-                items.takeLast(20).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\\n")
+            else "Estos son los datos que me pediste guardar en este teléfono:\n" +
+                items.takeLast(20).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n")
         }
         if (listOf("olvida mis recuerdos", "borra mis recuerdos", "olvida todo lo que recuerdas").any(normalized::contains)) {
             write(emptyList())
