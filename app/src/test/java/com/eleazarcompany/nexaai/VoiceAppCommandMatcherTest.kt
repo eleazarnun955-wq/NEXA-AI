@@ -84,6 +84,10 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceSettingsTarget.BLUETOOTH, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de Bluetooth"))
         assertEquals(DeviceSettingsTarget.LOCATION, VoiceAppCommandMatcher.resolveDeviceSettings("abre ubicación"))
         assertEquals(DeviceSettingsTarget.DISPLAY, VoiceAppCommandMatcher.resolveDeviceSettings("ajustes de pantalla"))
+        assertEquals(DeviceSettingsTarget.APPLICATIONS, VoiceAppCommandMatcher.resolveDeviceSettings("abre aplicaciones"))
+        assertEquals(DeviceSettingsTarget.NOTIFICATIONS, VoiceAppCommandMatcher.resolveDeviceSettings("ajustes de notificaciones"))
+        assertEquals(DeviceSettingsTarget.ACCESSIBILITY, VoiceAppCommandMatcher.resolveDeviceSettings("abre accesibilidad"))
+        assertEquals(DeviceSettingsTarget.SECURITY, VoiceAppCommandMatcher.resolveDeviceSettings("configuración de seguridad"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceSettings("qué es el wifi"))
     }
 
