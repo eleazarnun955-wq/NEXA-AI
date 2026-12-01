@@ -16,10 +16,10 @@ internal object VoiceAppCommandMatcher {
         val phrase = normalize(command).removePrefix("nexa ").trim()
         return when (phrase) {
             "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen", "volumen arriba",
-            "mas volumen", "mas alto", "sube el sonido" -> VolumeAction.UP
+            "mas volumen", "mas alto", "sube el sonido", "sube el audio", "aumenta el audio", "mas fuerte" -> VolumeAction.UP
             "baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen", "volumen abajo",
-            "menos volumen", "mas bajo", "baja el sonido" -> VolumeAction.DOWN
-            "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio" -> VolumeAction.MUTE
+            "menos volumen", "mas bajo", "baja el sonido", "baja el audio", "disminuye el audio", "mas despacio" -> VolumeAction.DOWN
+            "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio", "activa silencio", "modo silencio" -> VolumeAction.MUTE
             "quita el silencio", "activa el sonido", "desilencia", "desmutea" -> VolumeAction.UNMUTE
             else -> null
         }
@@ -28,10 +28,10 @@ internal object VoiceAppCommandMatcher {
     fun resolveDeviceInfoAction(command: String): DeviceInfoAction? {
         val phrase = normalize(command).removePrefix("nexa ").trim()
         return when (phrase) {
-            "cuanta bateria tengo", "cuanta bateria me queda", "nivel de bateria",
+            "cuanta bateria tengo", "cuanta bateria me queda", "nivel de bateria", "cuanto porcentaje de bateria tengo", "como anda mi bateria",
             "porcentaje de bateria", "estado de bateria", "como esta la bateria" -> DeviceInfoAction.BATTERY
             "que hora es", "dime la hora", "hora actual", "dime que hora es" -> DeviceInfoAction.TIME
-            "que fecha es", "que dia es hoy", "dime la fecha", "fecha actual" -> DeviceInfoAction.DATE
+            "que fecha es", "que dia es hoy", "dime la fecha", "fecha actual", "en que fecha estamos", "que dia tenemos hoy" -> DeviceInfoAction.DATE
             else -> null
         }
     }
@@ -41,7 +41,7 @@ internal object VoiceAppCommandMatcher {
         return when (phrase) {
             "abre wifi", "abre wi fi", "abre el wifi", "abre el wi fi",
             "ajustes de wifi", "ajustes de wi fi", "configuracion de wifi", "configuracion de wi fi",
-            "abre ajustes de wifi", "abre ajustes de wi fi",
+            "abre ajustes de wifi", "abre ajustes de wi fi", "enciende ajustes wifi", "configura wifi",
             "abre la configuracion de wifi", "abre la configuracion de wi fi" -> DeviceSettingsTarget.WIFI
             "abre internet", "ajustes de internet", "configuracion de internet",
             "abre ajustes de internet" -> DeviceSettingsTarget.INTERNET
@@ -51,10 +51,10 @@ internal object VoiceAppCommandMatcher {
             "abre ahorro de bateria", "ahorro de bateria" -> DeviceSettingsTarget.BATTERY
             "ajustes de nfc", "abre nfc", "configuracion de nfc" -> DeviceSettingsTarget.NFC
             "ajustes de bluetooth", "abre bluetooth", "configuracion de bluetooth",
-            "abre ajustes de bluetooth" -> DeviceSettingsTarget.BLUETOOTH
+            "abre ajustes de bluetooth", "configura bluetooth" -> DeviceSettingsTarget.BLUETOOTH
             "ajustes de pantalla", "abre pantalla", "configuracion de pantalla" -> DeviceSettingsTarget.DISPLAY
             "ajustes de ubicacion", "abre ubicacion", "configuracion de ubicacion",
-            "abre la ubicacion" -> DeviceSettingsTarget.LOCATION
+            "abre la ubicacion", "configura ubicacion" -> DeviceSettingsTarget.LOCATION
             "ajustes de almacenamiento", "abre almacenamiento", "configuracion de almacenamiento" -> DeviceSettingsTarget.STORAGE
             else -> null
         }
@@ -64,10 +64,10 @@ internal object VoiceAppCommandMatcher {
         val phrase = normalize(command).removePrefix("nexa ").trim()
             .removePrefix("por favor ").removeSuffix(" por favor").trim()
         return when (phrase) {
-            "abre camara", "abre la camara", "abrir camara", "inicia la camara" -> DeviceUtilityAction.CAMERA
-            "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora" -> DeviceUtilityAction.CALCULATOR
-            "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario" -> DeviceUtilityAction.CALENDAR
-            "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj" -> DeviceUtilityAction.CLOCK
+            "abre camara", "abre la camara", "abrir camara", "inicia la camara", "inicia camara", "quiero tomar una foto" -> DeviceUtilityAction.CAMERA
+            "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora", "haz una cuenta", "quiero usar la calculadora" -> DeviceUtilityAction.CALCULATOR
+            "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario", "muestra mi calendario" -> DeviceUtilityAction.CALENDAR
+            "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj", "muestra mis alarmas" -> DeviceUtilityAction.CLOCK
             "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos" -> DeviceUtilityAction.CONTACTS
             "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "abre la aplicacion telefono", "marcar numero" -> DeviceUtilityAction.PHONE
             "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes", "abre la aplicacion mensajes" -> DeviceUtilityAction.MESSAGES
