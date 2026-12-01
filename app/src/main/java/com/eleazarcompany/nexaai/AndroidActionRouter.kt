@@ -67,6 +67,10 @@ internal object AndroidActionRouter {
             DeviceSettingsTarget.SOUND -> android.provider.Settings.ACTION_SOUND_SETTINGS
             DeviceSettingsTarget.BATTERY -> android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS
             DeviceSettingsTarget.NFC -> android.provider.Settings.ACTION_NFC_SETTINGS
+            DeviceSettingsTarget.BLUETOOTH -> android.provider.Settings.ACTION_BLUETOOTH_SETTINGS
+            DeviceSettingsTarget.DISPLAY -> android.provider.Settings.ACTION_DISPLAY_SETTINGS
+            DeviceSettingsTarget.LOCATION -> android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
+            DeviceSettingsTarget.STORAGE -> android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS
         }
         return runCatching {
             context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
