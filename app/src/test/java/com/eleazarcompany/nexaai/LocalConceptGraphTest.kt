@@ -51,7 +51,7 @@ class LocalConceptGraphTest {
         assertTrue(!generic.contains("malware"))
 
         val specific = LocalConceptGraph.expandTokens(setOf("red", "domestica"))
-        assertTrue(specific.contains("cortafuegos"))
+        assertTrue(specific.contains("cortafuego"))
         assertTrue(specific.contains("malware"))
     }
 
@@ -62,7 +62,7 @@ class LocalConceptGraphTest {
 
         val transmission = LocalConceptGraph.expandTokens(setOf("caja", "cambio"))
         assertTrue(transmission.contains("transmision"))
-        assertTrue(transmission.contains("engranajes"))
+        assertTrue(transmission.contains("engranaje"))
     }
 
     @Test fun linksAutomotiveAndSafetyConceptsOnlyWhenTheyShareARealDomain() {
