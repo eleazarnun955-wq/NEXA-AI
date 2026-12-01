@@ -235,3 +235,8 @@ Identidad independiente `com.eleazarcompany.nexaai.v68` (versionCode 68). El cá
 ## v69 — ampliación de biblioteca especializada
 
 Identidad independiente `com.eleazarcompany.nexaai.v69` (versionCode 69). Se agregan 30 fichas locales en ciencia, matemáticas, informática, pensamiento crítico, DJ/audio, salud sexual, finanzas, historia e idiomas. Las fichas explican conceptos y límites de interpretación; no requieren internet ni un modelo pesado.
+
+
+## v70 — precisión de recuperación y negación
+
+Identidad independiente `com.eleazarcompany.nexaai.v70` (versionCode 70). El buscador conserva señales explícitas de negación como «no» y «nunca», exige que las consultas largas tengan cobertura mínima y prioriza coincidencias en títulos o palabras clave antes de ofrecer una respuesta local. El objetivo es reducir respuestas temáticamente cercanas pero imprecisas.
