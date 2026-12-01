@@ -61,6 +61,29 @@ class ConversationContextEngineTest {
         assertTrue(result.contains("Tema original: Explícame qué es la presión arterial."))
     }
 
+    @Test fun ignoresTopicsOutsideTheRecentConversationWindow() {
+        val oldConversation = listOf(
+            "Tú: Explícame cómo funciona un motor.",
+            "NEXA: Convierte energía en movimiento.",
+            "Tú: ¿Qué es la fotosíntesis?",
+            "NEXA: Es el proceso por el que las plantas transforman energía luminosa.",
+            "Tú: ¿Cuáles son las capitales de México y Canadá?",
+            "NEXA: Ciudad de México y Ottawa.",
+            "Tú: Explícame la gravedad.",
+            "NEXA: Es la atracción entre masas.",
+            "Tú: ¿Cómo se prepara arroz?",
+            "NEXA: Se cocina en agua.",
+            "Tú: ¿Qué es una contraseña segura?",
+            "NEXA: Es larga y única.",
+            "Tú: ¿Cómo funciona un panel solar?",
+            "NEXA: Convierte luz en electricidad.",
+            "Tú: ¿Qué es el reciclaje?",
+            "NEXA: Es la transformación de residuos.",
+            "Tú: ¿Y cuánto cuesta?"
+        )
+        assertEquals("¿Y cuánto cuesta?", ConversationContextEngine.contextualize("¿Y cuánto cuesta?", oldConversation))
+    }
+
     @Test fun doesNotInventTopicWhenThereIsNoPreviousQuestion() {
         val question = "¿Y cuánto cuesta?"
         assertEquals(question, ConversationContextEngine.contextualize(question, emptyList()))
