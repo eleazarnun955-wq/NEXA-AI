@@ -16,6 +16,7 @@ internal object AndroidActionRouter {
         createAlarm(context, q)?.let { return it }
         VoiceAppCommandMatcher.resolveDeviceInfoAction(q)?.let { return deviceInfo(context, it) }
         VoiceAppCommandMatcher.resolveDeviceSettings(q)?.let { return openDeviceSettings(context, it) }
+        VoiceAppCommandMatcher.resolveDeviceUtility(q)?.let { return openDeviceUtility(context, it) }
         VoiceAppCommandMatcher.resolveVolumeAction(q)?.let { action ->
             return adjustMusicVolume(context, action)
         }
@@ -34,6 +35,28 @@ internal object AndroidActionRouter {
             }.getOrElse { "Android no permitió abrir esa aplicación: ${it.localizedMessage ?: "error del sistema"}" }
         }
         return handleMedia(context, q)
+    }
+
+    private fun openDeviceUtility(context: Context, action: DeviceUtilityAction): String {
+        val intent = when (action) {
+            DeviceUtilityAction.CAMERA -> Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            DeviceUtilityAction.CALCULATOR -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALCULATOR)
+            DeviceUtilityAction.CALENDAR -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
+            DeviceUtilityAction.CLOCK -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CLOCK)
+            DeviceUtilityAction.CONTACTS -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CONTACTS)
+        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching {
+            context.startActivity(intent)
+            when (action) {
+                DeviceUtilityAction.CAMERA -> "Abriendo la cámara."
+                DeviceUtilityAction.CALCULATOR -> "Abriendo la calculadora."
+                DeviceUtilityAction.CALENDAR -> "Abriendo el calendario."
+                DeviceUtilityAction.CLOCK -> "Abriendo el reloj."
+                DeviceUtilityAction.CONTACTS -> "Abriendo los contactos."
+            }
+        }.getOrElse {
+            "No encontré una aplicación disponible para abrir esa herramienta."
+        }
     }
 
     private fun deviceInfo(context: Context, action: DeviceInfoAction): String =
