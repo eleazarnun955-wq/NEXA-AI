@@ -6,19 +6,26 @@
 
 Paquete Android independiente: `com.eleazarcompany.nexaai.v116` (versionCode 116).
 
-### Cambios de v116
-- El reconocedor de comandos acepta el nombre de activación NEXA delante de las órdenes de apertura de aplicaciones, ajustes, utilidades, batería, hora y volumen.
-- Amplía los alias de apertura de aplicaciones con “galería”, que dirige a Google Fotos si está instalada.
-- Conserva el enrutador Android explícito: abre aplicaciones y pantallas del sistema, pero no envía mensajes ni realiza llamadas sin intervención y confirmación del usuario.
-- Añade pruebas JVM para órdenes con nombre de activación y expresiones de cortesía.
-- Conserva el cerebro local, LiteRT-LM, memoria, biblioteca de conocimiento, planificador de preguntas y servicio de voz de la rama v115.
-- Mantiene un identificador de paquete y versionCode propios para instalar v116 junto a v115.
+### Cerebro local y memoria
+- Recupera recuerdos personales guardados explícitamente según su relación con la pregunta actual.
+- Recupera conocimientos que la persona enseñó de forma intencional mediante pregunta y respuesta.
+- Comparte los recuerdos y conocimientos pertinentes entre los flujos de conversación escrita y hablada.
+- No convierte automáticamente conversaciones ordinarias en hechos personales.
+- Divide solicitudes compuestas en varias partes y reconoce conectores españoles adicionales para reducir omisiones.
+
+### Control del teléfono
+- Reconoce el nombre de activación NEXA antes de órdenes de aplicaciones, utilidades, ajustes, batería, hora, fecha y volumen.
+- Acepta expresiones de cortesía como “por favor” antes o después del nombre y de la orden.
+- Incluye accesos directos explícitos a aplicaciones y pantallas del sistema, además de cámara, calculadora, calendario, reloj, contactos, marcador, mensajes y archivos.
+- “Galería” puede abrir Google Fotos si está instalado.
+- No envía mensajes ni realiza llamadas silenciosamente; el usuario conserva la confirmación de esas acciones.
 
 ### Validación y límites
-- La automatización de CI ejecuta `testDebugUnitTest` y `assembleDebug`, y verifica el identificador y la versión del APK.
-- Las pruebas JVM no sustituyen las pruebas físicas de micrófono, reconocimiento de voz, apertura de aplicaciones ni permisos en Android.
-- El alias “galería” abre Google Fotos; el resultado depende de que ese paquete esté instalado.
-- El control avanzado de otras aplicaciones, envío de mensajes, llamadas, identificación biométrica del hablante y escucha permanente no se consideran implementados por este cambio.
+- GitHub Actions ejecuta pruebas JVM, compila el APK y comprueba el identificador y la versión del paquete.
+- Una compilación anterior de v116 completó las pruebas JVM y verificó `com.eleazarcompany.nexaai.v116`; los cambios incrementales más recientes requieren su propia compilación.
+- Las pruebas automatizadas no sustituyen pruebas físicas de micrófono, reconocimiento, permisos, apertura de aplicaciones y comportamiento en el teléfono.
+- La escucha con la aplicación cerrada, el reconocimiento biométrico del hablante y el control irrestricto de otras aplicaciones no se consideran implementados por este cambio.
+
 
 ---
 
