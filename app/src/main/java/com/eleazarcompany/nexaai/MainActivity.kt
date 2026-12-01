@@ -392,20 +392,16 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
 private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
     val primaryMatch = matches.firstOrNull() ?: return null
     val primary = primaryMatch.entry
-    val ignored = setOf("que", "como", "cuando", "donde", "quien", "cual", "para", "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "por", "sus", "las", "los")
-    fun meaningfulTokens(entry: Knowledge): Set<String> =
-        normalize(entry.title + " " + entry.keywords.joinToString(" ") + " " + entry.body)
-            .split(Regex("[^a-z0-9]+"))
-            .filter { it.length >= 4 && it !in ignored }
-            .toSet()
+    val primaryText = primary.title + " " + primary.keywords.joinToString(" ") + " " + primary.body
 
-    // Related material is shown only when it has both a meaningful concept overlap
-    // and a sufficiently strong retrieval score. This reduces unrelated add-ons.
-    val primaryTokens = meaningfulTokens(primary)
+    // Only add a second explanation when the local concept graph finds a real
+    // shared topic, not merely a coincidental common word.
     val related = matches.drop(1)
         .filter { candidate ->
-            val overlap = primaryTokens.intersect(meaningfulTokens(candidate.entry)).size
-            candidate.score >= primaryMatch.score * 0.62 && overlap >= 2
+            val candidateText = candidate.entry.title + " " +
+                candidate.entry.keywords.joinToString(" ") + " " + candidate.entry.body
+            candidate.score >= primaryMatch.score * 0.62 &&
+                LocalConceptGraph.sharedConceptCount(primaryText, candidateText) >= 2
         }
         .map { it.entry }
         .distinctBy { it.title }
@@ -414,8 +410,8 @@ private fun composeKnowledgeAnswer(matches: List<KnowledgeMatch>): String? {
     return buildString {
         append("Sobre " + primary.title + ": " + primary.body)
         if (related.isNotEmpty()) {
-            append("\n\nConceptos relacionados:")
-            related.forEach { append("\n• " + it.title + ": " + it.body) }
+            append("\\n\\nConceptos relacionados:")
+            related.forEach { append("\\n• " + it.title + ": " + it.body) }
         }
     }
 }
