@@ -267,6 +267,16 @@ class WakeWordService : Service(), RecognitionListener {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
+        // Voice and text now share the same explicit memory and teaching stores.
+        val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
+        val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
+        val memoryCommandReply = learningReply ?: memoryReply
+        if (memoryCommandReply != null) {
+            appendVoiceHistory("Tú: $question")
+            processingQuestion = false
+            speakResponse(memoryCommandReply)
+            return
+        }
         if (handleVoiceShortcut(question)) return
         val history = runCatching {
             val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
@@ -275,6 +285,23 @@ class WakeWordService : Service(), RecognitionListener {
         val conversationContext = history.joinToString("\n").takeLast(5000)
         val contextualQuestion = ConversationContextEngine.contextualize(question, history)
         val questionPlan = LocalQuestionPlanner.create(question)
+        val savedMemories = LocalMemoryStore(prefs).relevantMemories(question, limit = 4)
+        val learnedFacts = ExplicitMemoryMatcher.relevant(
+            question,
+            LocalLearningStore(prefs).readKnowledge().map { it.title + ": " + it.body },
+            limit = 3
+        )
+        val personalContext = buildString {
+            if (savedMemories.isNotEmpty()) {
+                append("Recuerdos explícitos del usuario (úsalos solo si son pertinentes):\n")
+                append(savedMemories.joinToString("\n") { "• $it" })
+            }
+            if (learnedFacts.isNotEmpty()) {
+                if (isNotEmpty()) append("\n")
+                append("Conocimientos que el usuario enseñó explícitamente a NEXA:\n")
+                append(learnedFacts.joinToString("\n") { "• $it" })
+            }
+        }
         appendVoiceHistory("Tú: $question")
         // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
@@ -286,7 +313,7 @@ class WakeWordService : Service(), RecognitionListener {
             "Contesta primero lo que se pregunta; si hay varias partes, responde todas. No inventes datos ni repitas la pregunta. " +
             "${questionPlan.toPromptSection()} " +
             "Mantén el hilo de la conversación y usa el contexto solo cuando la pregunta sea un seguimiento. " +
-            "Contexto reciente:\n$conversationContext\nPregunta actual contextualizada: $contextualQuestion"
+            "Contexto reciente:\n$conversationContext\n$personalContext\nPregunta actual contextualizada: $contextualQuestion"
         localAi.initialize(
             ready = {
                 localAi.send(
