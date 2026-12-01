@@ -7,6 +7,7 @@ import org.json.JSONArray
 internal class LocalMemoryStore(private val prefs: SharedPreferences) {
     companion object {
         private const val KEY = "nexa_explicit_local_memory_v1"
+        private const val KEY_CLEAR_ALL_PENDING = "nexa_memory_clear_all_pending"
         private const val MAX_ITEMS = 100
         private const val MAX_LENGTH = 1000
     }
@@ -30,9 +31,21 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
             else "Estos son los datos que me pediste guardar en este teléfono:\n" +
                 items.takeLast(20).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n")
         }
-        if (listOf("olvida mis recuerdos", "borra mis recuerdos", "olvida todo lo que recuerdas").any(normalized::contains)) {
+        if (LocalMemoryCommand.isClearAllCancellation(q)) {
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).apply()
+            return "Cancelé el borrado. Tus recuerdos siguen guardados."
+        }
+        if (LocalMemoryCommand.isClearAllConfirmation(q)) {
+            if (!prefs.getBoolean(KEY_CLEAR_ALL_PENDING, false)) {
+                return "No hay ningún borrado total pendiente. Tus recuerdos siguen intactos."
+            }
             write(emptyList())
-            return "Borré los recuerdos explícitos guardados por NEXA en este teléfono."
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).apply()
+            return "Confirmado. Borré todos los recuerdos explícitos guardados por NEXA en este teléfono."
+        }
+        if (LocalMemoryCommand.isClearAllRequest(q)) {
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, true).apply()
+            return "Esto borrará todos los recuerdos explícitos guardados en este teléfono. Para continuar di: «NEXA, confirmo borrar todos mis recuerdos». Para conservarlos di: «NEXA, cancelar borrado de memoria»."
         }
         val forgetTarget = LocalMemoryCommand.forgetTarget(q)
         if (forgetTarget != null) {
