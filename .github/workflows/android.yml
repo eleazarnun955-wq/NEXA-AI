@@ -1,6 +1,6 @@
-name: Build NEXA AI v98 Context Precision APK
+name: Build NEXA AI v99 Memory Control APK
 concurrency:
-  group: nexa-v98-build-${{ github.ref }}
+  group: nexa-v99-build-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v98-context-precision]
+    branches: [main, nexa-v99-memory-control]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v98 APK
+      - name: Run JVM tests and build independent v99 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -35,12 +35,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v98' versionCode='98' versionName='1.0.0-v98'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v99' versionCode='99' versionName='1.0.0-v99'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v98-context-precision-apk
+          name: NEXA-AI-v99-memory-control-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
