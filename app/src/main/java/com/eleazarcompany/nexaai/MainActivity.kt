@@ -293,7 +293,7 @@ private fun normalize(value: String): String = value.lowercase()
 private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
 private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
-    val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
+    val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
     // Conservative plural normalization: handle common Spanish and English forms
     // without aggressive stemming that could merge unrelated words.
     fun canonicalToken(token: String): String = when {
@@ -306,7 +306,7 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
     fun tokens(value: String): Set<String> = normalize(value)
         .split(Regex("[^a-z0-9]+"))
         .map(::canonicalToken)
-        .filter { it.length >= 3 && it !in stopWords }
+        .filter { (it.length >= 3 || it in setOf("no")) && it !in stopWords }
         .toSet()
     // Small, transparent synonym map: expansions help users who use a different
     // everyday term, while original query matches keep the strongest weight.
@@ -377,10 +377,16 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
     }.sortedByDescending { it.score }
     val best = ranked.firstOrNull() ?: return emptyList()
     val secondScore = ranked.getOrNull(1)?.score ?: 0.0
+    // Do not confidently answer a long, multi-part query from a tiny token overlap.
+    val hasNegation = queryTokens.any { it in setOf("no", "nunca", "jamas", "tampoco", "sin") }
+    val bestTokens = tokens(best.entry.title + " " + best.entry.keywords.joinToString(" ") + " " + best.entry.body)
+    val negationSupported = !hasNegation || queryTokens.any { it in bestTokens && it in setOf("no", "nunca", "jamas", "tampoco", "sin") }
+    val hasFocusedMatch = queryTokens.any { it in tokens(best.entry.title + " " + best.entry.keywords.joinToString(" ")) }
     val confidentPhrase = query.contains(normalize(best.entry.title)) || best.entry.keywords.any { it.length >= 4 && query.contains(normalize(it)) }
     val hasEnoughEvidence = best.score >= 4.0 && best.coverage >= 0.34
     val clearlyBest = best.score >= secondScore + 1.0 || best.score >= secondScore * 1.18
-    if (!hasEnoughEvidence || !(clearlyBest || confidentPhrase)) return emptyList()
+    val adequateCoverage = queryTokens.size < 4 || best.coverage >= 0.45
+    if (!hasEnoughEvidence || !adequateCoverage || !hasFocusedMatch || !negationSupported || !(clearlyBest || confidentPhrase)) return emptyList()
     return ranked.filterIndexed { index, item ->
         index == 0 || (item.score >= best.score * 0.52 && item.coverage >= 0.25)
     }.take(limit)
