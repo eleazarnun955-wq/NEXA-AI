@@ -7,20 +7,25 @@ package com.eleazarcompany.nexaai
  */
 internal object LocalCognitionEngine {
     enum class Intent {
-        DEFINE, EXPLAIN, COMPARE, STEPS, EXAMPLE, SUMMARY,
-        ADVANTAGES, DISADVANTAGES, CHECKLIST, GENERAL
+        DEFINE, PURPOSE, EXPLAIN, CAUSE_EFFECT, COMPARE, CHOOSE, STEPS,
+        TROUBLESHOOT, EXAMPLE, SUMMARY, ADVANTAGES, DISADVANTAGES,
+        CHECKLIST, GENERAL
     }
 
     fun classify(question: String): Intent {
         val q = LocalQueryLanguage.normalize(question)
         return when {
-            listOf("diferencia", "compara", "comparar", "cual es mejor", "en que se parecen").any(q::contains) -> Intent.COMPARE
+            listOf("diferencia", "compara", "comparar", "en que se parecen").any(q::contains) -> Intent.COMPARE
+            listOf("cual conviene", "cual me recomiendas", "cual elegir", "cual es mejor").any(q::contains) -> Intent.CHOOSE
+            listOf("no funciona", "no prende", "no arranca", "dejo de funcionar", "falla", "fallo", "averia", "se descompuso", "marca error", "tiene un problema").any(q::contains) -> Intent.TROUBLESHOOT
             listOf("desventajas", "riesgos", "inconvenientes", "puntos en contra", "lo malo").any(q::contains) -> Intent.DISADVANTAGES
             listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
             q.startsWith("haz una lista") || q.startsWith("dame una lista") || q.contains("lista") || q.contains("que necesito") || q.contains("que debo revisar") || q.contains("verificar") -> Intent.CHECKLIST
             listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento").any(q::contains) -> Intent.STEPS
             listOf("ejemplo", "por ejemplo", "muestrame").any(q::contains) -> Intent.EXAMPLE
             listOf("resumen", "resume", "en pocas palabras", "resumeme").any(q::contains) -> Intent.SUMMARY
+            listOf("para que sirve", "para que se usa", "cual es su funcion", "que utilidad tiene").any(q::contains) -> Intent.PURPOSE
+            listOf("que pasa si", "que ocurre si", "que sucede si", "que ocurre cuando", "que pasa cuando").any(q::contains) -> Intent.CAUSE_EFFECT
             listOf("explica", "explicame", "por que", "porque", "como funciona", "detalla").any(q::contains) -> Intent.EXPLAIN
             listOf("que es", "quien es", "que significa", "define", "definicion").any(q::contains) -> Intent.DEFINE
             else -> Intent.GENERAL
@@ -30,34 +35,41 @@ internal object LocalCognitionEngine {
     fun compose(question: String, matches: List<KnowledgeMatch>): String? {
         val primary = matches.firstOrNull() ?: return null
         val intent = classify(question)
-        val related = matches.drop(1).take(5).filter {
-            LocalConceptGraph.sharedConceptCount(
-                primary.entry.title + " " + primary.entry.body + " " + primary.entry.keywords.joinToString(" "),
-                it.entry.title + " " + it.entry.body + " " + it.entry.keywords.joinToString(" ")
-            ) >= 1
+        val primaryText = primary.entry.title + " " + primary.entry.body + " " + primary.entry.keywords.joinToString(" ")
+        val related = matches.drop(1).take(5).filter { candidate ->
+            candidate.score >= primary.score * 0.55 &&
+                LocalConceptGraph.sharedConceptCount(
+                    primaryText,
+                    candidate.entry.title + " " + candidate.entry.body + " " + candidate.entry.keywords.joinToString(" ")
+                ) >= 1
         }.distinctBy { it.entry.title }
         val facts = (listOf(primary) + related).distinctBy { it.entry.title }
         val evidence = facts.joinToString("\n") { "• ${it.entry.title}: ${it.entry.body}" }
+        val title = primary.entry.title
+        val body = primary.entry.body
         return when (intent) {
-            Intent.COMPARE -> if (facts.size < 2) {
-                "Encontré información sobre ${primary.entry.title}, pero no una segunda ficha suficientemente relacionada para comparar con fiabilidad. ${primary.entry.body}"
-            } else "Comparación basada en mi biblioteca local:\n$evidence\n\nEstas fichas describen características; no bastan por sí solas para decidir cuál es mejor en tu caso."
-            Intent.STEPS -> "Guía local sobre ${primary.entry.title}:\n${primary.entry.body}\n\nNo tengo datos suficientes para convertirlo en un procedimiento específico y seguro. Dime el equipo, objetivo o situación concreta para precisar los pasos."
-            Intent.EXAMPLE -> "${primary.entry.title}: ${primary.entry.body}\n\nPuedo revisar un ejemplo concreto si me das los datos del caso; no inventaré resultados ni condiciones."
-            Intent.SUMMARY -> "En pocas palabras: ${primary.entry.title}. ${primary.entry.body}"
-            Intent.DEFINE -> "${primary.entry.title}: ${primary.entry.body}"
-            Intent.ADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré ventajas que estas fuentes locales no describan explícitamente."
-            Intent.DISADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré riesgos o desventajas que estas fuentes locales no describan explícitamente."
-            Intent.CHECKLIST -> "Puntos que puedo respaldar sobre ${primary.entry.title}:\n$evidence\n\nEsta no es una lista exhaustiva; puedo ampliarla con información concreta del caso."
+            Intent.COMPARE, Intent.CHOOSE -> if (facts.size < 2) {
+                "Encontré información sobre $title, pero no una segunda ficha suficientemente relacionada para comparar con fiabilidad. $body"
+            } else "Comparación basada en mi biblioteca local:\n$evidence\n\nLa información disponible no basta por sí sola para decidir qué opción te conviene; hacen falta tus condiciones y prioridades."
+            Intent.STEPS -> "Guía local sobre $title:\n$body\n\nNo tengo datos suficientes para convertirlo en un procedimiento específico y seguro. Dime el equipo, objetivo o situación concreta para precisar los pasos."
+            Intent.TROUBLESHOOT -> "Sobre el problema relacionado con $title:\n$body\n\nPara orientar una revisión segura necesito identificar el equipo o sistema, marca y modelo, qué ocurre exactamente y cuándo comenzó. No hagas pruebas que impliquen riesgo eléctrico, mecánico o para la salud."
+            Intent.CAUSE_EFFECT -> "Lo que puedo respaldar sobre $title es lo siguiente:\n$body\n\nNo asumiré una causa ni un resultado que no estén descritos en la información disponible."
+            Intent.PURPOSE -> "$title: $body\n\nEsta es la función que puedo respaldar con mi biblioteca local."
+            Intent.EXAMPLE -> "$title: $body\n\nPuedo revisar un ejemplo concreto si me das los datos del caso; no inventaré resultados ni condiciones."
+            Intent.SUMMARY -> "En pocas palabras: $title. $body"
+            Intent.DEFINE -> "$title: $body"
+            Intent.ADVANTAGES -> "Sobre $title, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré ventajas que estas fichas no describan explícitamente."
+            Intent.DISADVANTAGES -> "Sobre $title, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré riesgos o desventajas que estas fichas no describan explícitamente."
+            Intent.CHECKLIST -> "Puntos que puedo respaldar sobre $title:\n$evidence\n\nEsta no es una lista exhaustiva; puedo ampliarla con información concreta del caso."
             Intent.EXPLAIN -> buildString {
-                append("${primary.entry.title}: ${primary.entry.body}")
+                append("$title: $body")
                 if (related.isNotEmpty()) {
                     append("\n\nTambién relacionado:")
                     related.forEach { append("\n• ${it.entry.title}: ${it.entry.body}") }
                 }
             }
             // A normal question gets one direct answer, not an unsolicited mini-article.
-            Intent.GENERAL -> "${primary.entry.title}: ${primary.entry.body}"
+            Intent.GENERAL -> "$title: $body"
         }.trim()
     }
 }
