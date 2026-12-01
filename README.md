@@ -245,3 +245,12 @@ Identidad independiente `com.eleazarcompany.nexaai.v70` (versionCode 70). El bus
 ## v71 — motor matemático comprobable
 
 Identidad independiente `com.eleazarcompany.nexaai.v71` (versionCode 71). El analizador matemático local se separa de la interfaz Android y ahora incluye pruebas JVM de precedencia, paréntesis, potencias, porcentajes, signos, división entre cero y entradas malformadas. La compilación de v71 ejecuta las pruebas antes de empaquetar el APK.
+
+
+## NEXA v80 — biblioteca práctica de conocimiento profundo
+
+Identidad Android independiente: `com.eleazarcompany.nexaai.v80` (versionCode 80).
+
+Añade fichas locales curadas sobre evaluación de evidencia, correlación y causalidad, DNS, direcciones IP, respaldos, autenticación multifactor, APIs, caché, matemáticas financieras y estadística; técnicas DJ de transmisión, latencia, ganancia, fase y ecualización; prevención del VIH e ITS, consentimiento, anticoncepción y señales para buscar atención; nutrición, hidratación, seguridad eléctrica, diagnóstico de fallas y pensamiento crítico.
+
+La nueva biblioteca se consulta sin internet y se integra al recuperador local existente. Incluye pruebas JVM de integridad, unicidad y cobertura temática. El contenido es educativo y no reemplaza fuentes primarias ni atención profesional.
