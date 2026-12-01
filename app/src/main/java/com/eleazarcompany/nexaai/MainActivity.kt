@@ -745,7 +745,7 @@ fun NexaApp() {
                 } else {
                     "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\n$localEvidence"
                 }
-                val relevantPersonalMemories = LocalMemoryStore(prefs).relevantMemories(question, limit = 4)
+                val relevantPersonalMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
                 val personalMemorySection = if (relevantPersonalMemories.isEmpty()) "" else
                     "Recuerdos personales que el usuario pidió guardar explícitamente (úsalos solo si ayudan a personalizar esta respuesta; no los presentes como hechos verificados externamente):\n" +
                         relevantPersonalMemories.joinToString("\n") { "• $it" }
