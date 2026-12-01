@@ -44,6 +44,17 @@ class LocalConceptGraphTest {
         assertTrue(software.contains("codigo"))
     }
 
+    @Test fun multiWordAliasesRequireACompletePhraseToAvoidWeakExpansion() {
+        val generic = LocalConceptGraph.expandTokens(setOf("red"))
+        assertTrue(generic.contains("red"))
+        assertTrue(!generic.contains("cortafuegos"))
+        assertTrue(!generic.contains("malware"))
+
+        val specific = LocalConceptGraph.expandTokens(setOf("red", "domestica"))
+        assertTrue(specific.contains("cortafuegos"))
+        assertTrue(specific.contains("malware"))
+    }
+
     @Test fun linksAutomotiveAndSafetyConceptsOnlyWhenTheyShareARealDomain() {
         assertTrue(LocalConceptGraph.sharedConceptIds(
             "El alternador recarga la batería del automóvil",
