@@ -18,7 +18,7 @@ internal object LocalQueryLanguage {
             .replace(Regex("\\s+"), " ")
 
     fun canonicalToken(token: String): String = when {
-        token.length > 5 && token.endsWith("ces") -> token.dropLast(3) + "z"
+        token.length >= 5 && token.endsWith("ces") -> token.dropLast(3) + "z"
         token.length > 7 && token.endsWith("iones") -> token.dropLast(5) + "ion"
         token.length > 4 && token.endsWith("ss") -> token
         token.length > 4 && token.endsWith("s") && token[token.lastIndex - 1] in "aeiou" -> token.dropLast(1)
