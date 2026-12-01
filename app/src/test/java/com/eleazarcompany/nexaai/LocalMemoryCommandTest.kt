@@ -1,0 +1,23 @@
+package com.eleazarcompany.nexaai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LocalMemoryCommandTest {
+    @Test fun parsesSpanishForgetCommands() {
+        assertEquals("mi color favorito es azul", LocalMemoryCommand.forgetTarget("NEXA, olvida que mi color favorito es azul"))
+        assertEquals("mi ciudad es Juárez", LocalMemoryCommand.forgetTarget("borra recuerdo mi ciudad es Juárez"))
+        assertEquals("mi apodo es Alex", LocalMemoryCommand.forgetTarget("quita de mi memoria mi apodo es Alex"))
+    }
+
+    @Test fun leavesOrdinaryQuestionsAlone() {
+        assertNull(LocalMemoryCommand.forgetTarget("¿Qué recuerdas de mi?"))
+        assertNull(LocalMemoryCommand.forgetTarget("Olvida mis recuerdos"))
+        assertNull(LocalMemoryCommand.forgetTarget("¿Cómo funciona la memoria?"))
+    }
+
+    @Test fun incompleteForgetCommandDoesNotProduceAnEmptyTarget() {
+        assertNull(LocalMemoryCommand.forgetTarget("NEXA, olvida que"))
+    }
+}
