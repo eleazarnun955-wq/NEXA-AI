@@ -13,7 +13,7 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
 
     @Synchronized
     fun handleCommand(rawQuestion: String): String? {
-        val q = rawQuestion.trim()
+        val q = rawQuestion.trim().replace(Regex("(?i)^nexa[, ]+"), "")
         val normalized = LocalQueryLanguage.normalize(q)
         val prefixes = listOf("recuerda que ", "recuerda: ", "anota que ", "guarda que ", "aprende que ")
         val prefix = prefixes.firstOrNull { normalized.startsWith(it) }
