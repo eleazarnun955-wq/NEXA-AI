@@ -24,7 +24,10 @@ internal object ConversationContextEngine {
         val normalized = LocalQueryLanguage.normalize(question)
         if (!isFollowUp(normalized)) return question
 
-        val priorUsers = previousMessages.mapIndexedNotNull { index, message ->
+        // Keep follow-ups anchored to recent context only. Old topics should not
+        // leak into a new exchange after several intervening turns.
+        val recentMessages = previousMessages.takeLast(8)
+        val priorUsers = recentMessages.mapIndexedNotNull { index, message ->
             if (message.startsWith("Tú:")) index to message.substringAfter("Tú:").trim()
             else null
         }
@@ -33,7 +36,7 @@ internal object ConversationContextEngine {
         } ?: return question
 
         val topicIndex = topic.first
-        val previousAnswer = previousMessages.drop(topicIndex + 1)
+        val previousAnswer = recentMessages.drop(topicIndex + 1)
             .lastOrNull { !it.startsWith("Tú:") && it.contains(":") }
             ?.substringAfter(":")?.trim()?.take(500).orEmpty()
 
