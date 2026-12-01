@@ -287,7 +287,7 @@ private fun normalize(value: String): String = value.lowercase()
     .replace("á", "a").replace("é", "e").replace("í", "i")
     .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
 
-private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
+internal data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
 private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
     val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
@@ -669,6 +669,7 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
             messages = messages + "Tú: $question"
@@ -676,9 +677,9 @@ fun NexaApp() {
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
             val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge)
-            val knowledgeReply = composeKnowledgeAnswer(knowledgeMatches)
+            val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             // Route deterministic and indexed local answers before waking the language model.
-            val instantReply = mathReply ?: greetingReply ?: knowledgeReply
+            val instantReply = memoryReply ?: mathReply ?: greetingReply ?: knowledgeReply
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
