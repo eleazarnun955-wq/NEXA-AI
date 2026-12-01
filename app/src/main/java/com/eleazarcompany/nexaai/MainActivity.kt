@@ -283,28 +283,13 @@ private fun parseKnowledgePack(raw: String): List<Knowledge> {
     }
 }
 
-private fun normalize(value: String): String = value.lowercase()
-    .replace("á", "a").replace("é", "e").replace("í", "i")
-    .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
+private fun normalize(value: String): String = LocalQueryLanguage.normalize(value)
 
 private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
 private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
     val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
-    // Conservative plural normalization: handle common Spanish and English forms
-    // without aggressive stemming that could merge unrelated words.
-    fun canonicalToken(token: String): String = when {
-        token.length > 5 && token.endsWith("ces") -> token.dropLast(3) + "z"
-        token.length > 7 && token.endsWith("iones") -> token.dropLast(5) + "ion"
-        token.length > 4 && token.endsWith("ss") -> token
-        token.length > 4 && token.endsWith("s") && token[token.lastIndex - 1] in "aeiou" -> token.dropLast(1)
-        else -> token
-    }
-    fun tokens(value: String): Set<String> = normalize(value)
-        .split(Regex("[^a-z0-9]+"))
-        .map(::canonicalToken)
-        .filter { (it.length >= 3 || it in setOf("no")) && it !in stopWords }
-        .toSet()
+    fun tokens(value: String): Set<String> = LocalQueryLanguage.tokens(value, stopWords)
     // Small, transparent synonym map: expansions help users who use a different
     // everyday term, while original query matches keep the strongest weight.
     val synonyms = mapOf(
