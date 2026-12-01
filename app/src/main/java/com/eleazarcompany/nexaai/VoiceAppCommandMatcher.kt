@@ -38,8 +38,10 @@ internal object VoiceAppCommandMatcher {
     fun resolveDeviceSettings(command: String): DeviceSettingsTarget? {
         val phrase = normalize(command).removePrefix("nexa ").trim()
         return when (phrase) {
-            "abre wifi", "abre el wifi", "ajustes de wifi", "configuracion de wifi",
-            "abre ajustes de wifi", "abre la configuracion de wifi" -> DeviceSettingsTarget.WIFI
+            "abre wifi", "abre wi fi", "abre el wifi", "abre el wi fi",
+            "ajustes de wifi", "ajustes de wi fi", "configuracion de wifi", "configuracion de wi fi",
+            "abre ajustes de wifi", "abre ajustes de wi fi",
+            "abre la configuracion de wifi", "abre la configuracion de wi fi" -> DeviceSettingsTarget.WIFI
             "abre internet", "ajustes de internet", "configuracion de internet",
             "abre ajustes de internet" -> DeviceSettingsTarget.INTERNET
             "ajustes de sonido", "configuracion de sonido", "abre sonido",
