@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v96-voice-device-actions]
+    branches: [main, nexa-v96-expanded-app-library]
 jobs:
   build:
     runs-on: ubuntu-24.04
