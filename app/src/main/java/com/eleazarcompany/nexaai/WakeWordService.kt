@@ -82,28 +82,13 @@ class WakeWordService : Service(), RecognitionListener {
         }
 
         if (SpeechRecognizer.isRecognitionAvailable(this)) {
-            runCatching {
-                // Prefer Android on-device speech when the installed provider exposes it.
-                val onDeviceAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                    runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(this) }.getOrDefault(false)
-                val onDeviceRecognizer = if (onDeviceAvailable) {
-                    runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(this) }.getOrNull()
-                } else null
-                if (onDeviceRecognizer != null) {
-                    recognizer = onDeviceRecognizer
-                    usingOnDeviceRecognition = true
-                } else {
-                    // Fall back gracefully if the local recognizer is missing or cannot initialize.
-                    recognizer = SpeechRecognizer.createSpeechRecognizer(this)
-                    usingOnDeviceRecognition = false
-                }
-                recognizer?.setRecognitionListener(this)
+            if (!createRecognizer()) {
+                sendStatus(false, "No se pudo preparar el reconocimiento de voz.")
+                stopSelf()
+            } else {
                 val mode = if (usingOnDeviceRecognition) "Reconocimiento local seleccionado." else "Reconocimiento del sistema seleccionado; se solicita modo sin conexión si está disponible."
                 sendStatus(true, mode)
                 startListening()
-            }.onFailure { error ->
-                sendStatus(false, "No se pudo preparar el reconocimiento: ${error.message ?: "error del sistema"}")
-                stopSelf()
             }
         } else {
             sendStatus(false, "Este teléfono no tiene un servicio de reconocimiento de voz disponible.")
@@ -158,6 +143,34 @@ class WakeWordService : Service(), RecognitionListener {
             .setOngoing(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
+
+    /**
+     * Rebuild the Android speech provider after transient binder/client/server failures.
+     * Some OEM recognition services leave a recognizer unusable after these errors.
+     */
+    private fun createRecognizer(): Boolean {
+        return runCatching {
+            runCatching { recognizer?.cancel(); recognizer?.destroy() }
+            recognizer = null
+            val onDeviceAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(this) }.getOrDefault(false)
+            val localRecognizer = if (onDeviceAvailable) {
+                runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(this) }.getOrNull()
+            } else null
+            if (localRecognizer != null) {
+                recognizer = localRecognizer
+                usingOnDeviceRecognition = true
+            } else {
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+                usingOnDeviceRecognition = false
+            }
+            recognizer?.setRecognitionListener(this)
+            recognizer != null
+        }.getOrElse {
+            recognizer = null
+            false
+        }
+    }
 
     private fun startListening() {
         if (listening || recognizer == null) return
@@ -623,6 +636,15 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onEndOfSpeech() { listening = false }
     override fun onError(error: Int) {
         listening = false
+        // Recreate only for provider failures that commonly leave the binder unusable.
+        if (error == SpeechRecognizer.ERROR_CLIENT ||
+            error == SpeechRecognizer.ERROR_SERVER ||
+            error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+            val recovered = createRecognizer()
+            if (!recovered) {
+                sendStatus(true, "El proveedor de voz no respondió; volveré a intentarlo.")
+            }
+        }
         if (retryDelayMs == INITIAL_RETRY_MS) {
             sendStatus(true, "El servicio sigue activo, pero el proveedor de voz falló (código $error). Reintentando…")
         }
