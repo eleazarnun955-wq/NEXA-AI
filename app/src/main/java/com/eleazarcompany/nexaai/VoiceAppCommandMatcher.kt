@@ -9,7 +9,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
 internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE }
-internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, CONTACTS }
+internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -69,6 +69,9 @@ internal object VoiceAppCommandMatcher {
             "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario" -> DeviceUtilityAction.CALENDAR
             "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj" -> DeviceUtilityAction.CLOCK
             "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos" -> DeviceUtilityAction.CONTACTS
+            "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "marcar numero" -> DeviceUtilityAction.PHONE
+            "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes" -> DeviceUtilityAction.MESSAGES
+            "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos" -> DeviceUtilityAction.FILES
             else -> null
         }
     }
