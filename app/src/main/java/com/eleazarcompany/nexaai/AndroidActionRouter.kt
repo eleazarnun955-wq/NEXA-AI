@@ -32,7 +32,7 @@ internal object AndroidActionRouter {
     }
 
     private fun createAlarm(context: Context, command: String): String? {
-        val match = Regex("""^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|de la manana|de la tarde|de la noche)?$""").matchEntire(command)
+        val match = Regex("""^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\d{1,2})(?::(\d{2}))?\s*(am|pm|de la manana|de la tarde|de la noche)?$""").matchEntire(command)
             ?: return null
         var hour = match.groupValues[1].toIntOrNull() ?: return "No entendí la hora de la alarma."
         val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: 0
