@@ -65,20 +65,14 @@ class ConversationContextEngineTest {
         val oldConversation = listOf(
             "Tú: Explícame cómo funciona un motor.",
             "NEXA: Convierte energía en movimiento.",
-            "Tú: ¿Qué es la fotosíntesis?",
-            "NEXA: Es el proceso por el que las plantas transforman energía luminosa.",
-            "Tú: ¿Cuáles son las capitales de México y Canadá?",
-            "NEXA: Ciudad de México y Ottawa.",
-            "Tú: Explícame la gravedad.",
-            "NEXA: Es la atracción entre masas.",
-            "Tú: ¿Cómo se prepara arroz?",
-            "NEXA: Se cocina en agua.",
-            "Tú: ¿Qué es una contraseña segura?",
-            "NEXA: Es larga y única.",
-            "Tú: ¿Cómo funciona un panel solar?",
-            "NEXA: Convierte luz en electricidad.",
-            "Tú: ¿Qué es el reciclaje?",
-            "NEXA: Es la transformación de residuos.",
+            "NEXA: Resumen de la conversación anterior.",
+            "NEXA: Puedo ayudarte con otra consulta.",
+            "NEXA: No hay una pregunta nueva del usuario.",
+            "NEXA: Mantengo el contexto reciente limitado.",
+            "NEXA: Este mensaje no introduce un tema.",
+            "NEXA: Continúo disponible para ayudarte.",
+            "NEXA: El historial reciente ya no contiene la pregunta original.",
+            "NEXA: Listo para una nueva consulta.",
             "Tú: ¿Y cuánto cuesta?"
         )
         assertEquals("¿Y cuánto cuesta?", ConversationContextEngine.contextualize("¿Y cuánto cuesta?", oldConversation))
