@@ -482,6 +482,45 @@ private fun quickMathAnswer(question: String): String? {
     }
 }
 
+/** Answers broad capability questions from the knowledge actually installed on this device. */
+private fun quickCapabilityAnswer(question: String, entries: List<Knowledge>): String? {
+    val q = normalize(question).trim()
+    val asksCapability = listOf(
+        "que tanto sabes", "cuanto sabes", "que sabes de", "que sabes sobre",
+        "que puedes hacer en", "que conocimientos tienes de"
+    ).any(q::contains)
+    if (!asksCapability) return null
+
+    val topic = when {
+        q.contains("matematic") -> "matemáticas"
+        q.contains("historia") -> "historia"
+        q.contains("ciencia") || q.contains("fisica") || q.contains("quimica") -> "ciencia"
+        q.contains("tecnolog") || q.contains("programacion") -> "tecnología"
+        q.contains("dj") || q.contains("musica") -> "Mundo DJ"
+        q.contains("salud") || q.contains("sexual") -> "salud"
+        else -> q.substringAfterLast(" de ").substringAfterLast(" sobre ").trim()
+            .ifBlank { "ese tema" }
+    }
+    val matches = entries.filter { entry ->
+        val haystack = normalize(entry.area + " " + entry.title + " " + entry.keywords.joinToString(" "))
+        when (topic) {
+            "matemáticas" -> haystack.contains("matematic") || haystack.contains("probabilidad") || haystack.contains("estadistica")
+            "historia" -> haystack.contains("historia")
+            "ciencia" -> haystack.contains("ciencia") || haystack.contains("fisica") || haystack.contains("quimica")
+            "tecnología" -> haystack.contains("tecnologia") || haystack.contains("programacion")
+            "Mundo DJ" -> haystack.contains("dj") || haystack.contains("mezcla") || haystack.contains("bpm")
+            "salud" -> haystack.contains("salud") || haystack.contains("sexual")
+            else -> haystack.contains(normalize(topic))
+        }
+    }.distinctBy { it.title }.take(6)
+
+    if (matches.isEmpty()) {
+        return "Puedo intentar ayudarte con $topic, pero todavía tengo poca información local sobre ese tema. ¿Qué necesitas saber?"
+    }
+    val subjects = matches.joinToString(", ") { it.title }
+    return "Tengo información sobre $topic, por ejemplo: $subjects. Puedo explicarte esos temas y resolver ejercicios con los datos necesarios. ¿Qué quieres probar primero?"
+}
+
 private fun quickGreeting(question: String, name: String): String? {
     val q = normalize(question).trim().replace(Regex("[¿?¡!,.;]+"), " ").replace(Regex("\\s+"), " ")
     val greetings = setOf("hola", "holaa", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "que tal", "como estas", "como esta", "que onda", "hey", "hello", "hi")
@@ -679,13 +718,14 @@ fun NexaApp() {
             val greetingReply = quickGreeting(question, assistantDisplayName)
             val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge + LocalLearningStore(prefs).readKnowledge())
             val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
-            // Route deterministic and indexed local answers before waking the language model.
-            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: knowledgeReply
+            val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
+            // Fast, deterministic answers first; never expose internal engine status as a reply.
+            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?: knowledgeReply
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
             } else {
-                val fallback = "Estoy funcionando con mi cerebro propio y respondo sin cargar modelos pesados. Todavía no tengo información suficientemente fiable para esa pregunta en mi biblioteca local. Puedes ampliar mi conocimiento importando un paquete JSON desde «Ampliar biblioteca local». Prefiero reconocer lo que aún no sé antes que inventarte una respuesta."
+                val fallback = "No tengo información suficiente para responder eso con exactitud todavía. Dame un poco más de contexto y lo revisamos juntos."
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
