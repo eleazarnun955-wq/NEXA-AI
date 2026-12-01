@@ -112,36 +112,98 @@ class LocalAiManager(context: Context) {
         }
     }
 
+    private data class PendingPrompt(
+        val prompt: String,
+        val update: (String) -> Unit,
+        val complete: (String) -> Unit,
+        val failed: (String) -> Unit
+    )
+
+    private val promptQueue = java.util.ArrayDeque<PendingPrompt>()
+    private var inferenceActive = false
+
     fun send(prompt: String, update: (String) -> Unit, complete: (String) -> Unit, failed: (String) -> Unit) {
-        val activeConversation = conversation
-        if (activeConversation == null) {
-            main.post { failed("El modelo conversacional todavía no está listo.") }
-            return
+        synchronized(this) {
+            if (conversation == null) {
+                main.post { failed("El modelo conversacional todavía no está listo.") }
+                return
+            }
+            promptQueue.addLast(PendingPrompt(prompt, update, complete, failed))
         }
+        processNextPrompt()
+    }
+
+    /**
+     * LiteRT conversation callbacks are asynchronous. A single-thread executor alone
+     * does not serialize turns because sendMessageAsync returns before onDone/onError.
+     * Keep exactly one turn active until its terminal callback arrives.
+     */
+    private fun processNextPrompt() {
+        val request: PendingPrompt
+        val activeConversation: Conversation
+        synchronized(this) {
+            if (inferenceActive) return
+            activeConversation = conversation ?: run {
+                while (promptQueue.isNotEmpty()) {
+                    val waiting = promptQueue.removeFirst()
+                    main.post { waiting.failed("El modelo conversacional dejó de estar disponible.") }
+                }
+                return
+            }
+            if (promptQueue.isEmpty()) return
+            request = promptQueue.removeFirst()
+            inferenceActive = true
+        }
+
         inference.execute {
             val answer = StringBuilder()
+            val terminal = java.util.concurrent.atomic.AtomicBoolean(false)
+            fun finishTurn() {
+                if (!terminal.compareAndSet(false, true)) return
+                synchronized(this) { inferenceActive = false }
+                processNextPrompt()
+            }
             try {
-                activeConversation.sendMessageAsync(prompt, object : MessageCallback {
+                activeConversation.sendMessageAsync(request.prompt, object : MessageCallback {
                     override fun onMessage(message: Message) {
                         val chunk = message.toString()
                         if (chunk.isNotEmpty()) {
                             answer.append(chunk)
-                            main.post { update(answer.toString()) }
+                            val partial = answer.toString()
+                            main.post { request.update(partial) }
                         }
                     }
+
                     override fun onDone() {
                         val finalAnswer = answer.toString().trim()
                         main.post {
-                            if (finalAnswer.isNotBlank()) complete(finalAnswer)
-                            else failed("No recibí una respuesta. Inténtalo otra vez.")
+                            try {
+                                if (finalAnswer.isNotBlank()) request.complete(finalAnswer)
+                                else request.failed("No recibí una respuesta. Inténtalo otra vez.")
+                            } finally {
+                                finishTurn()
+                            }
                         }
                     }
+
                     override fun onError(throwable: Throwable) {
-                        main.post { failed("Ocurrió un problema al generar la respuesta: ${throwable.message ?: "error local"}.") }
+                        main.post {
+                            try {
+                                request.failed("Ocurrió un problema al generar la respuesta: ${throwable.message ?: "error local"}.")
+                            } finally {
+                                finishTurn()
+                            }
+                        }
                     }
                 })
             } catch (error: Throwable) {
-                main.post { failed("No pude procesar esa pregunta: ${error.message ?: "error local"}.") }
+                main.post {
+                    try {
+                        request.failed("No pude procesar esa pregunta: ${error.message ?: "error local"}.")
+                    } finally {
+                        finishTurn()
+                    }
+                }
             }
         }
     }
