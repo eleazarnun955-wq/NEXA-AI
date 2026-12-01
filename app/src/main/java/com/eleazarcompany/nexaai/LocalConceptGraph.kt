@@ -71,13 +71,20 @@ internal object LocalConceptGraph {
     fun expandTokens(originalTokens: Set<String>): Set<String> {
         if (originalTokens.isEmpty()) return emptySet()
         val expanded = originalTokens.toMutableSet()
+        // Query tokens already pass through LocalQueryLanguage, which removes
+        // Spanish stop words and canonicalizes common plurals. Apply the same
+        // rules to aliases so phrases such as "beats por minuto" and
+        // "caja de cambios" can actually match after normalization.
+        val aliasStopWords = setOf("por", "para", "con", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son")
         concepts.forEach { concept ->
-            val normalizedAliases = concept.aliases.map { normalize(it).split(' ').filter { token -> token.length >= 3 }.toSet() }
+            val normalizedAliases = concept.aliases.map { alias ->
+                LocalQueryLanguage.tokens(alias, aliasStopWords)
+            }.filter { it.isNotEmpty() }
             // Multi-word aliases must match as a whole. A single generic word such
             // as "red" must not activate every concept containing "red doméstica".
             // Single-word aliases remain valid exact triggers.
             val queryTouchesConcept = normalizedAliases.any { aliasTokens ->
-                aliasTokens.isNotEmpty() && originalTokens.containsAll(aliasTokens)
+                originalTokens.containsAll(aliasTokens)
             }
             if (queryTouchesConcept) normalizedAliases.forEach(expanded::addAll)
         }
