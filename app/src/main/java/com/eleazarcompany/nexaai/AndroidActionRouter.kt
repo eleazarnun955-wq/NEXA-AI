@@ -14,31 +14,25 @@ internal object AndroidActionRouter {
     fun execute(context: Context, command: String): String? {
         val q = command.lowercase().trim()
         createAlarm(context, q)?.let { return it }
-        val packageName = when {
-            q == "abre whatsapp" || q == "abrir whatsapp" || q == "inicia whatsapp" -> "com.whatsapp"
-            q == "abre youtube" || q == "abrir youtube" -> "com.google.android.youtube"
-            q == "abre google maps" || q == "abrir google maps" || q == "abre maps" -> "com.google.android.apps.maps"
-            q == "abre spotify" || q == "abrir spotify" -> "com.spotify.music"
-            q == "abre chrome" || q == "abrir chrome" -> "com.android.chrome"
-            q == "abre ajustes" || q == "abrir ajustes" || q == "abre configuracion" -> null
-            else -> return handleMedia(context, q)
+        val appLaunch = VoiceAppCommandMatcher.resolve(q)
+        if (appLaunch != null) {
+            val launch = if (appLaunch.openSettings) {
+                Intent(android.provider.Settings.ACTION_SETTINGS)
+            } else {
+                context.packageManager.getLaunchIntentForPackage(appLaunch.packageName!!)
+                    ?: return "No encontré esa aplicación instalada en este teléfono."
+            }
+            return runCatching {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(launch)
+                "Abriendo la aplicación."
+            }.getOrElse { "Android no permitió abrir esa aplicación: ${it.localizedMessage ?: "error del sistema"}" }
         }
-
-        val launch = if (packageName == null) {
-            Intent(android.provider.Settings.ACTION_SETTINGS)
-        } else {
-            context.packageManager.getLaunchIntentForPackage(packageName)
-                ?: return "No encontré esa aplicación instalada en este teléfono."
-        }
-        return runCatching {
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(launch)
-            "Abriendo la aplicación."
-        }.getOrElse { "Android no permitió abrir esa aplicación: ${it.localizedMessage ?: "error del sistema"}" }
+        return handleMedia(context, q)
     }
 
     private fun createAlarm(context: Context, command: String): String? {
-        val match = Regex("""^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\d{1,2})(?::(\d{2}))?\s*(am|pm|de la manana|de la tarde|de la noche)?$""").matchEntire(command)
+        val match = Regex("""^(?:ponme|programa|crea|establece) una alarma (?:a las|para las) (\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|de la manana|de la tarde|de la noche)?$""").matchEntire(command)
             ?: return null
         var hour = match.groupValues[1].toIntOrNull() ?: return "No entendí la hora de la alarma."
         val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: 0
