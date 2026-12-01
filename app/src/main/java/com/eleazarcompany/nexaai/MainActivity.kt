@@ -265,11 +265,27 @@ private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val c
 private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowledge>, limit: Int = 3): List<KnowledgeMatch> {
     val stopWords = setOf("que", "como", "cuando", "donde", "quien", "cual", "cuales", "por", "para", "con", "sin", "una", "uno", "unos", "unas", "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "ser", "me", "mi", "mis", "te", "tu", "tus", "yo", "hay", "sobre", "acerca", "dime", "explica", "quiero", "saber", "puedes", "podrias", "favor", "porfa", "porfavor")
     fun tokens(value: String): Set<String> = normalize(value).split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in stopWords }.toSet()
+    // Small, transparent synonym map: expansions help users who use a different
+    // everyday term, while original query matches keep the strongest weight.
+    val synonyms = mapOf(
+        "cancion" to setOf("pista", "tema"), "pista" to setOf("cancion", "tema"),
+        "tema" to setOf("cancion", "pista"), "mezclar" to setOf("mezcla", "mix"),
+        "mezcla" to setOf("mezclar", "mix"), "condon" to setOf("preservativo"),
+        "preservativo" to setOf("condon"), "its" to setOf("infeccion", "transmision"),
+        "bpm" to setOf("tempo", "beats"), "tempo" to setOf("bpm", "velocidad"),
+        "audifonos" to setOf("auriculares"), "auriculares" to setOf("audifonos"),
+        "computadora" to setOf("ordenador", "pc"), "ordenador" to setOf("computadora", "pc"),
+        "celular" to setOf("telefono", "movil"), "telefono" to setOf("celular", "movil"),
+        "respaldo" to setOf("backup", "copia"), "backup" to setOf("respaldo", "copia"),
+        "ahorrar" to setOf("ahorro"), "ahorro" to setOf("ahorrar"),
+        "contraseña" to setOf("clave"), "clave" to setOf("contraseña")
+    )
     val query = normalize(question)
     val queryTokens = tokens(question)
     if (queryTokens.isEmpty() || entries.isEmpty()) return emptyList()
+    val expandedTokens = queryTokens.flatMap { token -> setOf(token) + synonyms[token].orEmpty() }.toSet()
     val documentTokens = entries.map { tokens(it.title + " " + it.body + " " + it.keywords.joinToString(" ")) }
-    val documentFrequency = queryTokens.associateWith { token -> documentTokens.count { token in it } }
+    val documentFrequency = expandedTokens.associateWith { token -> documentTokens.count { token in it } }
     fun idf(token: String): Double {
         val df = documentFrequency[token] ?: 0
         return kotlin.math.ln(1.0 + (entries.size - df + 0.5) / (df + 0.5))
@@ -280,15 +296,22 @@ private fun findRelevantKnowledgeMatches(question: String, entries: List<Knowled
         val keywordTexts = entry.keywords.map(::normalize)
         val keywordTokens = tokens(entry.keywords.joinToString(" "))
         val bodyTokens = tokens(entry.body)
-        val matched = queryTokens.count { it in titleTokens || it in keywordTokens || it in bodyTokens }
-        val titleScore = queryTokens.filter { it in titleTokens }.sumOf { idf(it) * 4.0 }
-        val keywordScore = queryTokens.filter { it in keywordTokens }.sumOf { idf(it) * 4.5 }
-        val bodyScore = queryTokens.filter { it in bodyTokens }.sumOf { idf(it) * 0.65 }
+        val allEntryTokens = titleTokens + keywordTokens + bodyTokens
+        val matched = queryTokens.count { it in allEntryTokens }
+        val originalTitleScore = queryTokens.filter { it in titleTokens }.sumOf { idf(it) * 4.0 }
+        val originalKeywordScore = queryTokens.filter { it in keywordTokens }.sumOf { idf(it) * 4.5 }
+        val originalBodyScore = queryTokens.filter { it in bodyTokens }.sumOf { idf(it) * 0.65 }
+        val expandedOnly = expandedTokens - queryTokens
+        val synonymTitleScore = expandedOnly.filter { it in titleTokens }.sumOf { idf(it) * 1.1 }
+        val synonymKeywordScore = expandedOnly.filter { it in keywordTokens }.sumOf { idf(it) * 1.25 }
+        val synonymBodyScore = expandedOnly.filter { it in bodyTokens }.sumOf { idf(it) * 0.18 }
         val exactTitle = query.contains(title) || (title.isNotBlank() && title in query)
         val exactKeyword = keywordTexts.any { it.length >= 4 && query.contains(it) }
         val phraseBonus = (if (exactTitle) 9.0 else 0.0) + (if (exactKeyword) 6.0 else 0.0)
         val coverage = matched.toDouble() / queryTokens.size
-        KnowledgeMatch(entry, (titleScore + keywordScore + bodyScore + phraseBonus) * (0.55 + 0.45 * coverage), coverage)
+        val score = originalTitleScore + originalKeywordScore + originalBodyScore +
+            synonymTitleScore + synonymKeywordScore + synonymBodyScore + phraseBonus
+        KnowledgeMatch(entry, score * (0.55 + 0.45 * coverage), coverage)
     }.sortedByDescending { it.score }
     val best = ranked.firstOrNull() ?: return emptyList()
     val secondScore = ranked.getOrNull(1)?.score ?: 0.0
