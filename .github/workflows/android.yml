@@ -1,4 +1,4 @@
-name: Build NEXA AI v89 Question Planner APK
+name: Build NEXA AI v89 Question Planner APK (correct launcher label)
 on:
   workflow_dispatch:
   pull_request:
