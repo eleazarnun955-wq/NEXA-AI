@@ -42,8 +42,8 @@ internal object LocalCognitionEngine {
             Intent.EXPLAIN, Intent.GENERAL -> buildString {
                 append("${primary.entry.title}: ${primary.entry.body}")
                 if (related.isNotEmpty()) {
-                    append("\\n\\nConceptos relacionados:")
-                    related.forEach { append("\\n• ${it.entry.title}: ${it.entry.body}") }
+                    append("\n\nConceptos relacionados:")
+                    related.forEach { append("\n• ${it.entry.title}: ${it.entry.body}") }
                 }
             }
         }.trim()
