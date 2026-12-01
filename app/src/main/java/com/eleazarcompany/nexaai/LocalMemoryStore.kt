@@ -15,6 +15,10 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
     }
 
     @Synchronized
+    fun relevantMemories(query: String, limit: Int = 5): List<String> =
+        ExplicitMemoryMatcher.relevant(query, read(), limit)
+
+    @Synchronized
     fun handleCommand(rawQuestion: String): String? {
         val q = rawQuestion.trim().replace(Regex("(?i)^nexa[, ]+"), "")
         val normalized = LocalQueryLanguage.normalize(q)
