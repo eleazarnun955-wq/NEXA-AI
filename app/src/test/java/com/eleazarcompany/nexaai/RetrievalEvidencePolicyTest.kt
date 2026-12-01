@@ -33,6 +33,11 @@ class RetrievalEvidencePolicyTest {
         assertEquals(EvidenceDecision.ACCEPT, decide(queryTokenCount = 4, coverage = 0.45))
     }
 
+    @Test fun rejectsSingleGenericTokenWithoutAnExactPhrase() {
+        assertEquals(EvidenceDecision.LOW_QUERY_SPECIFICITY, decide(queryTokenCount = 1, phrase = false))
+        assertEquals(EvidenceDecision.ACCEPT, decide(queryTokenCount = 1, phrase = true))
+    }
+
     @Test fun requiresFocusedTitleOrKeywordEvidence() {
         assertEquals(EvidenceDecision.NO_FOCUSED_MATCH, decide(focused = false))
     }
