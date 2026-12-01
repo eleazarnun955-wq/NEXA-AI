@@ -215,3 +215,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v64` (versionCode 64). 
 ## v65 — enlaces entre conceptos cotidianos
 
 Paquete Android independiente `com.eleazarcompany.nexaai.v65` (versionCode 65). Amplía el vocabulario semántico local con equivalencias frecuentes en audio, equipos DJ, computación, redes, salud, matemáticas y vida cotidiana. Las coincidencias por equivalencia conservan menor peso que las palabras originales y los umbrales de evidencia se mantienen para evitar respuestas fuera de tema. Todo funciona sin conexión ni modelos pesados.
+
+
+## v66 — comprensión de plurales y variantes
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v66` (versionCode 66). La recuperación local normaliza de forma conservadora plurales frecuentes en español e inglés (por ejemplo, bocina/bocinas, canción/canciones, luz/luces y speaker/speakers) para mejorar la cobertura de preguntas. Evita reglas agresivas de raíces que podrían mezclar palabras distintas. Conserva puntuación por evidencia, funcionamiento sin conexión y respuesta prudente cuando no hay coincidencias suficientes.
