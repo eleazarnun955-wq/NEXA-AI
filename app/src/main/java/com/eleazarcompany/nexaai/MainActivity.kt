@@ -706,11 +706,19 @@ fun NexaApp() {
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
+            val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
             messages = messages + "Tú: $question"
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge + LocalLearningStore(prefs).readKnowledge())
+            val knowledgeBase = allKnowledge + LocalLearningStore(prefs).readKnowledge()
+            val primaryMatches = findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
+            val supportingMatches = questionPlan.subQuestions.drop(1).flatMap { part ->
+                findRelevantKnowledgeMatches(part, knowledgeBase, limit = 2)
+            }
+            val knowledgeMatches = (primaryMatches + supportingMatches)
+                .distinctBy { it.entry.title }
+                .take(if (questionPlan.isMultiPart) 5 else 3)
             val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
@@ -724,9 +732,10 @@ fun NexaApp() {
                 busy = true
                 liveResponse = ""
                 val recentContext = previousConversation.takeLast(8).joinToString("\\n")
-                val localEvidence = knowledgeMatches.take(3).joinToString("\\n") { match ->
+                val localEvidence = knowledgeMatches.take(if (questionPlan.isMultiPart) 5 else 3).joinToString("\\n") { match ->
                     "• ${match.entry.title}: ${match.entry.body.take(700)}"
-                }.take(2600)
+                }.take(if (questionPlan.isMultiPart) 3500 else 2600)
+                val planningGuidance = questionPlan.toPromptSection()
                 val evidenceSection = if (localEvidence.isBlank()) {
                     "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
                 } else {
@@ -737,6 +746,7 @@ fun NexaApp() {
                     "Resuelve la intención $intent: responde exactamente lo que se pregunta; si piden comparar, compara criterios; " +
                     "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
                     "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
+                    "$planningGuidance " +
                     "Contexto reciente:\\n$recentContext\\n$evidenceSection\\nPregunta actual: $contextualQuestion"
                 localAi.send(
                     modelPrompt,
