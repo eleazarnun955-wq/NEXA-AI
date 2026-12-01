@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class Knowledge(val area: String, val title: String, val body: String, val keywords: List<String>)
+internal data class Knowledge(val area: String, val title: String, val body: String, val keywords: List<String>)
 
 private val topics = listOf(
     "Conocimiento general" to "Historia, geografía, cultura, matemáticas y ciencia.",
