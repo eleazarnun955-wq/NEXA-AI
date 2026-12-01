@@ -283,7 +283,9 @@ private fun parseKnowledgePack(raw: String): List<Knowledge> {
     }
 }
 
-private fun normalize(value: String): String = LocalQueryLanguage.normalize(value)
+private fun normalize(value: String): String = value.lowercase()
+    .replace("á", "a").replace("é", "e").replace("í", "i")
+    .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
 
 private data class KnowledgeMatch(val entry: Knowledge, val score: Double, val coverage: Double)
 
