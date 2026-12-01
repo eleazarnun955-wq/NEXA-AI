@@ -210,3 +210,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v63` (versionCode 63). 
 ## v64 — recuperación semántica ampliada
 
 Paquete Android independiente `com.eleazarcompany.nexaai.v64` (versionCode 64). El buscador local incorpora una tabla pequeña y explícita de sinónimos cotidianos en español e inglés, con peso menor que las coincidencias directas. La cobertura y los umbrales de evidencia siguen basándose en los términos originales para reducir respuestas fuera de tema. No requiere conexión ni modelo pesado.
+
+
+## v65 — enlaces entre conceptos cotidianos
+
+Paquete Android independiente `com.eleazarcompany.nexaai.v65` (versionCode 65). Amplía el vocabulario semántico local con equivalencias frecuentes en audio, equipos DJ, computación, redes, salud, matemáticas y vida cotidiana. Las coincidencias por equivalencia conservan menor peso que las palabras originales y los umbrales de evidencia se mantienen para evitar respuestas fuera de tema. Todo funciona sin conexión ni modelos pesados.
