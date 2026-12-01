@@ -15,8 +15,8 @@ internal object LocalCognitionEngine {
         val q = LocalQueryLanguage.normalize(question)
         return when {
             listOf("diferencia", "compara", "comparar", "cual es mejor", "en que se parecen").any(q::contains) -> Intent.COMPARE
-            listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
             listOf("desventajas", "riesgos", "inconvenientes", "puntos en contra", "lo malo").any(q::contains) -> Intent.DISADVANTAGES
+            listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
             q.startsWith("haz una lista") || q.startsWith("dame una lista") || q.contains("lista") || q.contains("que necesito") || q.contains("que debo revisar") || q.contains("verificar") -> Intent.CHECKLIST
             listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento").any(q::contains) -> Intent.STEPS
             listOf("ejemplo", "por ejemplo", "muestrame").any(q::contains) -> Intent.EXAMPLE
