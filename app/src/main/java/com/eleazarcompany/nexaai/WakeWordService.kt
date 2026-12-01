@@ -201,6 +201,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun handleRecognized(text: String) {
         if (awaitingQuestion) {
+            retryPolicy.reset()
             processQuestion(text)
             return
         }
