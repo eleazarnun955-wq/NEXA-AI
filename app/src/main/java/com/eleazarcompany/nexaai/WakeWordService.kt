@@ -31,7 +31,7 @@ class WakeWordService : Service(), RecognitionListener {
     private var listening = false
     private var pendingReply: String? = null
     private val handler = Handler(Looper.getMainLooper())
-    private var retryDelayMs = INITIAL_RETRY_MS
+    private val retryPolicy = VoiceRetryPolicy()
     private lateinit var localAi: LocalAiManager
     private var awaitingQuestion = false
     private var processingQuestion = false
@@ -205,8 +205,8 @@ class WakeWordService : Service(), RecognitionListener {
             return
         }
         val match = WakePhraseMatcher.match(text, wakeNames())
-        retryDelayMs = INITIAL_RETRY_MS
         if (match != null) {
+            retryPolicy.reset()
             val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
             // If the user says "NEXA, ¿qué hora es?" in one breath, keep the
@@ -225,8 +225,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     /** Back off repeated provider errors/no-speech events to reduce battery use. */
     private fun scheduleRetry() {
-        val delay = retryDelayMs
-        retryDelayMs = (retryDelayMs * 2L).coerceAtMost(MAX_RETRY_MS)
+        val delay = retryPolicy.nextDelayMs()
         handler.removeCallbacks(restartListening)
         handler.postDelayed(restartListening, delay)
     }
@@ -611,7 +610,6 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onReadyForSpeech(params: android.os.Bundle?) {
         listening = true
-        retryDelayMs = INITIAL_RETRY_MS
         val mode = if (usingOnDeviceRecognition) "local" else "del sistema"
         val nextStep = if (awaitingQuestion) "Puedes continuar hablando." else "Di el nombre configurado para activarla."
         sendStatus(true, "Reconocimiento $mode listo. $nextStep")
@@ -680,7 +678,5 @@ class WakeWordService : Service(), RecognitionListener {
         private const val NOTIFICATION_ID = 3601
         private const val WAKE_UTTERANCE = "nexa-wake"
         private const val RESPONSE_UTTERANCE = "nexa-response"
-        private const val INITIAL_RETRY_MS = 1200L
-        private const val MAX_RETRY_MS = 15_000L
     }
 }
