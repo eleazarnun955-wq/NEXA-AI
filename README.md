@@ -225,3 +225,8 @@ Paquete Android independiente `com.eleazarcompany.nexaai.v66` (versionCode 66). 
 ## v67 — respuestas con contexto relacionado
 
 Paquete Android independiente `com.eleazarcompany.nexaai.v67` (versionCode 67). La composición de respuestas solo añade conceptos relacionados cuando las entradas comparten al menos dos términos significativos y la segunda evidencia alcanza un umbral relativo a la principal. Así se reduce el ruido temático y se evita presentar coincidencias débiles como contexto útil. La búsqueda sigue siendo local y basada en evidencia recuperada.
+
+
+## v68 — motor matemático local
+
+Identidad independiente `com.eleazarcompany.nexaai.v68` (versionCode 68). El cálculo local ahora admite precedencia de operaciones, paréntesis, potencias enteras acotadas, porcentajes y división con redondeo explícito. Rechaza expresiones incompletas o divisiones entre cero y no necesita red ni modelos pesados.
