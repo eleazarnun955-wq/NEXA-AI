@@ -26,7 +26,21 @@ internal object LocalConceptGraph {
         Concept("cybersecurity", setOf("phishing", "contraseña", "contrasena", "cifrado", "https", "tls", "autenticacion")),
         Concept("biology-genetics", setOf("adn", "dna", "genes", "cromosomas", "herencia genetica")),
         Concept("climate-science", setOf("clima", "cambio climatico", "calentamiento global", "efecto invernadero")),
-        Concept("personal-finance", setOf("presupuesto", "ahorro", "fondo de emergencia", "inflacion", "credito"))
+        Concept("personal-finance", setOf("presupuesto", "ahorro", "fondo de emergencia", "inflacion", "credito")),
+        Concept("automotive-engine", setOf("motor", "combustion interna", "cilindro", "piston", "bujia", "torque", "caballos de fuerza")),
+        Concept("automotive-charging", setOf("alternador", "bateria", "acumulador", "carga electrica", "voltaje")),
+        Concept("automotive-cooling", setOf("radiador", "refrigerante", "anticongelante", "termostato", "sobrecalentamiento")),
+        Concept("automotive-brakes", setOf("frenos", "abs", "discos", "balatas", "pastillas", "liquido de frenos")),
+        Concept("automotive-transmission", setOf("transmision", "caja de cambios", "embrague", "clutch", "engranajes")),
+        Concept("electricity-safety", setOf("electricidad", "voltaje", "corriente electrica", "amperaje", "cortocircuito", "fusible", "interruptor")),
+        Concept("software-development", setOf("programacion", "codigo", "software", "aplicacion", "depuracion", "algoritmo")),
+        Concept("artificial-intelligence", setOf("inteligencia artificial", "modelo de lenguaje", "aprendizaje automatico", "red neuronal", "ia")),
+        Concept("agriculture-soil", setOf("agricultura", "cultivo", "suelo", "fertilizante", "riego", "cosecha")),
+        Concept("cooking-food-safety", setOf("cocina", "coccion", "temperatura interna", "refrigeracion de alimentos", "contaminacion cruzada")),
+        Concept("construction-materials", setOf("construccion", "concreto", "cemento", "mortero", "varilla", "block", "ladrillo")),
+        Concept("first-aid", setOf("primeros auxilios", "hemorragia", "quemadura", "atragantamiento", "reanimacion cardiopulmonar", "rcp")),
+        Concept("legal-jurisdiction", setOf("ley", "legislacion", "jurisdiccion", "reglamento", "derechos", "obligaciones")),
+        Concept("home-network-security", setOf("router", "firewall", "cortafuegos", "red domestica", "malware", "virus informatico"))
     )
 
     private fun normalize(value: String): String =
@@ -47,6 +61,24 @@ internal object LocalConceptGraph {
                 normalized.contains(needle)
             }
         }.map { it.id }.toSet()
+    }
+
+    /**
+     * Adds carefully curated cross-domain aliases to a query while preserving every
+     * original token. Retrieval gives these expanded-only terms a lower weight, so
+     * synonyms improve recall without outranking exact evidence.
+     */
+    fun expandTokens(originalTokens: Set<String>): Set<String> {
+        if (originalTokens.isEmpty()) return emptySet()
+        val expanded = originalTokens.toMutableSet()
+        concepts.forEach { concept ->
+            val normalizedAliases = concept.aliases.map { normalize(it).split(' ').filter { token -> token.length >= 3 }.toSet() }
+            val queryTouchesConcept = normalizedAliases.any { aliasTokens ->
+                aliasTokens.isNotEmpty() && aliasTokens.any { it in originalTokens }
+            }
+            if (queryTouchesConcept) normalizedAliases.forEach(expanded::addAll)
+        }
+        return expanded
     }
 
     /** Counts distinct shared curated concepts plus a small exact-token overlap. */
