@@ -240,3 +240,8 @@ Identidad independiente `com.eleazarcompany.nexaai.v69` (versionCode 69). Se agr
 ## v70 — precisión de recuperación y negación
 
 Identidad independiente `com.eleazarcompany.nexaai.v70` (versionCode 70). El buscador conserva señales explícitas de negación como «no» y «nunca», exige que las consultas largas tengan cobertura mínima y prioriza coincidencias en títulos o palabras clave antes de ofrecer una respuesta local. El objetivo es reducir respuestas temáticamente cercanas pero imprecisas.
+
+
+## v71 — motor matemático comprobable
+
+Identidad independiente `com.eleazarcompany.nexaai.v71` (versionCode 71). El analizador matemático local se separa de la interfaz Android y ahora incluye pruebas JVM de precedencia, paréntesis, potencias, porcentajes, signos, división entre cero y entradas malformadas. La compilación de v71 ejecuta las pruebas antes de empaquetar el APK.
