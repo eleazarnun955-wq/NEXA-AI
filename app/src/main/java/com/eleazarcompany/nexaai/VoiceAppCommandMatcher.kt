@@ -146,8 +146,15 @@ internal object VoiceAppCommandMatcher {
     }
 
     /** Normalize punctuation/accents and accept the assistant wake name before a command. */
-    private fun commandBody(value: String): String =
-        normalize(value).removePrefix("nexa ").trim()
+    private fun commandBody(value: String): String {
+        var phrase = normalize(value)
+        // Courtesy words may appear before or after the wake name and command.
+        phrase = phrase.removePrefix("por favor ").trim()
+        phrase = phrase.removePrefix("nexa ").trim()
+        phrase = phrase.removePrefix("por favor ").trim()
+        phrase = phrase.removeSuffix(" por favor").trim()
+        return phrase
+    }
 
     private fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
