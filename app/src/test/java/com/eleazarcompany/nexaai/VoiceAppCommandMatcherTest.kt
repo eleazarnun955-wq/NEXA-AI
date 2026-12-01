@@ -12,6 +12,11 @@ class VoiceAppCommandMatcherTest {
         assertEquals("com.google.android.gm", VoiceAppCommandMatcher.resolve("abrir la aplicación Gmail")?.packageName)
         assertEquals("org.telegram.messenger", VoiceAppCommandMatcher.resolve("abre Telegram")?.packageName)
         assertEquals("com.android.vending", VoiceAppCommandMatcher.resolve("abre Play Store")?.packageName)
+        assertEquals("com.whatsapp", VoiceAppCommandMatcher.resolve("abre el WhatsApp")?.packageName)
+        assertEquals("com.instagram.android", VoiceAppCommandMatcher.resolve("abre mi Instagram")?.packageName)
+        assertEquals("com.netflix.mediaclient", VoiceAppCommandMatcher.resolve("abre mi app de Netflix")?.packageName)
+        assertEquals("com.google.android.gm", VoiceAppCommandMatcher.resolve("abre el correo")?.packageName)
+        assertEquals("com.android.chrome", VoiceAppCommandMatcher.resolve("abre mi navegador")?.packageName)
     }
 
     @Test fun recognizesExpandedEntertainmentAndProductivityApps() {
