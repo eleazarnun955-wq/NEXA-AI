@@ -50,6 +50,9 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceUtilityAction.CALENDAR, VoiceAppCommandMatcher.resolveDeviceUtility("abre el calendario"))
         assertEquals(DeviceUtilityAction.CLOCK, VoiceAppCommandMatcher.resolveDeviceUtility("abre reloj"))
         assertEquals(DeviceUtilityAction.CONTACTS, VoiceAppCommandMatcher.resolveDeviceUtility("abre los contactos"))
+        assertEquals(DeviceUtilityAction.PHONE, VoiceAppCommandMatcher.resolveDeviceUtility("abre el marcador"))
+        assertEquals(DeviceUtilityAction.MESSAGES, VoiceAppCommandMatcher.resolveDeviceUtility("abre mensajes"))
+        assertEquals(DeviceUtilityAction.FILES, VoiceAppCommandMatcher.resolveDeviceUtility("abre mis archivos"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceUtility("qué es una cámara"))
     }
 
