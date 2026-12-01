@@ -34,7 +34,7 @@ internal class LocalMemoryStore(private val prefs: SharedPreferences) {
                 items.takeLast(20).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n")
         }
         if (LocalMemoryCommand.isClearAllCancellation(q)) {
-            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).apply()
+            prefs.edit().putBoolean(KEY_CLEAR_ALL_PENDING, false).remove(KEY_CLEAR_ALL_REQUESTED_AT).apply()
             return "Cancelé el borrado. Tus recuerdos siguen guardados."
         }
         if (LocalMemoryCommand.isClearAllConfirmation(q)) {
