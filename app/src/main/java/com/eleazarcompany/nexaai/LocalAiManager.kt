@@ -44,6 +44,7 @@ class LocalAiManager(context: Context) {
     @Volatile private var conversation: Conversation? = null
     @Volatile private var loading = false
     @Volatile private var references = 0
+    private val initializationWaiters = mutableListOf<Pair<() -> Unit, (String) -> Unit>>()
 
     @Synchronized fun retain() { references++ }
     @Synchronized fun release() { references = (references - 1).coerceAtLeast(0) }
@@ -55,17 +56,19 @@ class LocalAiManager(context: Context) {
             main.post { failed("Primero instala el modelo conversacional local.") }
             return
         }
-        if (conversation != null) {
-            main.post { ready() }
-            return
-        }
         synchronized(this) {
+            if (conversation != null) {
+                main.post { ready() }
+                return
+            }
+            initializationWaiters.add(ready to failed)
             if (loading) return
             loading = true
         }
         io.execute {
+            var createdEngine: Engine? = null
             try {
-                val createdEngine = Engine(
+                createdEngine = Engine(
                     EngineConfig(
                         modelPath = modelFile.absolutePath,
                         backend = Backend.CPU(),
@@ -88,16 +91,23 @@ class LocalAiManager(context: Context) {
                         maxOutputToken = 256
                     )
                 )
-                engine = createdEngine
-                conversation = createdConversation
-                main.post { ready() }
+                val callbacks = synchronized(this) {
+                    engine = createdEngine
+                    conversation = createdConversation
+                    loading = false
+                    initializationWaiters.toList().also { initializationWaiters.clear() }
+                }
+                main.post { callbacks.forEach { it.first() } }
             } catch (error: Throwable) {
-                runCatching { engine?.close() }
-                engine = null
-                conversation = null
-                main.post { failed("No pude iniciar el modelo en este teléfono: ${error.message ?: "error de memoria o compatibilidad"}.") }
-            } finally {
-                loading = false
+                runCatching { createdEngine?.close() }
+                val message = "No pude iniciar el modelo en este teléfono: ${error.message ?: "error de memoria o compatibilidad"}."
+                val callbacks = synchronized(this) {
+                    engine = null
+                    conversation = null
+                    loading = false
+                    initializationWaiters.toList().also { initializationWaiters.clear() }
+                }
+                main.post { callbacks.forEach { it.second(message) } }
             }
         }
     }
