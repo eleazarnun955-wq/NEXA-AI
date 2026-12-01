@@ -14,6 +14,18 @@ class VoiceAppCommandMatcherTest {
         assertEquals("com.android.vending", VoiceAppCommandMatcher.resolve("abre Play Store")?.packageName)
     }
 
+    @Test fun recognizesExpandedEntertainmentAndProductivityApps() {
+        assertEquals("com.netflix.mediaclient", VoiceAppCommandMatcher.resolve("abre Netflix")?.packageName)
+        assertEquals("com.amazon.avod.thirdpartyclient", VoiceAppCommandMatcher.resolve("abre Prime Video")?.packageName)
+        assertEquals("com.disney.disneyplus", VoiceAppCommandMatcher.resolve("abre Disney Plus")?.packageName)
+        assertEquals("com.hbo.hbonow", VoiceAppCommandMatcher.resolve("abre HBO Max")?.packageName)
+        assertEquals("com.crunchyroll.crunchyroid", VoiceAppCommandMatcher.resolve("abre Crunchyroll")?.packageName)
+        assertEquals("com.lemon.lvoverseas", VoiceAppCommandMatcher.resolve("abre CapCut")?.packageName)
+        assertEquals("com.openai.chatgpt", VoiceAppCommandMatcher.resolve("abre ChatGPT")?.packageName)
+        assertEquals("com.google.android.apps.docs", VoiceAppCommandMatcher.resolve("abre Google Drive")?.packageName)
+        assertEquals("us.zoom.videomeetings", VoiceAppCommandMatcher.resolve("abre Zoom")?.packageName)
+    }
+
     @Test fun recognizesSettingsAndAccents() {
         assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
