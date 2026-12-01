@@ -1,4 +1,5 @@
 name: Build NEXA AI v102 Semantic Retrieval APK
+# Runs unit regression tests before packaging and verifies the independent Android identity.
 concurrency:
   group: nexa-v102-build-${{ github.ref }}
   cancel-in-progress: true
