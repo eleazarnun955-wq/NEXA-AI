@@ -17,6 +17,9 @@ internal data class LocalQuestionPlan(
             "tabla" -> "El usuario pidió una comparación o tabla: usa columnas claras si los datos lo permiten."
             "pasos" -> "El usuario pidió un procedimiento: numera los pasos en orden y señala precauciones."
             "breve" -> "El usuario pidió brevedad: prioriza la respuesta directa y elimina relleno."
+            "pros_contras" -> "El usuario pidió ventajas y desventajas: presenta ambos lados por separado y con equilibrio."
+            "ejemplos" -> "El usuario pidió ejemplos: incluye ejemplos concretos y aclara cuándo aplican."
+            "resumen" -> "El usuario pidió un resumen: destaca las ideas principales sin inventar detalles."
             else -> "Ajusta la estructura al tipo de pregunta; no agregues secciones innecesarias."
         }
         val parts = if (isMultiPart) {
@@ -46,7 +49,9 @@ internal object LocalQuestionPlanner {
             normalized.contains("en una tabla") || normalized.contains("formato de tabla") -> "tabla"
             normalized.contains("lista") || normalized.contains("puntos") -> "lista"
             normalized.contains("paso a paso") || normalized.contains("por pasos") -> "pasos"
-            normalized.contains("breve") || normalized.contains("resumido") || normalized.contains("en pocas palabras") -> "breve"
+            normalized.contains("pros y contras") || normalized.contains("ventajas y desventajas") || normalized.contains("ventajas e inconvenientes") -> "pros_contras"
+            normalized.contains("ejemplo") || normalized.contains("con ejemplos") -> "ejemplos"
+            normalized.contains("resumen") || normalized.contains("resumido") || normalized.contains("en pocas palabras") -> "resumen"
             else -> null
         }
         return LocalQuestionPlan(
