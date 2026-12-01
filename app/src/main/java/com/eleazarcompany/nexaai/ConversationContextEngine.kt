@@ -6,14 +6,16 @@ package com.eleazarcompany.nexaai
  */
 internal object ConversationContextEngine {
     private val continuationPrefixes = listOf(
-        "y ", "eso ", "ese ", "esa ", "esos ", "esas ", "lo ", "la ",
-        "ellos ", "ellas ", "tambien ", "ademas ", "entonces "
+        "y ", "eso ", "ese ", "esa ", "esos ", "esas ",
+        "tambien ", "ademas ", "entonces "
     )
     private val continuationCues = listOf(
         "y eso", "que hay de", "y si", "y cuando", "y como", "y donde",
         "explica mas", "mas detalles", "dame un ejemplo",
         "otro ejemplo", "como asi", "continua", "amplia", "profundiza",
-        "que significa eso", "cuanto seria", "y el otro", "y la otra"
+        "que significa eso", "cuanto seria", "y el otro", "y la otra",
+        "la otra", "el otro", "lo anterior", "lo mismo", "la anterior",
+        "ese punto", "esa parte"
     )
     private val shortFollowUpWords = setOf(
         "eso", "ese", "esa", "otro", "otra", "ejemplo", "explica",
