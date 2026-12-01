@@ -6,7 +6,22 @@ import java.util.Locale
 /** Converts natural Spanish app-opening phrases into a small, explicit allowlist. */
 internal data class VoiceAppLaunch(val packageName: String? = null, val openSettings: Boolean = false)
 
+internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
+
 internal object VoiceAppCommandMatcher {
+    fun resolveVolumeAction(command: String): VolumeAction? {
+        val phrase = normalize(command).removePrefix("nexa ").trim()
+        return when (phrase) {
+            "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen",
+            "mas volumen", "mas alto", "sube el sonido" -> VolumeAction.UP
+            "baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen",
+            "menos volumen", "mas bajo", "baja el sonido" -> VolumeAction.DOWN
+            "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio" -> VolumeAction.MUTE
+            "quita el silencio", "activa el sonido", "desilencia", "desmutea" -> VolumeAction.UNMUTE
+            else -> null
+        }
+    }
+
     private val apps = mapOf(
         "whatsapp" to "com.whatsapp",
         "youtube" to "com.google.android.youtube",
