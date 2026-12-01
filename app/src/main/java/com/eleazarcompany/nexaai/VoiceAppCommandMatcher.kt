@@ -7,6 +7,8 @@ import java.util.Locale
 internal data class VoiceAppLaunch(val packageName: String? = null, val openSettings: Boolean = false)
 
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
+internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
+internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -18,6 +20,33 @@ internal object VoiceAppCommandMatcher {
             "menos volumen", "mas bajo", "baja el sonido" -> VolumeAction.DOWN
             "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio" -> VolumeAction.MUTE
             "quita el silencio", "activa el sonido", "desilencia", "desmutea" -> VolumeAction.UNMUTE
+            else -> null
+        }
+    }
+
+    fun resolveDeviceInfoAction(command: String): DeviceInfoAction? {
+        val phrase = normalize(command).removePrefix("nexa ").trim()
+        return when (phrase) {
+            "cuanta bateria tengo", "cuanta bateria me queda", "nivel de bateria",
+            "porcentaje de bateria", "estado de bateria", "como esta la bateria" -> DeviceInfoAction.BATTERY
+            "que hora es", "dime la hora", "hora actual" -> DeviceInfoAction.TIME
+            "que fecha es", "que dia es hoy", "dime la fecha", "fecha actual" -> DeviceInfoAction.DATE
+            else -> null
+        }
+    }
+
+    fun resolveDeviceSettings(command: String): DeviceSettingsTarget? {
+        val phrase = normalize(command).removePrefix("nexa ").trim()
+        return when (phrase) {
+            "abre wifi", "abre el wifi", "ajustes de wifi", "configuracion de wifi",
+            "abre ajustes de wifi", "abre la configuracion de wifi" -> DeviceSettingsTarget.WIFI
+            "abre internet", "ajustes de internet", "configuracion de internet",
+            "abre ajustes de internet" -> DeviceSettingsTarget.INTERNET
+            "ajustes de sonido", "configuracion de sonido", "abre sonido",
+            "abre ajustes de sonido", "abre el sonido" -> DeviceSettingsTarget.SOUND
+            "ajustes de bateria", "configuracion de bateria", "abre bateria",
+            "abre ahorro de bateria", "ahorro de bateria" -> DeviceSettingsTarget.BATTERY
+            "ajustes de nfc", "abre nfc", "configuracion de nfc" -> DeviceSettingsTarget.NFC
             else -> null
         }
     }
