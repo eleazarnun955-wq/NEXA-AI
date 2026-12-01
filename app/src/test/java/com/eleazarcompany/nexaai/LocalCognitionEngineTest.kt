@@ -25,6 +25,16 @@ class LocalCognitionEngineTest {
         assertTrue(answer!!.contains("energía luminosa"))
     }
 
+    @Test fun ordinaryQuestionGetsOneDirectAnswer() {
+        val answer = LocalCognitionEngine.compose("¿Qué es la fotosíntesis?", listOf(
+            match("Fotosíntesis", "Las plantas convierten energía luminosa en energía química."),
+            match("Geografía", "La latitud mide posición al norte o sur.")
+        ))
+        assertNotNull(answer)
+        assertTrue(answer!!.startsWith("Fotosíntesis:"))
+        org.junit.Assert.assertFalse(answer.contains("Conceptos relacionados"))
+    }
+
     @Test fun refusesUnsupportedComparison() {
         val answer = LocalCognitionEngine.compose("Compara dos métodos", listOf(
             match("Método A", "Descripción disponible del método A.")

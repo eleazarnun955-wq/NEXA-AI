@@ -482,6 +482,45 @@ private fun quickMathAnswer(question: String): String? {
     }
 }
 
+/** Answers broad capability questions from the knowledge actually installed on this device. */
+private fun quickCapabilityAnswer(question: String, entries: List<Knowledge>): String? {
+    val q = normalize(question).trim()
+    val asksCapability = listOf(
+        "que tanto sabes", "cuanto sabes", "que sabes de", "que sabes sobre",
+        "que puedes hacer en", "que conocimientos tienes de"
+    ).any(q::contains)
+    if (!asksCapability) return null
+
+    val topic = when {
+        q.contains("matematic") -> "matemáticas"
+        q.contains("historia") -> "historia"
+        q.contains("ciencia") || q.contains("fisica") || q.contains("quimica") -> "ciencia"
+        q.contains("tecnolog") || q.contains("programacion") -> "tecnología"
+        q.contains("dj") || q.contains("musica") -> "Mundo DJ"
+        q.contains("salud") || q.contains("sexual") -> "salud"
+        else -> q.substringAfterLast(" de ").substringAfterLast(" sobre ").trim()
+            .ifBlank { "ese tema" }
+    }
+    val matches = entries.filter { entry ->
+        val haystack = normalize(entry.area + " " + entry.title + " " + entry.keywords.joinToString(" "))
+        when (topic) {
+            "matemáticas" -> haystack.contains("matematic") || haystack.contains("probabilidad") || haystack.contains("estadistica")
+            "historia" -> haystack.contains("historia")
+            "ciencia" -> haystack.contains("ciencia") || haystack.contains("fisica") || haystack.contains("quimica")
+            "tecnología" -> haystack.contains("tecnologia") || haystack.contains("programacion")
+            "Mundo DJ" -> haystack.contains("dj") || haystack.contains("mezcla") || haystack.contains("bpm")
+            "salud" -> haystack.contains("salud") || haystack.contains("sexual")
+            else -> haystack.contains(normalize(topic))
+        }
+    }.distinctBy { it.title }.take(6)
+
+    if (matches.isEmpty()) {
+        return "Puedo intentar ayudarte con $topic, pero todavía tengo poca información local sobre ese tema. ¿Qué necesitas saber?"
+    }
+    val subjects = matches.joinToString(", ") { it.title }
+    return "Tengo información sobre $topic, por ejemplo: $subjects. Puedo explicarte esos temas y resolver ejercicios con los datos necesarios. ¿Qué quieres probar primero?"
+}
+
 private fun quickGreeting(question: String, name: String): String? {
     val q = normalize(question).trim().replace(Regex("[¿?¡!,.;]+"), " ").replace(Regex("\\s+"), " ")
     val greetings = setOf("hola", "holaa", "buenos dias", "buen dia", "buenas tardes", "buenas noches", "que tal", "como estas", "como esta", "que onda", "hey", "hello", "hi")
@@ -644,13 +683,46 @@ fun NexaApp() {
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
     val startBrainSetup: () -> Unit = {
-        aiReady = true
-        brainWorking = false
+        brainWorking = true
+        aiStatus = "Cargando el cerebro conversacional en este teléfono…"
+        localAi.initialize(
+            ready = {
+                aiReady = true
+                brainWorking = false
+                aiStatus = "Cerebro conversacional local listo. Tus preguntas se procesan en el teléfono."
+            },
+            failed = { error ->
+                aiReady = false
+                brainWorking = false
+                aiStatus = error
+            }
+        )
+    }
+    val installBrain: () -> Unit = {
+        brainWorking = true
         downloadProgress = 0
-        aiStatus = "NEXA BRAIN propio activo: respuestas locales, sin descargar ni iniciar modelos pesados."
+        aiStatus = "Descargando el modelo conversacional (aprox. 647 MB)…"
+        localAi.download(
+            progress = { downloadProgress = it },
+            complete = {
+                aiStatus = "Modelo descargado y verificado. Preparando NEXA…"
+                startBrainSetup()
+            },
+            failed = {
+                brainWorking = false
+                aiStatus = it
+            }
+        )
     }
 
-    LaunchedEffect(localAi) { startBrainSetup() }
+    LaunchedEffect(localAi) {
+        if (localAi.hasModel()) startBrainSetup()
+        else {
+            aiReady = false
+            brainWorking = false
+            aiStatus = "Para conversar libremente sin internet, instala el modelo local una sola vez."
+        }
+    }
 
     LaunchedEffect(messages) {
         val array = JSONArray()
@@ -679,13 +751,39 @@ fun NexaApp() {
             val greetingReply = quickGreeting(question, assistantDisplayName)
             val knowledgeMatches = findRelevantKnowledgeMatches(contextualQuestion, allKnowledge + LocalLearningStore(prefs).readKnowledge())
             val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
-            // Route deterministic and indexed local answers before waking the language model.
-            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: knowledgeReply
+            val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
+            // Fast, deterministic answers first; never expose internal engine status as a reply.
+            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?: knowledgeReply
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
+            } else if (aiReady) {
+                busy = true
+                liveResponse = ""
+                val recentContext = previousConversation.takeLast(8).joinToString("\\n")
+                val modelPrompt = "Mantén el hilo de esta conversación. Responde en español de México con naturalidad y precisión. " +
+                    "Sé directo: contesta primero y explica solo lo necesario. No repitas la pregunta. " +
+                    "Contexto reciente:\\n$recentContext\\nPregunta actual: $contextualQuestion"
+                localAi.send(
+                    modelPrompt,
+                    update = { liveResponse = it },
+                    complete = { answer ->
+                        val clean = answer.trim().ifBlank { "No pude generar una respuesta esta vez." }
+                        messages = messages + "$assistantDisplayName: $clean"
+                        busy = false
+                        liveResponse = ""
+                        if (voiceEnabled && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
+                    },
+                    failed = { error ->
+                        val reply = "No pude responder en este momento. $error"
+                        messages = messages + "$assistantDisplayName: $reply"
+                        busy = false
+                        liveResponse = ""
+                        if (voiceEnabled && speechReady) speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error")
+                    }
+                )
             } else {
-                val fallback = "Estoy funcionando con mi cerebro propio y respondo sin cargar modelos pesados. Todavía no tengo información suficientemente fiable para esa pregunta en mi biblioteca local. Puedes ampliar mi conocimiento importando un paquete JSON desde «Ampliar biblioteca local». Prefiero reconocer lo que aún no sé antes que inventarte una respuesta."
+                val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
@@ -824,8 +922,14 @@ fun NexaApp() {
                             )
                         }
                         if (!brainWorking) {
-                            TextButton(onClick = startBrainSetup) {
-                                Text("Reintentar preparación")
+                            if (!localAi.hasModel()) {
+                                Button(onClick = installBrain, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Instalar cerebro conversacional · 647 MB")
+                                }
+                            } else {
+                                TextButton(onClick = startBrainSetup) {
+                                    Text("Cargar cerebro local")
+                                }
                             }
                         }
                     }

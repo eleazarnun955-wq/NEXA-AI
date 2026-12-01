@@ -15,9 +15,9 @@ internal object LocalCognitionEngine {
         val q = LocalQueryLanguage.normalize(question)
         return when {
             listOf("diferencia", "compara", "comparar", "cual es mejor", "en que se parecen").any(q::contains) -> Intent.COMPARE
-            listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
             listOf("desventajas", "riesgos", "inconvenientes", "puntos en contra", "lo malo").any(q::contains) -> Intent.DISADVANTAGES
-            listOf("lista", "lista de", "que necesito", "que debo revisar", "verificar").any(q::contains) -> Intent.CHECKLIST
+            listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
+            q.startsWith("haz una lista") || q.startsWith("dame una lista") || q.contains("lista") || q.contains("que necesito") || q.contains("que debo revisar") || q.contains("verificar") -> Intent.CHECKLIST
             listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento").any(q::contains) -> Intent.STEPS
             listOf("ejemplo", "por ejemplo", "muestrame").any(q::contains) -> Intent.EXAMPLE
             listOf("resumen", "resume", "en pocas palabras", "resumeme").any(q::contains) -> Intent.SUMMARY
@@ -49,13 +49,15 @@ internal object LocalCognitionEngine {
             Intent.ADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré ventajas que estas fuentes locales no describan explícitamente."
             Intent.DISADVANTAGES -> "Sobre ${primary.entry.title}, mi biblioteca contiene esta información:\n$evidence\n\nNo atribuiré riesgos o desventajas que estas fuentes locales no describan explícitamente."
             Intent.CHECKLIST -> "Puntos que puedo respaldar sobre ${primary.entry.title}:\n$evidence\n\nEsta no es una lista exhaustiva; puedo ampliarla con información concreta del caso."
-            Intent.EXPLAIN, Intent.GENERAL -> buildString {
+            Intent.EXPLAIN -> buildString {
                 append("${primary.entry.title}: ${primary.entry.body}")
                 if (related.isNotEmpty()) {
-                    append("\n\nConceptos relacionados:")
+                    append("\n\nTambién relacionado:")
                     related.forEach { append("\n• ${it.entry.title}: ${it.entry.body}") }
                 }
             }
+            // A normal question gets one direct answer, not an unsolicited mini-article.
+            Intent.GENERAL -> "${primary.entry.title}: ${primary.entry.body}"
         }.trim()
     }
 }
