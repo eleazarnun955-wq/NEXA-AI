@@ -8,7 +8,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
-internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE }
+internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE, APPLICATIONS, NOTIFICATIONS, ACCESSIBILITY, SECURITY }
 internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES }
 
 internal object VoiceAppCommandMatcher {
@@ -56,6 +56,10 @@ internal object VoiceAppCommandMatcher {
             "ajustes de ubicacion", "abre ubicacion", "configuracion de ubicacion",
             "abre la ubicacion", "configura ubicacion" -> DeviceSettingsTarget.LOCATION
             "ajustes de almacenamiento", "abre almacenamiento", "configuracion de almacenamiento" -> DeviceSettingsTarget.STORAGE
+            "ajustes de aplicaciones", "abre aplicaciones", "administrar aplicaciones", "apps instaladas" -> DeviceSettingsTarget.APPLICATIONS
+            "ajustes de notificaciones", "abre notificaciones", "configuracion de notificaciones" -> DeviceSettingsTarget.NOTIFICATIONS
+            "ajustes de accesibilidad", "abre accesibilidad", "configuracion de accesibilidad" -> DeviceSettingsTarget.ACCESSIBILITY
+            "ajustes de seguridad", "abre seguridad", "configuracion de seguridad" -> DeviceSettingsTarget.SECURITY
             else -> null
         }
     }
