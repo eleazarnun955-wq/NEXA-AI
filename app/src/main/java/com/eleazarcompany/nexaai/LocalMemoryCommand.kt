@@ -17,11 +17,12 @@ internal object LocalMemoryCommand {
 
     fun isClearAllRequest(raw: String): Boolean {
         val normalized = LocalQueryLanguage.normalize(raw.trim().replace(Regex("(?i)^nexa[, ]+"), ""))
-        return listOf(
+        return normalized in setOf(
             "olvida mis recuerdos", "borra mis recuerdos",
             "olvida todo lo que recuerdas", "borra toda mi memoria",
-            "elimina todos mis recuerdos"
-        ).any(normalized::contains)
+            "elimina todos mis recuerdos", "olvida todos mis recuerdos",
+            "borra todos mis recuerdos", "elimina toda mi memoria"
+        )
     }
 
     fun isClearAllConfirmation(raw: String): Boolean {
