@@ -274,6 +274,8 @@ class WakeWordService : Service(), RecognitionListener {
             (0 until array.length()).map { array.getString(it) }.takeLast(10)
         }.getOrDefault(emptyList())
         val conversationContext = history.joinToString("\n").takeLast(5000)
+        val contextualQuestion = ConversationContextEngine.contextualize(question, history)
+        val questionPlan = LocalQuestionPlanner.create(question)
         appendVoiceHistory("Tú: $question")
         // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
@@ -281,7 +283,11 @@ class WakeWordService : Service(), RecognitionListener {
             speakResponse(greeting)
             return
         }
-        val prompt = "Responde en español de México de forma natural, clara y breve para decirla en voz alta. Contexto reciente:\n$conversationContext\nPregunta actual: $question"
+        val prompt = "Eres NEXA, asistente personal. Responde en español natural de México y de forma clara para decirla en voz alta. " +
+            "Contesta primero lo que se pregunta; si hay varias partes, responde todas. No inventes datos ni repitas la pregunta. " +
+            "\${questionPlan.toPromptSection()} " +
+            "Mantén el hilo de la conversación y usa el contexto solo cuando la pregunta sea un seguimiento. " +
+            "Contexto reciente:\n$conversationContext\nPregunta actual contextualizada: $contextualQuestion"
         localAi.initialize(
             ready = {
                 localAi.send(
