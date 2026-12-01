@@ -15,9 +15,9 @@ internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
         val phrase = normalize(command).removePrefix("nexa ").trim()
         return when (phrase) {
-            "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen",
+            "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen", "volumen arriba",
             "mas volumen", "mas alto", "sube el sonido" -> VolumeAction.UP
-            "baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen",
+            "baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen", "volumen abajo",
             "menos volumen", "mas bajo", "baja el sonido" -> VolumeAction.DOWN
             "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio" -> VolumeAction.MUTE
             "quita el silencio", "activa el sonido", "desilencia", "desmutea" -> VolumeAction.UNMUTE
@@ -30,7 +30,7 @@ internal object VoiceAppCommandMatcher {
         return when (phrase) {
             "cuanta bateria tengo", "cuanta bateria me queda", "nivel de bateria",
             "porcentaje de bateria", "estado de bateria", "como esta la bateria" -> DeviceInfoAction.BATTERY
-            "que hora es", "dime la hora", "hora actual" -> DeviceInfoAction.TIME
+            "que hora es", "dime la hora", "hora actual", "dime que hora es" -> DeviceInfoAction.TIME
             "que fecha es", "que dia es hoy", "dime la fecha", "fecha actual" -> DeviceInfoAction.DATE
             else -> null
         }
@@ -69,9 +69,9 @@ internal object VoiceAppCommandMatcher {
             "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario" -> DeviceUtilityAction.CALENDAR
             "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj" -> DeviceUtilityAction.CLOCK
             "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos" -> DeviceUtilityAction.CONTACTS
-            "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "marcar numero" -> DeviceUtilityAction.PHONE
-            "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes" -> DeviceUtilityAction.MESSAGES
-            "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos" -> DeviceUtilityAction.FILES
+            "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "abre la aplicacion telefono", "marcar numero" -> DeviceUtilityAction.PHONE
+            "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes", "abre la aplicacion mensajes" -> DeviceUtilityAction.MESSAGES
+            "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos", "abre gestor de archivos" -> DeviceUtilityAction.FILES
             else -> null
         }
     }
