@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v92-parallel-intelligence]
+    branches: [main, nexa-v92-device-assistant]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -35,7 +35,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v92' versionCode='91' versionName='1.0.0-v92'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v92' versionCode='92' versionName='1.0.0-v92'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
