@@ -6,10 +6,10 @@ package com.eleazarcompany.nexaai
  */
 internal object LocalAnswerSanitizer {
     private val internalFailurePatterns = listOf(
-        Regex("""\\binternal\\s+failed\\b""", RegexOption.IGNORE_CASE),
-        Regex("""\\bincomplete\\s+\\d+\\b""", RegexOption.IGNORE_CASE),
-        Regex("""\\btool\\s+(call\\s+)?failed\\b""", RegexOption.IGNORE_CASE),
-        Regex("""\\bexception\\s+in\\s+.*(model|inference|generation)""", RegexOption.IGNORE_CASE)
+        Regex("""\binternal\s+failed\b""", RegexOption.IGNORE_CASE),
+        Regex("""\bincomplete\s+\d+\b""", RegexOption.IGNORE_CASE),
+        Regex("""\btool\s+(call\s+)?failed\b""", RegexOption.IGNORE_CASE),
+        Regex("""\bexception\s+in\s+.*(model|inference|generation)""", RegexOption.IGNORE_CASE)
     )
 
     fun isInternalFailure(answer: String): Boolean =
