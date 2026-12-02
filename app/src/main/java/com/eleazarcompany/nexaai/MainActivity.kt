@@ -759,7 +759,7 @@ fun NexaApp() {
                     modelPrompt,
                     update = { liveResponse = if (LocalAnswerSanitizer.isInternalFailure(it)) "" else it },
                     complete = { answer ->
-                        val clean = LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply)
+                        val clean = LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply.orEmpty())
                         messages = messages + "$assistantDisplayName: $clean"
                         busy = false
                         liveResponse = ""
