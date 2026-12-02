@@ -1,6 +1,6 @@
-name: Build NEXA AI v101 Memory Control APK
+name: Build NEXA AI v124 five parallel workstreams APK
 concurrency:
-  group: nexa-v101-build-${{ github.ref }}
+  group: nexa-v124-build-${{ github.ref }}
   cancel-in-progress: true
 
 on:
@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v101-memory-guardrails]
+    branches: [main, nexa-v124-cinco-ramas-paralelo]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -24,7 +24,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v101 APK
+      - name: Run JVM tests and build independent v124 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -35,12 +35,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v101' versionCode='101' versionName='1.0.0-v101'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v124' versionCode='124' versionName='1.0.0-v124'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v101-memory-control-apk
+          name: NEXA-AI-v124-cinco-ramas-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
