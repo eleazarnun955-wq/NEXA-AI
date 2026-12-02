@@ -110,4 +110,10 @@ class VoiceAppCommandMatcherTest {
         assertNull(VoiceAppCommandMatcher.resolve("que es WhatsApp"))
         assertNull(VoiceAppCommandMatcher.resolve("pon música"))
     }
+
+    @Test fun recognizesMultimediaVolumeAliases() {
+        assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("sube el volumen multimedia"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja el volumen multimedia"))
+    }
+
 }
