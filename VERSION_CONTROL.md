@@ -23,3 +23,7 @@
 ## Importante
 
 El número de la versión del repositorio identifica el APK compilado desde esa rama. No demuestra qué versión está instalada actualmente en un teléfono; eso debe comprobarse en la información de la aplicación del dispositivo.
+
+## Registro de v121
+
+La biblioteca incorpora 50 fichas nuevas verificadas por prueba unitaria. La compilación de entrega debe ejecutarse sobre el último commit de esta rama, no sobre una ejecución anterior cancelada.
