@@ -1,0 +1,25 @@
+# Control de versiones de NEXA AI
+
+## Versión activa en esta rama
+
+- Versión de producto: **NEXA AI v121**
+- Paquete Android: `com.eleazarcompany.nexaai.v121`
+- `versionCode`: `121`
+- `versionName`: `1.0.0-v121`
+- APK de CI: `NEXA-AI-v121-50-fichas.apk`
+- Rama: `nexa-v121-50-knowledge-cards-versioned-apk`
+- Base funcional: `nexa-v120-four-track-knowledge-wakefix`
+
+## Regla obligatoria para cada entrega
+
+1. Incrementar el número de versión en el nombre del APK, `applicationId`, `versionCode` y `versionName`.
+2. Mantener cada `applicationId` nuevo para que las versiones de prueba puedan instalarse en paralelo sin reemplazar las anteriores.
+3. Nombrar el artefacto de compilación `NEXA-AI-vNNN-<resumen>.apk`.
+4. Ejecutar pruebas JVM y compilar el APK.
+5. Verificar con Android build tools el paquete y los números de versión del APK resultante.
+6. No anunciar un APK como listo si la compilación, las pruebas o la verificación del paquete fallan.
+7. Las pruebas automatizadas no sustituyen la instalación y prueba física en el teléfono.
+
+## Importante
+
+El número de la versión del repositorio identifica el APK compilado desde esa rama. No demuestra qué versión está instalada actualmente en un teléfono; eso debe comprobarse en la información de la aplicación del dispositivo.
