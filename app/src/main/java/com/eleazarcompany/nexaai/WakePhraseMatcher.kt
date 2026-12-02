@@ -3,7 +3,7 @@ package com.eleazarcompany.nexaai
 import java.text.Normalizer
 import java.util.Locale
 
-/** Pure phrase matcher, isolated so wake-word behavior can be tested without Android services. */
+/** Phrase matcher with tolerant Spanish wake prefixes and word-boundary matching. */
 internal object WakePhraseMatcher {
     data class Match(val name: String, val command: String)
 
@@ -15,13 +15,21 @@ internal object WakePhraseMatcher {
             .replace(Regex("\\s+"), " ")
 
     fun match(recognized: String, configuredNames: List<String>): Match? {
-        val spoken = normalize(recognized)
+        var spoken = normalize(recognized)
         if (spoken.isBlank()) return null
+
+        // Speech-to-text may hear "hey" as "ey" or "ehy" in Mexican Spanish.
+        val prefixes = listOf("hey ", "ey ", "ehy ", "oye ", "hola ", "hi ", "hiya ")
+        val prefix = prefixes.firstOrNull { spoken.startsWith(it) }
+        if (prefix != null) spoken = spoken.removePrefix(prefix).trim()
+
         val names = configuredNames.map(::normalize).filter { it.length >= 2 }.distinct()
             .sortedByDescending { it.length }
         val name = names.firstOrNull { candidate ->
-            spoken == candidate || spoken.startsWith("$candidate ") || spoken.contains(" $candidate ")
+            spoken == candidate || spoken.startsWith("$candidate ") ||
+                spoken.endsWith(" $candidate") || spoken.contains(" $candidate ")
         } ?: return null
+
         val position = spoken.indexOf(name)
         val command = spoken.substring(position + name.length)
             .trim()
