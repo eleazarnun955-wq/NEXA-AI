@@ -36,6 +36,8 @@ class WakeWordService : Service(), RecognitionListener {
     private var awaitingQuestion = false
     private var processingQuestion = false
     private var usingOnDeviceRecognition = false
+    // Avoid processing the same utterance twice when a partial transcript wakes NEXA.
+    private var wakeHandledThisUtterance = false
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
 
     override fun onCreate() {
@@ -177,7 +179,7 @@ class WakeWordService : Service(), RecognitionListener {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "es-MX")
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L)
@@ -653,17 +655,19 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     override fun onReadyForSpeech(params: android.os.Bundle?) {
+        wakeHandledThisUtterance = false
         listening = true
         val mode = if (usingOnDeviceRecognition) "local" else "del sistema"
         val nextStep = if (awaitingQuestion) "Puedes continuar hablando." else "Di el nombre configurado para activarla."
         sendStatus(true, "Reconocimiento $mode listo. $nextStep")
     }
-    override fun onBeginningOfSpeech() {}
+    override fun onBeginningOfSpeech() { wakeHandledThisUtterance = false }
     override fun onRmsChanged(rmsdB: Float) {}
     override fun onBufferReceived(buffer: ByteArray?) {}
     override fun onEndOfSpeech() { listening = false }
     override fun onError(error: Int) {
         listening = false
+        if (wakeHandledThisUtterance) return
         // Recreate only for provider failures that commonly leave the binder unusable.
         if (error == SpeechRecognizer.ERROR_CLIENT ||
             error == SpeechRecognizer.ERROR_SERVER ||
@@ -678,6 +682,7 @@ class WakeWordService : Service(), RecognitionListener {
     }
     override fun onResults(results: android.os.Bundle?) {
         listening = false
+        if (wakeHandledThisUtterance) return
         val phrases = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
             .orEmpty().filter { it.isNotBlank() }
         if (phrases.isEmpty()) {
@@ -692,7 +697,20 @@ class WakeWordService : Service(), RecognitionListener {
             if (wakePhrase != null) handleRecognized(wakePhrase) else scheduleRetry()
         }
     }
-    override fun onPartialResults(partialResults: android.os.Bundle?) {}
+    override fun onPartialResults(partialResults: android.os.Bundle?) {
+        if (awaitingQuestion || wakeHandledThisUtterance) return
+        val phrases = partialResults
+            ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            .orEmpty()
+        val wakePhrase = phrases.firstOrNull { WakePhraseMatcher.match(it, wakeNames()) != null }
+            ?: return
+        // Some speech providers delay final results for short wake phrases. React to
+        // the partial hypothesis, cancel that recognition turn, and start the reply path.
+        wakeHandledThisUtterance = true
+        listening = false
+        runCatching { recognizer?.cancel() }
+        handleRecognized(wakePhrase)
+    }
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
 
     override fun onDestroy() {
