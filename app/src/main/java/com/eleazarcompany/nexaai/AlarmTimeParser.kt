@@ -12,10 +12,14 @@ internal object AlarmTimeParser {
     )
 
     fun parse(command: String): AlarmTime? {
-        val normalized = Normalizer.normalize(
+        var normalized = Normalizer.normalize(
             command.trim().lowercase(Locale.ROOT),
             Normalizer.Form.NFD
         ).replace(Regex("\\p{Mn}+"), "")
+        normalized = normalized.removePrefix("por favor ").trim()
+            .removePrefix("nexa ").trim()
+            .removePrefix("por favor ").trim()
+            .removeSuffix(" por favor").trim()
         val match = pattern.matchEntire(normalized) ?: return null
         var hour = match.groupValues[1].toIntOrNull() ?: return null
         val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: return null
