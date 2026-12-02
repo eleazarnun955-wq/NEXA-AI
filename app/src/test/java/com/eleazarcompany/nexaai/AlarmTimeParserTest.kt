@@ -11,6 +11,13 @@ class AlarmTimeParserTest {
         assertEquals(AlarmTime(7, 0), AlarmTimeParser.parse("crea una alarma a las 7"))
     }
 
+    @Test fun acceptsNaturalAlarmPhrases() {
+        assertEquals(AlarmTime(7, 0), AlarmTimeParser.parse("pon una alarma a las 7"))
+        assertEquals(AlarmTime(6, 30), AlarmTimeParser.parse("despiértame a las 6:30 de la mañana"))
+        assertEquals(AlarmTime(21, 0), AlarmTimeParser.parse("configura alarma para las 9 de la noche"))
+        assertEquals(AlarmTime(8, 0), AlarmTimeParser.parse("activa una alarma a las 8"))
+    }
+
     @Test fun convertsTwelveHourTimesCorrectly() {
         assertEquals(AlarmTime(0, 15), AlarmTimeParser.parse("ponme una alarma a las 12:15 am"))
         assertEquals(AlarmTime(12, 0), AlarmTimeParser.parse("ponme una alarma a las 12 pm"))
