@@ -53,6 +53,30 @@ class ConversationContextEngineTest {
         ))
     }
 
+    @Test fun independentQuestionStartingWithLaIsNotMistakenForFollowUp() {
+        val question = "La fotosíntesis convierte la luz en energía química, ¿cómo funciona?"
+        assertEquals(question, ConversationContextEngine.contextualize(
+            question,
+            listOf("Tú: ¿Qué es la refrigeración del motor?", "NEXA: Es el sistema que disipa calor.")
+        ))
+    }
+
+    @Test fun independentQuestionStartingWithLoIsNotMistakenForFollowUp() {
+        val question = "Lo que necesito saber es cómo funciona una batería."
+        assertEquals(question, ConversationContextEngine.contextualize(
+            question,
+            listOf("Tú: ¿Qué es la refrigeración del motor?", "NEXA: Es el sistema que disipa calor.")
+        ))
+    }
+
+    @Test fun explicitReferenceToTheOtherOptionKeepsTheCurrentTopic() {
+        val result = ConversationContextEngine.contextualize(
+            "La otra opción, ¿cuál sería?",
+            listOf("Tú: Compara dos tipos de batería.", "NEXA: Una opción es la batería AGM.")
+        )
+        assertTrue(result.contains("Tema original: Compara dos tipos de batería."))
+    }
+
     @Test fun explicitWhyFollowUpKeepsTheCurrentTopic() {
         val result = ConversationContextEngine.contextualize(
             "¿Y eso por qué importa?",

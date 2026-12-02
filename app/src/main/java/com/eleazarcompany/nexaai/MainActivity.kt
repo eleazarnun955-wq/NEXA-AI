@@ -713,7 +713,7 @@ fun NexaApp() {
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val knowledgeBase = allKnowledge + LocalLearningStore(prefs).readKnowledge()
+            val knowledgeBase = allKnowledge
             val primaryMatches = findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
             val supportingMatches = questionPlan.subQuestions.drop(1).flatMap { part ->
                 // Carry the first clause's subject into follow-up fragments such as
@@ -745,13 +745,23 @@ fun NexaApp() {
                 } else {
                     "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\n$localEvidence"
                 }
+                val relevantPersonalMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
+                val personalMemorySection = if (relevantPersonalMemories.isEmpty()) "" else
+                    "Recuerdos personales que el usuario pidió guardar explícitamente (úsalos solo si ayudan a personalizar esta respuesta; no los presentes como hechos verificados externamente):\n" +
+                        relevantPersonalMemories.joinToString("\n") { "• $it" }
+                val relevantTaughtFacts = LocalLearningStore(prefs)
+                    .relevantKnowledge(contextualQuestion, limit = 4)
+                    .map { it.title + ": " + it.body }
+                val taughtKnowledgeSection = if (relevantTaughtFacts.isEmpty()) "" else
+                    "Conocimientos que el usuario enseñó explícitamente a NEXA (úsalos cuando correspondan a la pregunta):\n" +
+                        relevantTaughtFacts.joinToString("\n") { "• $it" }
                 val intent = LocalCognitionEngine.classify(contextualQuestion).name
                 val modelPrompt = "Eres NEXA. Mantén el hilo y responde en español natural de México. " +
                     "Resuelve la intención $intent: responde exactamente lo que se pregunta; si piden comparar, compara criterios; " +
                     "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
                     "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
                     "$planningGuidance " +
-                    "Contexto reciente:\n$recentContext\n$evidenceSection\nPregunta actual: $contextualQuestion"
+                    "Contexto reciente:\n$recentContext\n$evidenceSection\n$personalMemorySection\n$taughtKnowledgeSection\nPregunta actual: $contextualQuestion"
                 localAi.send(
                     modelPrompt,
                     update = { liveResponse = it },

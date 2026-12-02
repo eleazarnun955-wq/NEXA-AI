@@ -188,6 +188,13 @@ class WakeWordService : Service(), RecognitionListener {
             recognizer?.startListening(request)
         }.onFailure {
             listening = false
+            // A synchronous provider failure can leave a non-null but unusable
+            // recognizer. Rebuild it before the bounded retry instead of looping
+            // forever against the same broken client instance.
+            val recovered = createRecognizer()
+            if (!recovered) {
+                sendStatus(true, "No pude recuperar el proveedor de voz; volveré a intentarlo.")
+            }
             scheduleRetry()
         }
     }
@@ -231,7 +238,16 @@ class WakeWordService : Service(), RecognitionListener {
         handler.postDelayed(restartListening, delay)
     }
 
-    private val restartListening = Runnable { startListening() }
+    private val restartListening = Runnable {
+        // A failed provider rebuild must not leave the foreground service alive
+        // with a null recognizer and no future retry path.
+        if (recognizer == null && !createRecognizer()) {
+            sendStatus(true, "El proveedor de voz aún no está disponible; volveré a intentarlo.")
+            scheduleRetry()
+        } else {
+            startListening()
+        }
+    }
 
     private fun speakWakeReply(reply: String) {
         pendingReply = null
@@ -267,6 +283,16 @@ class WakeWordService : Service(), RecognitionListener {
         if (processingQuestion) return
         awaitingQuestion = false
         processingQuestion = true
+        // Voice and text now share the same explicit memory and teaching stores.
+        val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
+        val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
+        val memoryCommandReply = learningReply ?: memoryReply
+        if (memoryCommandReply != null) {
+            appendVoiceHistory("Tú: $question")
+            processingQuestion = false
+            speakResponse(memoryCommandReply)
+            return
+        }
         if (handleVoiceShortcut(question)) return
         val history = runCatching {
             val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
@@ -274,7 +300,24 @@ class WakeWordService : Service(), RecognitionListener {
         }.getOrDefault(emptyList())
         val conversationContext = history.joinToString("\n").takeLast(5000)
         val contextualQuestion = ConversationContextEngine.contextualize(question, history)
-        val questionPlan = LocalQuestionPlanner.create(question)
+        // Use the same contextualized text for planning and retrieval so voice follow-ups
+        // inherit the active topic instead of being treated as unrelated fragments.
+        val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
+        val savedMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
+        val learnedFacts = LocalLearningStore(prefs)
+            .relevantKnowledge(contextualQuestion, limit = 3)
+            .map { it.title + ": " + it.body }
+        val personalContext = buildString {
+            if (savedMemories.isNotEmpty()) {
+                append("Recuerdos explícitos del usuario (úsalos solo si son pertinentes):\n")
+                append(savedMemories.joinToString("\n") { "• $it" })
+            }
+            if (learnedFacts.isNotEmpty()) {
+                if (isNotEmpty()) append("\n")
+                append("Conocimientos que el usuario enseñó explícitamente a NEXA:\n")
+                append(learnedFacts.joinToString("\n") { "• $it" })
+            }
+        }
         appendVoiceHistory("Tú: $question")
         // Keep simple greetings off the local LLM path for near-instant replies; preserve v37 separately.
         quickVoiceGreeting(question)?.let { greeting ->
@@ -286,7 +329,7 @@ class WakeWordService : Service(), RecognitionListener {
             "Contesta primero lo que se pregunta; si hay varias partes, responde todas. No inventes datos ni repitas la pregunta. " +
             "${questionPlan.toPromptSection()} " +
             "Mantén el hilo de la conversación y usa el contexto solo cuando la pregunta sea un seguimiento. " +
-            "Contexto reciente:\n$conversationContext\nPregunta actual contextualizada: $contextualQuestion"
+            "Contexto reciente:\n$conversationContext\n$personalContext\nPregunta actual contextualizada: $contextualQuestion"
         localAi.initialize(
             ready = {
                 localAi.send(

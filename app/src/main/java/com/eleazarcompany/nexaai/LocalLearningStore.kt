@@ -52,6 +52,10 @@ internal class LocalLearningStore(private val prefs: SharedPreferences) {
     }
 
     @Synchronized
+    fun relevantKnowledge(query: String, limit: Int = 5): List<Knowledge> =
+        LocalLearningMatcher.relevant(query, readKnowledge(), limit)
+
+    @Synchronized
     fun clear(): Int {
         val count = readRecords().size
         prefs.edit().remove(KEY).apply()

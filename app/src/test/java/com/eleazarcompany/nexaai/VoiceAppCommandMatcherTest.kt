@@ -31,6 +31,26 @@ class VoiceAppCommandMatcherTest {
         assertEquals("us.zoom.videomeetings", VoiceAppCommandMatcher.resolve("abre Zoom")?.packageName)
     }
 
+    @Test fun acceptsWakeNameBeforeAppAndDeviceCommands() {
+        assertEquals("com.whatsapp", VoiceAppCommandMatcher.resolve("NEXA, abre WhatsApp")?.packageName)
+        assertEquals("com.google.android.apps.photos", VoiceAppCommandMatcher.resolve("Nexa abre la galería")?.packageName)
+        assertEquals(VolumeAction.UP, VoiceAppCommandMatcher.resolveVolumeAction("NEXA, sube el volumen"))
+        assertEquals(DeviceInfoAction.BATTERY, VoiceAppCommandMatcher.resolveDeviceInfoAction("NEXA, cuánta batería tengo"))
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, abre la cámara"))
+    }
+
+    @Test fun acceptsCourtesyPhrasesAroundAppCommands() {
+        assertEquals("com.google.android.youtube", VoiceAppCommandMatcher.resolve("por favor, abre YouTube")?.packageName)
+        assertEquals("com.android.chrome", VoiceAppCommandMatcher.resolve("abre el navegador por favor")?.packageName)
+    }
+
+    @Test fun acceptsCourtesyWordsAroundWakeNameForDeviceControls() {
+        assertEquals(DeviceSettingsTarget.WIFI, VoiceAppCommandMatcher.resolveDeviceSettings("Por favor, NEXA, abre ajustes de Wi-Fi"))
+        assertEquals(DeviceSettingsTarget.BLUETOOTH, VoiceAppCommandMatcher.resolveDeviceSettings("NEXA, por favor abre Bluetooth"))
+        assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("Por favor, NEXA, baja el volumen"))
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, por favor abre la cámara"))
+    }
+
     @Test fun recognizesSettingsAndAccents() {
         assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
@@ -64,6 +84,10 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceSettingsTarget.BLUETOOTH, VoiceAppCommandMatcher.resolveDeviceSettings("abre ajustes de Bluetooth"))
         assertEquals(DeviceSettingsTarget.LOCATION, VoiceAppCommandMatcher.resolveDeviceSettings("abre ubicación"))
         assertEquals(DeviceSettingsTarget.DISPLAY, VoiceAppCommandMatcher.resolveDeviceSettings("ajustes de pantalla"))
+        assertEquals(DeviceSettingsTarget.APPLICATIONS, VoiceAppCommandMatcher.resolveDeviceSettings("abre aplicaciones"))
+        assertEquals(DeviceSettingsTarget.NOTIFICATIONS, VoiceAppCommandMatcher.resolveDeviceSettings("ajustes de notificaciones"))
+        assertEquals(DeviceSettingsTarget.ACCESSIBILITY, VoiceAppCommandMatcher.resolveDeviceSettings("abre accesibilidad"))
+        assertEquals(DeviceSettingsTarget.SECURITY, VoiceAppCommandMatcher.resolveDeviceSettings("configuración de seguridad"))
         assertNull(VoiceAppCommandMatcher.resolveDeviceSettings("qué es el wifi"))
     }
 

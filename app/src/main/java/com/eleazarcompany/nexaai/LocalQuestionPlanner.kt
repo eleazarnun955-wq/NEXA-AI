@@ -31,7 +31,7 @@ internal data class LocalQuestionPlan(
 
 internal object LocalQuestionPlanner {
     private val compoundSeparators = Regex(
-        "\\s+(?=(?:y\\s+(?:adem[aá]s|para qu[eé]|por qu[eé]|c[oó]mo|cu[aá]ndo|cu[aá]les|qu[eé]|qui[eé]n|d[oó]nde|cu[aá]nto|cu[aá]ntos|cu[aá]ntas)|adem[aá]s|tambi[eé]n|por otro lado))",
+        "\\s+(?=(?:y\\s+(?:adem[aá]s|tambi[eé]n|asimismo|para qu[eé]|por qu[eé]|c[oó]mo|cu[aá]ndo|cu[aá]les|qu[eé]|qui[eé]n|d[oó]nde|cu[aá]nto|cu[aá]ntos|cu[aá]ntas|as[ií] como|junto con)|adem[aá]s|tambi[eé]n|asimismo|por otro lado|por otra parte|as[ií] como|junto con))",
         RegexOption.IGNORE_CASE
     )
 

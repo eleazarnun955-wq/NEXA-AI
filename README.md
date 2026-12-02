@@ -2,6 +2,33 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
+## v116 — integración paralela de cerebro local y control Android
+
+Paquete Android independiente: `com.eleazarcompany.nexaai.v116` (versionCode 116).
+
+### Cerebro local y memoria
+- Recupera recuerdos personales guardados explícitamente según su relación con la pregunta actual.
+- Recupera conocimientos que la persona enseñó de forma intencional mediante pregunta y respuesta.
+- Comparte los recuerdos y conocimientos pertinentes entre los flujos de conversación escrita y hablada.
+- No convierte automáticamente conversaciones ordinarias en hechos personales.
+- Divide solicitudes compuestas en varias partes y reconoce conectores españoles adicionales para reducir omisiones.
+
+### Control del teléfono
+- Reconoce el nombre de activación NEXA antes de órdenes de aplicaciones, utilidades, ajustes, batería, hora, fecha y volumen.
+- Acepta expresiones de cortesía como “por favor” antes o después del nombre y de la orden.
+- Incluye accesos directos explícitos a aplicaciones y pantallas del sistema, además de cámara, calculadora, calendario, reloj, contactos, marcador, mensajes y archivos.
+- “Galería” puede abrir Google Fotos si está instalado.
+- No envía mensajes ni realiza llamadas silenciosamente; el usuario conserva la confirmación de esas acciones.
+
+### Validación y límites
+- GitHub Actions ejecuta pruebas JVM, compila el APK y comprueba el identificador y la versión del paquete.
+- Una compilación anterior de v116 completó las pruebas JVM y verificó `com.eleazarcompany.nexaai.v116`; los cambios incrementales más recientes requieren su propia compilación.
+- Las pruebas automatizadas no sustituyen pruebas físicas de micrófono, reconocimiento, permisos, apertura de aplicaciones y comportamiento en el teléfono.
+- La escucha con la aplicación cerrada, el reconocimiento biométrico del hablante y el control irrestricto de otras aplicaciones no se consideran implementados por este cambio.
+
+
+---
+
 ## v44 — reconocimiento local preferente y conversación continua
 
 Paquete Android independiente: `com.eleazarcompany.nexaai.v44` (versionCode 44), con etiqueta visible NEXA AI v44.
