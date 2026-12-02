@@ -45,6 +45,7 @@ private val topics = listOf(
     "Educación e idiomas" to "Gramática, lectura, escritura, idiomas y aprendizaje paso a paso.",
     "Salud y bienestar" to "Información educativa, nutrición y primeros auxilios con orientación responsable.",
     "Medicina y salud" to "Anatomía, especialidades médicas, prevención, enfermedades, primeros auxilios y uso seguro de medicamentos.",
+    "Medicina avanzada" to "Cardiología, neurología, neumología, endocrinología, pediatría, obstetricia, farmacología y salud pública.",
     "Vida cotidiana" to "Cocina, hogar, agricultura, reparaciones y herramientas.",
     "Creatividad" to "Ideas, escritura, diseño y creación musical original.",
     "Asistente personal" to "Organización, cálculos, notas y productividad."
@@ -516,8 +517,8 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
-    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
+    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -532,7 +533,7 @@ fun NexaApp() {
                     .put("formatVersion", 1)
                     .put("items", knowledgeArrayToJson(merged))
                 prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
             }.onFailure {
                 knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
             }
@@ -717,7 +718,8 @@ fun NexaApp() {
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
-            val instantReply = deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
+            val medicalSafetyReply = MedicalSafetyTriage.reply(question)
+            val instantReply = medicalSafetyReply ?: deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
                 knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
@@ -791,7 +793,7 @@ fun NexaApp() {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
-                        Text("${avatarRole.label} · ELEAZAR COMPANY · v122", style = MaterialTheme.typography.bodySmall)
+                        Text("${avatarRole.label} · ELEAZAR COMPANY · v123", style = MaterialTheme.typography.bodySmall)
                         Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
