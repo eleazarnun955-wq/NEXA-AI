@@ -2,6 +2,26 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
+## v121 — 50 fichas nuevas y APK independiente
+
+- Paquete Android: `com.eleazarcompany.nexaai.v121`
+- `versionCode`: `121`
+- `versionName`: `1.0.0-v121`
+- Artefacto de compilación: `NEXA-AI-v121-50-fichas.apk`
+- Rama de trabajo: `nexa-v121-50-knowledge-cards-versioned-apk`
+
+### Biblioteca local ampliada
+Se agregan exactamente 50 fichas nuevas, con títulos únicos respecto de la biblioteca estática anterior, en inteligencia artificial, computación, matemáticas, física, química, biología, mecánica automotriz, electricidad, Mundo DJ, finanzas y negocios, agricultura y cocina.
+
+Las fichas se incorporan al buscador local de conocimiento y se entregan como contexto al modelo conversacional cuando son relevantes. La biblioteca conserva también la importación de paquetes JSON y los conocimientos que el usuario enseña explícitamente.
+
+### Control de versiones y validación
+Cada APK de prueba debe llevar un número consecutivo en el nombre del artefacto, el identificador de paquete Android, `versionCode` y `versionName`. Cada entrega debe ejecutar pruebas JVM, compilar el APK y verificar el paquete y la versión antes de anunciarse como lista. La prueba física en el teléfono sigue siendo necesaria.
+
+Consulta `VERSION_CONTROL.md` para la regla de numeración.
+
+---
+
 ## v116 — integración paralela de cerebro local y control Android
 
 Paquete Android independiente: `com.eleazarcompany.nexaai.v116` (versionCode 116).
