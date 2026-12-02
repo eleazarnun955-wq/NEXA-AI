@@ -18,7 +18,7 @@ class WakePhraseMatcherTest {
     }
 
     @Test fun acceptsHeyYiyaAndMexicanSpanishRecognitionVariants() {
-        for (phrase in listOf("Hey Yiya", "Ey Yiya", "Ehy Yiya", "Oye Yiya")) {
+        for (phrase in listOf("Hey Yiya", "Ey Yiya", "Eyy Yiya", "Eii Yiya", "Ehy Yiya", "Oye Yiya")) {
             val match = WakePhraseMatcher.match(phrase, listOf("Yiya"))
             assertEquals("yiya", match?.name)
             assertEquals("", match?.command)
