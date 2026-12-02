@@ -32,3 +32,8 @@ La biblioteca incorpora 50 fichas nuevas verificadas por prueba unitaria. La com
 ## Registro de v122
 
 La biblioteca médica inicial incorpora 44 fichas educativas en 20 áreas, con límites explícitos para diagnóstico, prescripción y urgencias. Esta versión es acumulativa respecto de v121.
+
+
+## Registro de v123
+
+Versión acumulativa e independiente de v122. Añade 55 fichas médicas educativas y una respuesta preventiva prioritaria para síntomas que pueden indicar emergencias. Incluye pruebas automáticas de contenido y de escalamiento; no sustituye validación clínica ni pruebas físicas.
