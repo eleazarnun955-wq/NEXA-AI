@@ -713,17 +713,21 @@ fun NexaApp() {
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val knowledgeBase = allKnowledge
-            val primaryMatches = findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
-            val supportingMatches = questionPlan.subQuestions.drop(1).flatMap { part ->
-                // Carry the first clause's subject into follow-up fragments such as
-                // "y cómo funciona", so local retrieval still knows what is being discussed.
-                findRelevantKnowledgeMatches("${questionPlan.subQuestions.first()} $part", knowledgeBase, limit = 2)
+            val knowledgeBase = allKnowledge + LocalLearningStore(prefs).readKnowledge()
+            val partMatches = questionPlan.subQuestions.mapIndexed { index, part ->
+                if (index == 0) {
+                    findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
+                } else {
+                    // Carry the first clause's subject into fragments such as
+                    // "y cómo funciona", then retrieve evidence for that part separately.
+                    findRelevantKnowledgeMatches("${questionPlan.subQuestions.first()} $part", knowledgeBase, limit = 2)
+                }
             }
-            val knowledgeMatches = (primaryMatches + supportingMatches)
+            val knowledgeMatches = partMatches.flatten()
                 .distinctBy { it.entry.title }
                 .take(if (questionPlan.isMultiPart) 5 else 3)
-            val knowledgeReply = LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
+            val knowledgeReply = LocalMultiPartAnswerComposer.compose(questionPlan, partMatches)
+                ?: LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
