@@ -3,9 +3,11 @@ package com.eleazarcompany.nexaai
 import java.text.Normalizer
 import java.util.Locale
 
-/** Pure phrase matcher, isolated so wake-word behavior can be tested without Android services. */
+/** Phrase matcher for the user's own assistant name or nickname. */
 internal object WakePhraseMatcher {
     data class Match(val name: String, val command: String)
+
+    private val wakePrefixes = setOf("hey", "ey", "ehy", "oye", "hola")
 
     fun normalize(value: String): String =
         Normalizer.normalize(value.lowercase(Locale.ROOT), Normalizer.Form.NFD)
@@ -19,15 +21,25 @@ internal object WakePhraseMatcher {
         if (spoken.isBlank()) return null
         val names = configuredNames.map(::normalize).filter { it.length >= 2 }.distinct()
             .sortedByDescending { it.length }
-        val name = names.firstOrNull { candidate ->
-            spoken == candidate || spoken.startsWith("$candidate ") || spoken.contains(" $candidate ")
-        } ?: return null
-        val position = spoken.indexOf(name)
-        val command = spoken.substring(position + name.length)
-            .trim()
-            .removePrefix("oye ")
-            .removePrefix("por favor ")
-            .trim()
-        return Match(name, command)
+
+        for (candidate in names) {
+            var from = 0
+            while (from <= spoken.length - candidate.length) {
+                val index = spoken.indexOf(candidate, from)
+                if (index < 0) break
+                val end = index + candidate.length
+                val leftBoundary = index == 0 || spoken[index - 1] == ' '
+                val rightBoundary = end == spoken.length || spoken[end] == ' '
+                val prefix = spoken.substring(0, index).trim()
+                val allowedPrefix = prefix.isEmpty() ||
+                    prefix.split(' ').all { it in wakePrefixes }
+                if (leftBoundary && rightBoundary && allowedPrefix) {
+                    val command = spoken.substring(end).trim()
+                    return Match(candidate, command)
+                }
+                from = index + 1
+            }
+        }
+        return null
     }
 }
