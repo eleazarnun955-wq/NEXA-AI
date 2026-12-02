@@ -315,3 +315,18 @@ Identidad Android independiente: `com.eleazarcompany.nexaai.v81` (versionCode 81
 - Añade pruebas JVM de integridad, unicidad y cobertura temática; el flujo de CI ejecuta pruebas antes de generar el APK.
 
 Alcance honesto: NEXA sigue siendo un motor local determinista de búsqueda y composición de fichas, no un modelo generativo universal. La expansión aumenta los temas que puede responder con evidencia local; las preguntas no cubiertas deben seguir identificándose como desconocidas.
+
+
+## NEXA AI v123 — ampliación médica y mejoras paralelas
+
+Identidad Android independiente: `com.eleazarcompany.nexaai.v123` (versionCode 123).
+
+- Añade 55 fichas médicas educativas nuevas, sin títulos duplicados con las 44 fichas de v122.
+- Amplía cardiología, neumología, endocrinología, gastroenterología, nefrología, infectología, dermatología, neurología, pediatría, obstetricia, urología, salud mental, farmacología, primeros auxilios y salud pública.
+- Integra una respuesta de prioridad de emergencia para combinaciones conservadoras de síntomas de alarma; no diagnostica y dirige al servicio de emergencias.
+- El modelo local recibe instrucciones explícitas de no diagnosticar, prescribir ni modificar dosis.
+- Las notificaciones del servicio de activación por voz muestran el nombre o apodo elegido por cada usuario.
+- Mantiene las opciones de presentación masculina/femenina y el enrutamiento de avatares por especialidad; esta versión todavía no incorpora retratos humanos fotorrealistas.
+- Conserva los controles Android permitidos por el sistema y la biblioteca de aprendizaje local acumulativa.
+
+Las pruebas JVM verifican integridad de las 55 fichas, ausencia de títulos repetidos respecto de v122, escalamiento de señales de emergencia y selección de presentación masculina/femenina. La compilación y la instalación física todavía deben validarse antes de declarar esta versión lista.
