@@ -16,9 +16,9 @@ internal object VoiceAppCommandMatcher {
         val phrase = commandBody(command)
         return when (phrase) {
             "sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen", "volumen arriba",
-            "mas volumen", "mas alto", "sube el sonido", "sube el audio", "aumenta el audio", "mas fuerte" -> VolumeAction.UP
+            "mas volumen", "mas alto", "sube el sonido", "sube el audio", "aumenta el audio", "mas fuerte", "sube el volumen multimedia", "aumenta el volumen multimedia" -> VolumeAction.UP
             "baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen", "volumen abajo",
-            "menos volumen", "mas bajo", "baja el sonido", "baja el audio", "disminuye el audio", "mas despacio" -> VolumeAction.DOWN
+            "menos volumen", "mas bajo", "baja el sonido", "baja el audio", "disminuye el audio", "mas despacio", "baja el volumen multimedia", "disminuye el volumen multimedia" -> VolumeAction.DOWN
             "silencia", "silencia el telefono", "quita el sonido", "mutea", "pon en silencio", "activa silencio", "modo silencio" -> VolumeAction.MUTE
             "quita el silencio", "activa el sonido", "desilencia", "desmutea" -> VolumeAction.UNMUTE
             else -> null
