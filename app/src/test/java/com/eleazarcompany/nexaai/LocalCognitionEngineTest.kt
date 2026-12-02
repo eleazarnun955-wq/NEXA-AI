@@ -69,4 +69,11 @@ class LocalCognitionEngineTest {
         assertTrue(answer!!.contains("marca y modelo"))
         assertTrue(answer.contains("revisión segura"))
     }
+    @Test fun recognizesMoreNaturalSpanishExplanationAndStepRequests() {
+        assertEquals(LocalCognitionEngine.Intent.EXPLAIN, LocalCognitionEngine.classify("Desglosa este concepto"))
+        assertEquals(LocalCognitionEngine.Intent.EXPLAIN, LocalCognitionEngine.classify("Aclárame cómo funciona"))
+        assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Explícame los pasos para hacerlo"))
+        assertEquals(LocalCognitionEngine.Intent.EXAMPLE, LocalCognitionEngine.classify("Ponme un ejemplo"))
+    }
+
 }
