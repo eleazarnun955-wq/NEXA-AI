@@ -188,6 +188,13 @@ class WakeWordService : Service(), RecognitionListener {
             recognizer?.startListening(request)
         }.onFailure {
             listening = false
+            // A synchronous provider failure can leave a non-null but unusable
+            // recognizer. Rebuild it before the bounded retry instead of looping
+            // forever against the same broken client instance.
+            val recovered = createRecognizer()
+            if (!recovered) {
+                sendStatus(true, "No pude recuperar el proveedor de voz; volveré a intentarlo.")
+            }
             scheduleRetry()
         }
     }
