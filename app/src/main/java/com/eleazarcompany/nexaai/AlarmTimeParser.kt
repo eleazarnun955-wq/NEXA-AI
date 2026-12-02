@@ -1,5 +1,8 @@
 package com.eleazarcompany.nexaai
 
+import java.text.Normalizer
+import java.util.Locale
+
 /** Parsed 24-hour time for a user-confirmed Android alarm intent. */
 internal data class AlarmTime(val hour: Int, val minute: Int)
 
@@ -9,7 +12,7 @@ internal object AlarmTimeParser {
     )
 
     fun parse(command: String): AlarmTime? {
-        val match = pattern.matchEntire(command.trim().lowercase()) ?: return null
+        val normalized = Normalizer.normalize(command.trim().lowercase(Locale.ROOT), Normalizer.Form.NFD)\n            .replace(Regex("\\\\p{Mn}+"), "")\n        val match = pattern.matchEntire(normalized) ?: return null
         var hour = match.groupValues[1].toIntOrNull() ?: return null
         val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: return null
         val period = match.groupValues[3]
