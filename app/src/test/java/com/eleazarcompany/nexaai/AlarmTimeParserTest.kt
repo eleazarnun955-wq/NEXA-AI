@@ -15,7 +15,8 @@ class AlarmTimeParserTest {
         assertEquals(AlarmTime(0, 15), AlarmTimeParser.parse("ponme una alarma a las 12:15 am"))
         assertEquals(AlarmTime(12, 0), AlarmTimeParser.parse("ponme una alarma a las 12 pm"))
         assertEquals(AlarmTime(19, 45), AlarmTimeParser.parse("establece una alarma para las 7:45 de la tarde"))
-        assertEquals(AlarmTime(6, 0), AlarmTimeParser.parse("crea una alarma a las 6 de la manana"))\n        assertEquals(AlarmTime(6, 0), AlarmTimeParser.parse("crea una alarma a las 6 de la mañana"))
+        assertEquals(AlarmTime(6, 0), AlarmTimeParser.parse("crea una alarma a las 6 de la manana"))
+        assertEquals(AlarmTime(6, 0), AlarmTimeParser.parse("crea una alarma a las 6 de la mañana"))
     }
 
     @Test fun rejectsInvalidTimesAndUnrelatedPhrases() {
