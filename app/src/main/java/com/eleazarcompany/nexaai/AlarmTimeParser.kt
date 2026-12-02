@@ -16,10 +16,17 @@ internal object AlarmTimeParser {
             command.trim().lowercase(Locale.ROOT),
             Normalizer.Form.NFD
         ).replace(Regex("\\p{Mn}+"), "")
-        normalized = normalized.removePrefix("por favor ").trim()
-            .removePrefix("nexa ").trim()
-            .removePrefix("por favor ").trim()
-            .removeSuffix(" por favor").trim()
+            .replace(Regex("[,!?;]+"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+        // Accept courtesy words and the configured wake name in either order.
+        repeat(2) {
+            normalized = normalized.removePrefix("por favor ").trim()
+                .removePrefix("nexa ").trim()
+        }
+        normalized = normalized.removeSuffix(" por favor").trim()
+
         val match = pattern.matchEntire(normalized) ?: return null
         var hour = match.groupValues[1].toIntOrNull() ?: return null
         val minute = match.groupValues[2].ifBlank { "0" }.toIntOrNull() ?: return null
