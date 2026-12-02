@@ -231,7 +231,16 @@ class WakeWordService : Service(), RecognitionListener {
         handler.postDelayed(restartListening, delay)
     }
 
-    private val restartListening = Runnable { startListening() }
+    private val restartListening = Runnable {
+        // A failed provider rebuild must not leave the foreground service alive
+        // with a null recognizer and no future retry path.
+        if (recognizer == null && !createRecognizer()) {
+            sendStatus(true, "El proveedor de voz aún no está disponible; volveré a intentarlo.")
+            scheduleRetry()
+        } else {
+            startListening()
+        }
+    }
 
     private fun speakWakeReply(reply: String) {
         pendingReply = null
