@@ -25,4 +25,11 @@ class AvatarPersonaRouterTest {
         assertEquals("mechanic", persona.assetKey)
         assertTrue(persona.sceneDescription.contains("Taller"))
     }
+    @Test fun medicalPersonaSupportsMaleAndFemaleVisualChoices() {
+        val persona = AvatarPersonaRouter.resolve("Necesito información de medicina")
+        assertEquals("👨‍⚕️", persona.male)
+        assertEquals("👩‍⚕️", persona.female)
+        assertTrue(persona.instruction.contains("no diagnostiques ni prescribas"))
+    }
+
 }
