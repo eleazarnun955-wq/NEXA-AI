@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v123-medicina-biblioteca-inicial]
+    branches: [nexa-v123-medicina-ampliacion-y-mejoras]
 jobs:
   build:
     runs-on: ubuntu-24.04
