@@ -753,7 +753,7 @@ fun NexaApp() {
                     evidenceSection = evidenceSection,
                     personalMemorySection = personalMemorySection,
                     taughtKnowledgeSection = taughtKnowledgeSection,
-                    personaInstruction = avatarRole.instruction
+                    personaInstruction = "${avatarRole.instruction} Estilo de voz y trato: ${avatarRole.voiceStyle}."
                 )
                 localAi.send(
                     modelPrompt,
