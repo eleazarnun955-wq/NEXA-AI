@@ -680,6 +680,8 @@ class WakeWordService : Service(), RecognitionListener {
             sendStatus(true, if (error == SpeechRecognizer.ERROR_NO_MATCH)
                 "Te escuché, pero no pude reconocer las palabras. Prueba decir tu nombre más despacio."
             else "No detecté voz. Revisa que el micrófono no esté silenciado y vuelve a intentarlo.")
+            scheduleRetry()
+            return
         }
         // Recreate only for provider failures that commonly leave the binder unusable.
         if (error == SpeechRecognizer.ERROR_CLIENT ||
@@ -710,6 +712,7 @@ class WakeWordService : Service(), RecognitionListener {
             // Check every hypothesis: Android may rank a near-match above the configured name.
             val wakePhrase = phrases.firstOrNull { WakePhraseMatcher.match(it, wakeNames()) != null }
             if (wakePhrase != null) {
+                wakeHandledThisUtterance = true
                 handleRecognized(wakePhrase)
             } else {
                 // Distinguish "the microphone heard speech" from "the provider heard nothing".
