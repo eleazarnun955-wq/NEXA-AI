@@ -241,6 +241,11 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     private val restartListening = Runnable {
+        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+            sendStatus(true, if (error == SpeechRecognizer.ERROR_NO_MATCH)
+                "Te escuché, pero no pude reconocer las palabras. Prueba decir tu nombre más despacio."
+            else "No detecté voz. Revisa que el micrófono no esté silenciado y vuelve a intentarlo.")
+        }
         // A failed provider rebuild must not leave the foreground service alive
         // with a null recognizer and no future retry path.
         if (recognizer == null && !createRecognizer()) {
@@ -694,6 +699,9 @@ class WakeWordService : Service(), RecognitionListener {
         val phrases = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
             .orEmpty().filter { it.isNotBlank() }
         if (phrases.isEmpty()) {
+            if (!awaitingQuestion) {
+                sendStatus(true, "El micrófono terminó de escuchar, pero el reconocimiento no entregó palabras. Intenta acercarte y hablar más claro.")
+            }
             scheduleRetry()
         } else if (awaitingQuestion) {
             // During an active conversation, use the recognizer's best transcription.
@@ -715,14 +723,12 @@ class WakeWordService : Service(), RecognitionListener {
         val phrases = partialResults
             ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
             .orEmpty()
-        val wakePhrase = phrases.firstOrNull { WakePhraseMatcher.match(it, wakeNames()) != null }
-            ?: return
-        // Some speech providers delay final results for short wake phrases. React to
-        // the partial hypothesis, cancel that recognition turn, and start the reply path.
-        wakeHandledThisUtterance = true
-        listening = false
-        runCatching { recognizer?.cancel() }
-        handleRecognized(wakePhrase)
+        // A partial transcript can contain only "Hey Yiya" even when the user is
+        // still saying "Hey Yiya, abre YouTube". Never cancel recognition here:
+        // wait for onResults so the complete command is preserved.
+        if (phrases.any { WakePhraseMatcher.match(it, wakeNames()) != null }) {
+            sendStatus(true, "Detecté parcialmente tu nombre; espera un instante para escuchar la frase completa…")
+        }
     }
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
 
