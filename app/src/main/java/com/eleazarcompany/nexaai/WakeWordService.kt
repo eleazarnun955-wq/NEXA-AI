@@ -332,7 +332,7 @@ class WakeWordService : Service(), RecognitionListener {
             "${questionPlan.toPromptSection()} " +
             "Mantén el hilo de la conversación y usa el contexto solo cuando la pregunta sea un seguimiento. " +
             "Contexto reciente:\n$conversationContext\n$personalContext\nPregunta actual contextualizada: $contextualQuestion"
-        val groundedFallback = learnedFacts.joinToString("\\n") { it }
+        val groundedFallback = learnedFacts.joinToString("\n") { it }
             .ifBlank { "No encontré suficiente información local para responder con seguridad. Reformula la pregunta o agrega información a la biblioteca." }
         localAi.initialize(
             ready = {
