@@ -661,10 +661,18 @@ class WakeWordService : Service(), RecognitionListener {
         val nextStep = if (awaitingQuestion) "Puedes continuar hablando." else "Di el nombre configurado para activarla."
         sendStatus(true, "Reconocimiento $mode listo. $nextStep")
     }
-    override fun onBeginningOfSpeech() { wakeHandledThisUtterance = false }
+    override fun onBeginningOfSpeech() {
+        wakeHandledThisUtterance = false
+        sendStatus(true, "Micrófono detectó tu voz; esperando el nombre configurado…")
+    }
     override fun onRmsChanged(rmsdB: Float) {}
     override fun onBufferReceived(buffer: ByteArray?) {}
-    override fun onEndOfSpeech() { listening = false }
+    override fun onEndOfSpeech() {
+        listening = false
+        if (!awaitingQuestion && !wakeHandledThisUtterance) {
+            sendStatus(true, "Te escuché; estoy comprobando si dijiste el nombre de NEXA…")
+        }
+    }
     override fun onError(error: Int) {
         listening = false
         if (wakeHandledThisUtterance) return
@@ -691,10 +699,15 @@ class WakeWordService : Service(), RecognitionListener {
             // During an active conversation, use the recognizer's best transcription.
             handleRecognized(phrases.first())
         } else {
-            // Speech services can return several hypotheses; don't discard a valid
-            // personalized wake name just because it wasn't ranked first.
+            // Check every hypothesis: Android may rank a near-match above the configured name.
             val wakePhrase = phrases.firstOrNull { WakePhraseMatcher.match(it, wakeNames()) != null }
-            if (wakePhrase != null) handleRecognized(wakePhrase) else scheduleRetry()
+            if (wakePhrase != null) {
+                handleRecognized(wakePhrase)
+            } else {
+                // Distinguish "the microphone heard speech" from "the provider heard nothing".
+                sendStatus(true, "Te escuché, pero no reconocí el nombre configurado. Revisa el apodo guardado y prueba decirlo claramente.")
+                scheduleRetry()
+            }
         }
     }
     override fun onPartialResults(partialResults: android.os.Bundle?) {
