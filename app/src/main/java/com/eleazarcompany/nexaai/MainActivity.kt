@@ -757,16 +757,16 @@ fun NexaApp() {
                 )
                 localAi.send(
                     modelPrompt,
-                    update = { liveResponse = it },
+                    update = { liveResponse = if (LocalAnswerSanitizer.isInternalFailure(it)) "" else it },
                     complete = { answer ->
-                        val clean = answer.trim().ifBlank { "No pude generar una respuesta esta vez." }
+                        val clean = LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply)
                         messages = messages + "$assistantDisplayName: $clean"
                         busy = false
                         liveResponse = ""
                         if (voiceEnabled && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
                     },
                     failed = { error ->
-                        val reply = "No pude responder en este momento. $error"
+                        val reply = LocalAnswerSanitizer.friendlyFailure(error)
                         messages = messages + "$assistantDisplayName: $reply"
                         busy = false
                         liveResponse = ""
