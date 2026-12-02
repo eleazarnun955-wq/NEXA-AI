@@ -517,8 +517,8 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
-    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
+    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + medicalKnowledgeV124 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -533,7 +533,7 @@ fun NexaApp() {
                     .put("formatVersion", 1)
                     .put("items", knowledgeArrayToJson(merged))
                 prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
             }.onFailure {
                 knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
             }
@@ -627,7 +627,7 @@ fun NexaApp() {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
     val avatarRole = remember(latestQuestion) { AvatarPersonaRouter.resolve(latestQuestion) }
-    val avatarFace = if (selectedGender == "Hombre") avatarRole.male else avatarRole.female
+    val avatarFace = avatarRole.displayFor(selectedGender)
 
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
