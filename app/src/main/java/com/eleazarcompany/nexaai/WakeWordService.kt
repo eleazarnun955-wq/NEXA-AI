@@ -46,7 +46,7 @@ class WakeWordService : Service(), RecognitionListener {
         localAi = LocalAiManager.shared(this)
         localAi.retain()
         val notification: Notification = buildNotification(
-            "NEXA está escuchando",
+            "${assistantDisplayName()} está escuchando",
             "Escucha activada. Di el nombre que configuraste."
         )
         ServiceCompat.startForeground(
@@ -201,6 +201,10 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
+    private fun assistantDisplayName(): String = prefs.getString("nickname", "").orEmpty().trim()
+        .ifBlank { prefs.getString("assistantName", "NEXA").orEmpty().trim() }
+        .ifBlank { "NEXA" }
+
     private fun normalize(value: String): String = WakePhraseMatcher.normalize(value)
 
     private fun wakeNames(): List<String> = listOf(
@@ -217,7 +221,7 @@ class WakeWordService : Service(), RecognitionListener {
         val match = WakePhraseMatcher.match(text, wakeNames())
         if (match != null) {
             retryPolicy.reset()
-            val updated = buildNotification("NEXA te escuchó", "Activación por voz detectada.")
+            val updated = buildNotification("${assistantDisplayName()} te escuchó", "Activación por voz detectada.")
             getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, updated)
             // If the user says "NEXA, ¿qué hora es?" in one breath, keep the
             // command instead of throwing it away and asking them to repeat it.
