@@ -531,7 +531,7 @@ fun NexaApp() {
                     .put("formatVersion", 1)
                     .put("items", knowledgeArrayToJson(merged))
                 prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + merged.size} fichas locales."
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
             }.onFailure {
                 knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
             }
