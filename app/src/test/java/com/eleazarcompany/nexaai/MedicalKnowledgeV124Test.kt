@@ -6,8 +6,8 @@ import org.junit.Test
 
 class MedicalKnowledgeV124Test {
     @Test fun addsFifteenUniqueEducationalMedicalCards() {
-        assertEquals(15, medicalKnowledgeV124.size)
-        assertEquals(15, medicalKnowledgeV124.map { it.title }.distinct().size)
+        assertEquals(30, medicalKnowledgeV124.size)
+        assertEquals(30, medicalKnowledgeV124.map { it.title }.distinct().size)
         assertTrue(medicalKnowledgeV124.all { it.body.length > 80 && it.keywords.isNotEmpty() })
     }
 
