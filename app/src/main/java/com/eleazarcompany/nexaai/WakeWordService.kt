@@ -241,11 +241,6 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     private val restartListening = Runnable {
-        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-            sendStatus(true, if (error == SpeechRecognizer.ERROR_NO_MATCH)
-                "Te escuché, pero no pude reconocer las palabras. Prueba decir tu nombre más despacio."
-            else "No detecté voz. Revisa que el micrófono no esté silenciado y vuelve a intentarlo.")
-        }
         // A failed provider rebuild must not leave the foreground service alive
         // with a null recognizer and no future retry path.
         if (recognizer == null && !createRecognizer()) {
@@ -681,6 +676,11 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onError(error: Int) {
         listening = false
         if (wakeHandledThisUtterance) return
+        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+            sendStatus(true, if (error == SpeechRecognizer.ERROR_NO_MATCH)
+                "Te escuché, pero no pude reconocer las palabras. Prueba decir tu nombre más despacio."
+            else "No detecté voz. Revisa que el micrófono no esté silenciado y vuelve a intentarlo.")
+        }
         // Recreate only for provider failures that commonly leave the binder unusable.
         if (error == SpeechRecognizer.ERROR_CLIENT ||
             error == SpeechRecognizer.ERROR_SERVER ||
