@@ -32,4 +32,11 @@ class AvatarPersonaRouterTest {
         assertTrue(persona.instruction.contains("no diagnostiques ni prescribas"))
     }
 
+    @Test fun selectedGenderChoosesMatchingAvatarPresentation() {
+        val persona = AvatarPersonaRouter.resolve("Necesito ayuda médica")
+        assertEquals(persona.male, AvatarPersonaRouter.displayFor(persona, "Hombre"))
+        assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "Mujer"))
+        assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "otro"))
+    }
+
 }
