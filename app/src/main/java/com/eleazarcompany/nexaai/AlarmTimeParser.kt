@@ -8,7 +8,7 @@ internal data class AlarmTime(val hour: Int, val minute: Int)
 
 internal object AlarmTimeParser {
     private val pattern = Regex(
-        """^(?:(?:pon(?:me)?|programa|crea|establece|configura|activa) (?:una )?alarma|despiertame) (?:a las|para las) (\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|de la manana|de la tarde|de la noche)?$"""
+        """^(?:(?:pon(?:me)?|programa|crea|establece|configura|activa) (?:una )?alarma|despiertame) (?:a las|para las) (\d{1,2})(?::(\d{2}))?\s*(am|pm|de la manana|de la tarde|de la noche)?$"""
     )
 
     fun parse(command: String): AlarmTime? {
