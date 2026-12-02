@@ -678,9 +678,19 @@ class WakeWordService : Service(), RecognitionListener {
     }
     override fun onResults(results: android.os.Bundle?) {
         listening = false
-        val phrase = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-        if (!phrase.isNullOrBlank()) handleRecognized(phrase)
-        else scheduleRetry()
+        val phrases = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            .orEmpty().filter { it.isNotBlank() }
+        if (phrases.isEmpty()) {
+            scheduleRetry()
+        } else if (awaitingQuestion) {
+            // During an active conversation, use the recognizer's best transcription.
+            handleRecognized(phrases.first())
+        } else {
+            // Speech services can return several hypotheses; don't discard a valid
+            // personalized wake name just because it wasn't ranked first.
+            val wakePhrase = phrases.firstOrNull { WakePhraseMatcher.match(it, wakeNames()) != null }
+            if (wakePhrase != null) handleRecognized(wakePhrase) else scheduleRetry()
+        }
     }
     override fun onPartialResults(partialResults: android.os.Bundle?) {}
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
