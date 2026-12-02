@@ -19,7 +19,7 @@ internal object WakePhraseMatcher {
         if (spoken.isBlank()) return null
 
         // Speech-to-text may hear "hey" as "ey" or "ehy" in Mexican Spanish.
-        val prefixes = listOf("hey ", "ey ", "ehy ", "oye ", "hola ", "hi ", "hiya ")
+        val prefixes = listOf("hey ", "ey ", "ehy ", "eh ", "ei ", "oye ", "hola ", "hi ", "hiya ")
         val prefix = prefixes.firstOrNull { spoken.startsWith(it) }
         if (prefix != null) spoken = spoken.removePrefix(prefix).trim()
 
