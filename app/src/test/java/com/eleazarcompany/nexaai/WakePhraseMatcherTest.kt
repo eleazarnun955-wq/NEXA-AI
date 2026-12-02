@@ -13,7 +13,21 @@ class WakePhraseMatcherTest {
 
     @Test fun acceptsHeyPrefixAndKeepsTheCommand() {
         val match = WakePhraseMatcher.match("Hey NEXA abre WhatsApp", listOf("NEXA"))
+        assertEquals("nexa", match?.name)
         assertEquals("abre whatsapp", match?.command)
+    }
+
+    @Test fun acceptsHeyYiyaAndMexicanSpanishRecognitionVariants() {
+        for (phrase in listOf("Hey Yiya", "Ey Yiya", "Ehy Yiya", "Oye Yiya")) {
+            val match = WakePhraseMatcher.match(phrase, listOf("Yiya"))
+            assertEquals("yiya", match?.name)
+            assertEquals("", match?.command)
+        }
+    }
+
+    @Test fun acceptsWakeNameAtEndOfPhrase() {
+        val match = WakePhraseMatcher.match("por favor Hey Yiya", listOf("Yiya"))
+        assertEquals("yiya", match?.name)
     }
 
     @Test fun acceptsMultiWordNicknameAtWordBoundaries() {
