@@ -627,7 +627,7 @@ fun NexaApp() {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
     val avatarRole = remember(latestQuestion) { AvatarPersonaRouter.resolve(latestQuestion) }
-    val avatarFace = avatarRole.displayFor(selectedGender)
+    val avatarFace = AvatarPersonaRouter.displayFor(avatarRole, selectedGender)
 
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
