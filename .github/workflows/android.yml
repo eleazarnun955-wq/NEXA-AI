@@ -1,7 +1,7 @@
 name: Build NEXA AI v124 five parallel workstreams APK
 concurrency:
   group: nexa-v124-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
