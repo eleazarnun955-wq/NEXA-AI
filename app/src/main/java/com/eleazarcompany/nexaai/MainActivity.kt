@@ -506,22 +506,6 @@ private fun buildConversationContext(lines: List<String>): String =
         "$speaker: ${line.substringAfter(":").trim().take(700)}"
     }.takeLast(6000)
 
-private data class AvatarRole(val label: String, val male: String, val female: String, val instruction: String)
-private fun resolveAvatarRole(question: String): AvatarRole {
- val q = normalize(question)
- return when {
-  listOf("mecanica", "motor", "automovil", "carro", "frenos", "transmision", "llanta").any { q.contains(it) } -> AvatarRole("Mecánica", "👨‍🔧", "👩‍🔧", "Responde con enfoque de mecánica automotriz, diagnóstico y seguridad paso a paso.")
-  listOf("medicina", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor").any { q.contains(it) } -> AvatarRole("Medicina y salud", "👨‍⚕️", "👩‍⚕️", "Responde con enfoque educativo de salud; no sustituyas una valoración clínica.")
-  listOf("dj", "mezcla", "bpm", "controlador", "beatmatching", "rekordbox", "serato").any { q.contains(it) } -> AvatarRole("DJ", "🎧", "🎧", "Responde como instructor experto en DJ y producción musical.")
-  listOf("ciencia", "fisica", "quimica", "biologia", "astronomia", "experimento").any { q.contains(it) } -> AvatarRole("Ciencia", "👨‍🔬", "👩‍🔬", "Explica con método científico y ejemplos.")
-  listOf("programacion", "codigo", "software", "computadora", "android", "tecnologia", "inteligencia artificial").any { q.contains(it) } -> AvatarRole("Tecnología", "👨‍💻", "👩‍💻", "Responde con enfoque de ingeniería y pasos prácticos.")
-  listOf("cocina", "receta", "cocinar", "ingredientes", "hornear", "chef").any { q.contains(it) } -> AvatarRole("Cocina", "👨‍🍳", "👩‍🍳", "Responde como chef, con cantidades y pasos claros.")
-  listOf("maestro", "maestra", "estudiar", "matematicas", "historia", "idioma", "aprender", "tarea").any { q.contains(it) } -> AvatarRole("Educación", "👨‍🏫", "👩‍🏫", "Enseña con paciencia y ejemplos.")
-  listOf("abogado", "ley", "legal", "demanda", "contrato", "derechos").any { q.contains(it) } -> AvatarRole("Orientación legal", "👨‍⚖️", "👩‍⚖️", "Ofrece información legal general, sin fingir ser abogado.")
-  listOf("sexualidad", "sexo", "intimidad", "anticonceptivo", "its", "placer", "consentimiento").any { q.contains(it) } -> AvatarRole("Educación sexual", "🧑‍⚕️", "👩‍⚕️", "Responde con educación sexual clara, respetuosa y basada en salud y consentimiento.")
-  else -> AvatarRole("Asistente personal", "👨", "👩", "Responde como asistente general, natural y razonado.")
- }
-}
 @Composable
 fun NexaApp() {
     val context = LocalContext.current
@@ -640,7 +624,7 @@ fun NexaApp() {
     }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
-    val avatarRole = remember(latestQuestion) { resolveAvatarRole(latestQuestion) }
+    val avatarRole = remember(latestQuestion) { AvatarPersonaRouter.resolve(latestQuestion) }
     val avatarFace = if (selectedGender == "Hombre") avatarRole.male else avatarRole.female
 
     DisposableEffect(localAi) { onDispose { localAi.release() } }
@@ -704,6 +688,7 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            val deviceActionReply = AndroidActionRouter.execute(context, question)
             val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
             val previousConversation = messages
@@ -731,7 +716,7 @@ fun NexaApp() {
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
-            val instantReply = learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
+            val instantReply = deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
                 knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
@@ -760,12 +745,16 @@ fun NexaApp() {
                     "Conocimientos que el usuario enseñó explícitamente a NEXA (úsalos cuando correspondan a la pregunta):\n" +
                         relevantTaughtFacts.joinToString("\n") { "• $it" }
                 val intent = LocalCognitionEngine.classify(contextualQuestion).name
-                val modelPrompt = "Eres NEXA. Mantén el hilo y responde en español natural de México. " +
-                    "Resuelve la intención $intent: responde exactamente lo que se pregunta; si piden comparar, compara criterios; " +
-                    "si piden pasos, ordénalos; si piden diagnosticar, pregunta los datos que falten y prioriza seguridad. " +
-                    "Distingue hechos de hipótesis, no inventes datos ni repitas la pregunta. Sé claro y útil. " +
-                    "$planningGuidance " +
-                    "Contexto reciente:\n$recentContext\n$evidenceSection\n$personalMemorySection\n$taughtKnowledgeSection\nPregunta actual: $contextualQuestion"
+                val modelPrompt = LocalPromptComposer.compose(
+                    question = contextualQuestion,
+                    intent = intent,
+                    planningGuidance = planningGuidance,
+                    recentContext = recentContext,
+                    evidenceSection = evidenceSection,
+                    personalMemorySection = personalMemorySection,
+                    taughtKnowledgeSection = taughtKnowledgeSection,
+                    personaInstruction = avatarRole.instruction
+                )
                 localAi.send(
                     modelPrompt,
                     update = { liveResponse = it },
@@ -802,6 +791,8 @@ fun NexaApp() {
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY", style = MaterialTheme.typography.bodySmall)
+                        Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
                     IconButton(onClick = { showClearHistoryDialog = true }) {
                         Text("🗑️", style = MaterialTheme.typography.titleLarge)
