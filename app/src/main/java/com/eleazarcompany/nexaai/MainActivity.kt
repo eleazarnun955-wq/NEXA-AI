@@ -798,6 +798,13 @@ fun NexaApp() {
                         Text("🗑️", style = MaterialTheme.typography.titleLarge)
                     }
                     IconButton(onClick = {
+                        setupAssistantName = assistantName
+                        setupNickname = assistantNickname
+                        showGenderSetup = true
+                    }) {
+                        Text("👤", style = MaterialTheme.typography.titleLarge)
+                    }
+                    IconButton(onClick = {
                         voiceEnabled = !voiceEnabled
                         prefs.edit().putBoolean("voice", voiceEnabled).apply()
                     }) {
