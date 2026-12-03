@@ -24,9 +24,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Large portrait frame for NEXA's approved male/female identity assets.
- * Drawable keys: avatar_male_primary and avatar_female_primary.
- * Profession changes must never replace this identity portrait.
+ * Layered portrait renderer. Optional transparent PNG resources are resolved
+ * independently, so missing outfit/scene assets never hide the primary face.
+ *
+ * Resource keys:
+ * - avatar_<gender>_primary: approved, stable face portrait
+ * - avatar_scene_<profession>: background scene
+ * - outfit_<gender>_<profession>: transparent clothing/accessory overlay
+ *
+ * Profession changes must never replace the selected face identity.
  */
 @Composable
 internal fun AvatarPortrait(
@@ -35,8 +41,16 @@ internal fun AvatarPortrait(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val resources = context.resources
+    val packageName = context.packageName
     val portraitId = remember(visual.portraitResourceName) {
-        context.resources.getIdentifier(visual.portraitResourceName, "drawable", context.packageName)
+        resources.getIdentifier(visual.portraitResourceName, "drawable", packageName)
+    }
+    val outfitId = remember(visual.outfitResourceName) {
+        resources.getIdentifier(visual.outfitResourceName, "drawable", packageName)
+    }
+    val sceneId = remember(visual.backgroundResourceName) {
+        resources.getIdentifier(visual.backgroundResourceName, "drawable", packageName)
     }
     val shape = RoundedCornerShape(24.dp)
 
@@ -45,27 +59,42 @@ internal fun AvatarPortrait(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        if (portraitId != 0) {
-            Image(
-                painter = painterResource(id = portraitId),
-                contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Box(
-                modifier = Modifier.fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .semantics {
-                        contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
-                    },
-                contentAlignment = Alignment.Center
-            ) {
+        Box(
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            if (sceneId != 0) {
+                Image(
+                    painter = painterResource(id = sceneId),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            }
+            if (portraitId != 0) {
+                Image(
+                    painter = painterResource(id = portraitId),
+                    contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
                 Text(
                     text = fallback,
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics {
+                        contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
+                    }
+                )
+            }
+            if (outfitId != 0) {
+                Image(
+                    painter = painterResource(id = outfitId),
+                    contentDescription = "Vestuario contextual: ${visual.professionKey}",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit
                 )
             }
         }
