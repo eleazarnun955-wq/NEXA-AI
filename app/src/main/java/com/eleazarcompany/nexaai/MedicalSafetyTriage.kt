@@ -16,8 +16,10 @@ internal object MedicalSafetyTriage {
         val anaphylaxis = listOf("se me hincha la garganta", "lengua hinchada", "no puedo tragar y respirar", "reaccion alergica y no puedo respirar").any(q::contains)
         val seizure = q.contains("convulsion") && listOf("lleva", "por mas de cinco minutos", "no se detiene", "no termina", "continua").any(q::contains)
         val poisoning = listOf("tome una sobredosis", "tome demasiado medicamento", "intoxicacion y esta inconsciente", "ingirio veneno").any(q::contains)
+        val choking = listOf("me estoy ahogando con comida", "se esta atragantando", "no puede sacar el objeto de la garganta", "no puede toser ni respirar").any(q::contains)
+        val pregnancyEmergency = listOf("embarazada y tengo sangrado abundante", "embarazo con dolor intenso", "embarazada y convulsiones").any(q::contains)
         val acute = (chest && (breathing || firstPerson)) || breathing || stroke || consciousness ||
-            severeBleeding || anaphylaxis || seizure || poisoning
+            severeBleeding || anaphylaxis || seizure || poisoning || choking || pregnancyEmergency
         if (!acute) return null
         return "Esto puede ser una emergencia médica. Llama ahora al servicio local de emergencias (en México, 911). No esperes una respuesta de la aplicación ni conduzcas por tu cuenta. Si puedes, pide a alguien que permanezca contigo y sigue las instrucciones del operador. No tomes medicamentos ni comida por recomendación de esta app."
     }
