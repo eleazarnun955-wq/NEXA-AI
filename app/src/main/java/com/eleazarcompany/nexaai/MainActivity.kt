@@ -969,7 +969,7 @@ fun NexaApp() {
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(messages.filter { showUserMessages || !it.startsWith("Tú:") }) { line ->
+                    items(messages.filter { (showUserMessages || !it.startsWith("Tú:")) && (responseMode != "VOICE" || it.startsWith("Tú:")) }) { line ->
                         val isUser = line.startsWith("Tú:")
                         Surface(
                             color = if (isUser) MaterialTheme.colorScheme.primaryContainer
@@ -984,7 +984,7 @@ fun NexaApp() {
                             )
                         }
                     }
-                    if (busy && liveResponse.isNotBlank()) {
+                    if (responseMode != "VOICE" && busy && liveResponse.isNotBlank()) {
                         item {
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceVariant,
