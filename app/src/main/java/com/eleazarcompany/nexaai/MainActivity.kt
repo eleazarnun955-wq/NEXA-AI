@@ -731,7 +731,7 @@ fun NexaApp() {
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
             val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
-            if (showUserMessages) messages = messages + "Tú: $question"
+            messages = messages + "Tú: $question"
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
