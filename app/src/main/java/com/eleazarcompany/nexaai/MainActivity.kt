@@ -794,6 +794,7 @@ fun NexaApp() {
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY · v126", style = MaterialTheme.typography.bodySmall)
+                        Text("Apariencia: $selectedGender · Voz personalizada", style = MaterialTheme.typography.labelSmall)
                         Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
