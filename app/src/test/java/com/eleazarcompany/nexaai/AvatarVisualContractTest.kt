@@ -42,4 +42,32 @@ class AvatarVisualContractTest {
         assertEquals(initial.portraitResourceName, changed.portraitResourceName)
         assertEquals(initial.faceIdentityToken, changed.faceIdentityToken)
     }
+    @Test
+    fun femalePortraitResourceKeyIsStableAcrossProfessionChanges() {
+        val initial = AvatarVisualContract.create(AvatarPersonaRouter.resolve("consulta general"), "Mujer")
+        val changed = AvatarVisualContract.changeProfession(
+            initial,
+            AvatarPersonaRouter.resolve("quiero aprender ciencia")
+        )
+        assertEquals("avatar_female_primary", initial.portraitResourceName)
+        assertEquals(initial.portraitResourceName, changed.portraitResourceName)
+        assertEquals(initial.faceIdentityToken, changed.faceIdentityToken)
+    }
+
+    @Test
+    fun conversationalStateDoesNotReplaceSelectedFace() {
+        val idle = AvatarVisualContract.create(AvatarPersonaRouter.resolve("hola"), "Hombre", AvatarMotionState.IDLE)
+        val speaking = AvatarVisualContract.create(AvatarPersonaRouter.resolve("hola"), "Hombre", AvatarMotionState.SPEAKING)
+        assertEquals(idle.faceIdentityToken, speaking.faceIdentityToken)
+        assertEquals(idle.portraitResourceName, speaking.portraitResourceName)
+    }
+
+    @Test
+    fun spanishGenderAliasesResolveConsistently() {
+        assertEquals(AvatarGender.MALE, AvatarGender.fromPreference("Masculino"))
+        assertEquals(AvatarGender.MALE, AvatarGender.fromPreference("Hombre"))
+        assertEquals(AvatarGender.FEMALE, AvatarGender.fromPreference("Femenino"))
+        assertEquals(AvatarGender.FEMALE, AvatarGender.fromPreference("Mujer"))
+    }
+
 }
