@@ -31,7 +31,7 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("Mecánica automotriz", "👨‍🔧", "👩‍🔧",
                     "Responde con enfoque de mecánica automotriz: diagnóstico ordenado, preguntas por marca/modelo/año/síntomas y seguridad antes de cada prueba.",
                     "Overol de taller, camisa de trabajo y protección apropiada", "Taller automotriz limpio con herramientas y vehículo al fondo", "Clara, práctica y técnica", "mechanic")
-            listOf("medicina", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor", "hospital").any(q::contains) ->
+            listOf("medicina", "medica", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor", "hospital").any(q::contains) ->
                 AvatarPersona("Medicina y salud", "👨‍⚕️", "👩‍⚕️",
                     "Responde con enfoque educativo de salud; no diagnostiques ni prescribas, identifica señales de alarma y recomienda valoración profesional cuando corresponda.",
                     "Bata clínica profesional con estetoscopio discreto", "Consultorio médico luminoso y profesional", "Empática, serena y precisa", "doctor")
