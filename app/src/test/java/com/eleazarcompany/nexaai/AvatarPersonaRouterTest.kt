@@ -80,6 +80,28 @@ class AvatarPersonaRouterTest {
         assertTrue(music.sceneDescription.contains("Estudio musical"))
     }
 
+    @Test fun photographyAndTransportQuestionsSelectTheirOwnPersonas() {
+        val photography = AvatarPersonaRouter.resolve("Consejos de fotografía y cámara")
+        assertEquals("photography", photography.assetKey)
+        assertTrue(photography.outfitDescription.contains("fotógrafo"))
+        assertTrue(photography.sceneDescription.contains("Estudio fotográfico"))
+
+        val transport = AvatarPersonaRouter.resolve("Ayúdame con logística y transporte")
+        assertEquals("transport", transport.assetKey)
+        assertTrue(transport.instruction.contains("seguridad vial"))
+        assertTrue(transport.sceneDescription.contains("logística"))
+    }
+
+    @Test fun photographyAndTransportPreserveMaleAndFemaleSelection() {
+        val photography = AvatarPersonaRouter.resolve("Quiero aprender fotografía")
+        assertEquals("📷", AvatarPersonaRouter.displayFor(photography, "Hombre"))
+        assertEquals("📷", AvatarPersonaRouter.displayFor(photography, "Mujer"))
+
+        val transport = AvatarPersonaRouter.resolve("Necesito información de transporte")
+        assertEquals("👨‍✈️", transport.male)
+        assertEquals("👩‍✈️", transport.female)
+    }
+
     @Test fun newAvatarPersonasKeepMaleAndFemalePresentationChoices() {
         val veterinary = AvatarPersonaRouter.resolve("Necesito información veterinaria")
         assertEquals("👨‍⚕️", veterinary.male)
