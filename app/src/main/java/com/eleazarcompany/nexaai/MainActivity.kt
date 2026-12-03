@@ -847,9 +847,10 @@ fun NexaApp() {
                                     showGenderSetup = true
                                 }
                             )
-                            DropdownMenuItem(
-                                text = { Text("Cómo responde NEXA") },
-                                onClick = { responseMode = "VOICE"; prefs.edit().putString("responseMode", "VOICE").apply() }
+                            Text(
+                                "Cómo responde NEXA",
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                style = MaterialTheme.typography.labelLarge
                             )
                             DropdownMenuItem(
                                 text = { Text(if (responseMode == "VOICE") "✓ Solo hablar" else "Solo hablar") },
