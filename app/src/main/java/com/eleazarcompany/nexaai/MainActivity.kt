@@ -553,6 +553,8 @@ fun NexaApp() {
     var showConversationPanel by remember { mutableStateOf(true) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
+    var responseMode by remember { mutableStateOf(prefs.getString("responseMode", "BOTH") ?: "BOTH") }
+    var showUserMessages by remember { mutableStateOf(prefs.getBoolean("showUserMessages", true)) }
     var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
     var wakeStatus by remember { mutableStateOf(if (wakeListening) "Comprobando escucha…" else "Escucha apagada") }
     DisposableEffect(context) {
@@ -729,7 +731,7 @@ fun NexaApp() {
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
             val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
-            messages = messages + "Tú: $question"
+            if (showUserMessages) messages = messages + "Tú: $question"
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
@@ -756,7 +758,7 @@ fun NexaApp() {
                 knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
-                if (voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
+                if (responseMode != "TEXT" && voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
@@ -844,6 +846,10 @@ fun NexaApp() {
                                     setupNickname = assistantNickname
                                     showGenderSetup = true
                                 }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Opciones de respuesta y privacidad") },
+                                onClick = { immersiveMenuExpanded = false; showConversationPanel = true }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (voiceEnabled) "Desactivar audio" else "Activar audio") },
@@ -938,13 +944,32 @@ fun NexaApp() {
                     Column(
                         Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
+                        Text("Cómo responde NEXA", style = MaterialTheme.typography.labelLarge)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("VOICE" to "Solo hablar", "TEXT" to "Solo escribir", "BOTH" to "Hablar y escribir").forEach { (mode, label) ->
+                                TextButton(
+                                    onClick = { responseMode = mode; prefs.edit().putString("responseMode", mode).apply() },
+                                    modifier = Modifier.weight(1f)
+                                ) { Text(if (responseMode == mode) "✓ $label" else label, style = MaterialTheme.typography.labelSmall) }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Text("Mostrar lo que escribo", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                            Switch(
+                                checked = showUserMessages,
+                                onCheckedChange = {
+                                    showUserMessages = it
+                                    prefs.edit().putBoolean("showUserMessages", it).apply()
+                                }
+                            )
+                        }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(messages) { line ->
+                    items(messages.filter { showUserMessages || !it.startsWith("Tú:") }) { line ->
                         val isUser = line.startsWith("Tú:")
                         Surface(
                             color = if (isUser) MaterialTheme.colorScheme.primaryContainer
