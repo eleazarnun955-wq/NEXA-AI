@@ -866,16 +866,7 @@ fun NexaApp() {
                             )
                             DropdownMenuItem(
                                 text = {
-                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                        Text("Mostrar lo que escribo", modifier = Modifier.weight(1f))
-                                        Switch(
-                                            checked = showUserMessages,
-                                            onCheckedChange = {
-                                                showUserMessages = it
-                                                prefs.edit().putBoolean("showUserMessages", it).apply()
-                                            }
-                                        )
-                                    }
+                                    Text("Mostrar lo que escribo: ${if (showUserMessages) "Activado" else "Desactivado"}")
                                 },
                                 onClick = {
                                     showUserMessages = !showUserMessages
