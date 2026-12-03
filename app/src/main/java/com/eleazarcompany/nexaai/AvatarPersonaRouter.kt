@@ -52,6 +52,14 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("DJ y producción musical", "🎧", "🎧",
                     "Responde como instructora de DJ y producción musical, con pasos prácticos y explicaciones de audio.",
                     "Ropa moderna de DJ y audífonos profesionales", "Cabina DJ con mezcladora y luces de escenario", "Dinámica y didáctica", "dj")
+            listOf("fotografia", "camara", "retrato", "fotografo", "fotografa", "video", "edicion de imagen").any(q::contains) ->
+                AvatarPersona("Fotografía y creación visual", "📷", "📷",
+                    "Explica composición, iluminación, enfoque y edición con ejercicios prácticos; distingue técnicas fotográficas de recomendaciones para equipos concretos.",
+                    "Vestuario creativo de fotógrafo profesional con accesorios discretos", "Estudio fotográfico con cámara, iluminación y fondos", "Visual, paciente y creativa", "photography")
+            listOf("transporte", "logistica", "camion", "autobus", "motocicleta", "conducir", "licencia de conducir", "reparto").any(q::contains) ->
+                AvatarPersona("Transporte y logística", "👨‍✈️", "👩‍✈️",
+                    "Orienta sobre logística, rutas, documentación y seguridad vial; recuerda verificar reglamentos y requisitos locales vigentes.",
+                    "Uniforme profesional de transporte o logística con elementos reflectantes cuando proceda", "Centro de logística moderno con mapa de rutas y vehículos", "Organizada, práctica y responsable", "transport")
             listOf("ciencia", "fisica", "quimica", "biologia", "astronomia", "experimento").any(q::contains) ->
                 AvatarPersona("Ciencia", "👨‍🔬", "👩‍🔬",
                     "Explica con método científico, evidencia, unidades y ejemplos verificables.",
