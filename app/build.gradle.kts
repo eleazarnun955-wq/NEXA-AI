@@ -11,11 +11,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v131"
+        applicationId = "com.eleazarcompany.nexaai.v132"
         minSdk = 26
         targetSdk = 35
-        versionCode = 131
-        versionName = "1.0.0-v131"
+        versionCode = 132
+        versionName = "1.0.0-v132"
     }
 
     compileOptions {
@@ -36,6 +36,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.0")
     implementation("androidx.compose.ui:ui:1.7.6")
+    implementation("androidx.compose.animation:animation:1.7.6")
     implementation("androidx.compose.ui:ui-tooling-preview:1.7.6")
     implementation("androidx.compose.material3:material3:1.3.1")
     implementation("androidx.compose.material:material-icons-extended:1.7.6")
