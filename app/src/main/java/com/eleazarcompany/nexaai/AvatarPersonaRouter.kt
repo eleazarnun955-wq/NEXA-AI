@@ -18,7 +18,7 @@ internal data class AvatarPersona(
 
 internal object AvatarPersonaRouter {
     fun displayFor(persona: AvatarPersona, gender: String): String =
-        if (gender.equals("Hombre", ignoreCase = true)) persona.male else persona.female
+        if (AvatarGender.fromPreference(gender) == AvatarGender.MALE) persona.male else persona.female
 
     fun resolve(question: String): AvatarPersona {
         val q = LocalQueryLanguage.normalize(question)
