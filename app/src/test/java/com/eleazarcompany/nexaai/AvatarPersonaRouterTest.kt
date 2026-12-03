@@ -37,6 +37,8 @@ class AvatarPersonaRouterTest {
         assertEquals(persona.male, AvatarPersonaRouter.displayFor(persona, "Hombre"))
         assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "Mujer"))
         assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "otro"))
+        assertEquals("doctor_male", AvatarPersonaRouter.assetVariantKey(persona, "Hombre"))
+        assertEquals("doctor_female", AvatarPersonaRouter.assetVariantKey(persona, "Mujer"))
     }
 
 }
