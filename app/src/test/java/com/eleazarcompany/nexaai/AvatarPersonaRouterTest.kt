@@ -39,4 +39,19 @@ class AvatarPersonaRouterTest {
         assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "otro"))
     }
 
+    @Test fun businessAndFinanceQuestionsSelectExecutiveWardrobe() {
+        assertEquals("business", AvatarPersonaRouter.resolve("Cómo hago crecer mi negocio").assetKey)
+        assertEquals("finance", AvatarPersonaRouter.resolve("Cómo organizar mis finanzas y ahorro").assetKey)
+    }
+
+    @Test fun sportsAndTravelQuestionsSelectContextualWardrobe() {
+        assertEquals("sports", AvatarPersonaRouter.resolve("Quiero empezar entrenamiento deportivo").assetKey)
+        assertEquals("travel", AvatarPersonaRouter.resolve("Ayúdame a planear mis vacaciones").assetKey)
+    }
+
+    @Test fun constructionQuestionsSelectSafetyClothing() {
+        val persona = AvatarPersonaRouter.resolve("Necesito ayuda con una obra de construcción")
+        assertEquals("construction", persona.assetKey)
+        assertTrue(persona.outfitDescription.contains("Casco"))
+    }
 }
