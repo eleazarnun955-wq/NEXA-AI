@@ -19,7 +19,7 @@ internal object WakePhraseMatcher {
         if (spoken.isBlank()) return null
 
         // Speech-to-text may hear "hey" as "ey" or "ehy" in Mexican Spanish.
-        val prefixes = listOf("hey ", "hei ", "ehi ", "heyi ", "ey ", "eyy ", "ehy ", "eh ", "eii ", "ei ", undefined)
+        val prefixes = listOf("hey ", "hei ", "ehi ", "heyi ", "ey ", "eyy ", "ehy ", "eh ", "eii ", "ei ", "oye ", "hola ", "buenas ", "hi ", "hiya ", "hey ya ", "oye ya ", "eiii ", "ey ya ", "ya ")
         // ASR may prepend more than one courtesy/wake filler (e.g. "oye, hey Yiya").
         // Strip a bounded sequence so the user's configured nickname remains matchable.
         repeat(3) {
