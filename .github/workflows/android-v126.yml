@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v126-cinco-ramas-integradas]
+    branches: [nexa-v126-cinco-ramas-paralelo]
 jobs:
   build:
     runs-on: ubuntu-24.04
