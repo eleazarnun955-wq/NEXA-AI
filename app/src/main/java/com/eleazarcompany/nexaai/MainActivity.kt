@@ -26,6 +26,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
@@ -514,6 +516,8 @@ private fun buildConversationContext(lines: List<String>): String =
 @Composable
 fun NexaApp() {
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
     var customKnowledge by remember {
         mutableStateOf(runCatching {
@@ -725,6 +729,10 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            // Sending returns the UI to the immersive avatar view.
+            keyboardController?.hide()
+            focusManager.clearFocus()
+            showConversationPanel = false
             val deviceActionReply = AndroidActionRouter.execute(context, question)
             val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
