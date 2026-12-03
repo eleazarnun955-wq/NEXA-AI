@@ -68,14 +68,14 @@ internal object VoiceAppCommandMatcher {
         val phrase = commandBody(command)
             .removePrefix("por favor ").removeSuffix(" por favor").trim()
         return when (phrase) {
-            "abre camara", "abre la camara", "abrir camara", "inicia la camara", "inicia camara", "quiero tomar una foto" -> DeviceUtilityAction.CAMERA
-            "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora", "haz una cuenta", "quiero usar la calculadora" -> DeviceUtilityAction.CALCULATOR
-            "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario", "muestra mi calendario" -> DeviceUtilityAction.CALENDAR
+            "abre camara", "abre la camara", "abrir camara", "inicia la camara", "inicia camara", "quiero tomar una foto", "toma una foto", "quiero abrir la camara", "enciende la camara" -> DeviceUtilityAction.CAMERA
+            "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora", "haz una cuenta", "quiero usar la calculadora", "saca la calculadora", "abre mi calculadora" -> DeviceUtilityAction.CALCULATOR
+            "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario", "muestra mi calendario", "que tengo en mi calendario", "ensename el calendario" -> DeviceUtilityAction.CALENDAR
             "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj", "muestra mis alarmas" -> DeviceUtilityAction.CLOCK
-            "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos" -> DeviceUtilityAction.CONTACTS
+            "abre contactos", "abre los contactos", "abrir contactos", "inicia contactos", "busca un contacto", "quiero ver mis contactos" -> DeviceUtilityAction.CONTACTS
             "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "abre la aplicacion telefono", "marcar numero" -> DeviceUtilityAction.PHONE
             "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes", "abre la aplicacion mensajes" -> DeviceUtilityAction.MESSAGES
-            "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos", "abre gestor de archivos" -> DeviceUtilityAction.FILES
+            "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos", "abre gestor de archivos", "muestra mis descargas", "abre descargas" -> DeviceUtilityAction.FILES
             else -> null
         }
     }
