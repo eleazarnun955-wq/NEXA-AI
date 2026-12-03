@@ -1073,10 +1073,18 @@ fun NexaApp() {
                     ),
                     keyboardActions = androidx.compose.foundation.text.KeyboardActions(
                         onSend = { sendMessage() }
-                    )
+                    ),
+                    trailingIcon = {
+                        TextButton(
+                            onClick = { sendMessage() },
+                            enabled = prompt.isNotBlank() && !busy
+                        ) {
+                            Text("Enviar")
+                        }
+                    }
                 )
                 Text(
-                    if (aiReady) "Pulsa «Enviar» en el teclado para conversar. 🔊 activa o silencia mi voz."
+                    if (aiReady) "Toca el cuadro para escribir. Pulsa Enviar en el teclado o aquí; NEXA volverá a pantalla completa."
                     else "Puedes escribir mientras NEXA termina de preparar su cerebro local.",
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
