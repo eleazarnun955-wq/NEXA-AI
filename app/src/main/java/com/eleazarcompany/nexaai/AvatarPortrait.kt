@@ -48,7 +48,7 @@ internal fun AvatarPortrait(
         if (portraitId != 0) {
             Image(
                 painter = painterResource(id = portraitId),
-                contentDescription = "Retrato oficial \${visual.gender.key} de NEXA; identidad \${visual.identityKey}; estado \${visual.motionState.name.lowercase()}",
+                contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
@@ -57,7 +57,7 @@ internal fun AvatarPortrait(
                 modifier = Modifier.fillMaxSize()
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .semantics {
-                        contentDescription = "Falta integrar el retrato oficial \${visual.gender.key}; identidad reservada \${visual.identityKey}"
+                        contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
                     },
                 contentAlignment = Alignment.Center
             ) {
