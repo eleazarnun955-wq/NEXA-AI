@@ -12,7 +12,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v131"
+        android:label="NEXA AI v132"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true">
         <activity
