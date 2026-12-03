@@ -130,4 +130,9 @@ class VoiceAppCommandMatcherTest {
         assertEquals(VolumeAction.DOWN, VoiceAppCommandMatcher.resolveVolumeAction("baja el volumen multimedia"))
     }
 
+    @Test fun resolvesVoiceRecorderAliases() {
+        for (phrase in listOf("abre grabadora", "abre la grabadora", "graba una nota de voz", "quiero grabar audio", "inicia grabadora")) {
+            assertEquals(DeviceUtilityAction.RECORDER, VoiceAppCommandMatcher.resolveDeviceUtility(phrase))
+        }
+    }
 }
