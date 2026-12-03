@@ -26,7 +26,7 @@ class WakePhraseMatcherTest {
     }
 
     @Test fun acceptsMoreSpeechRecognitionVariantsForConfiguredNickname() {
-        for (phrase in listOf("Hey ya Yiya", "Eiii Yiya", "Oye, ehy, Yiya")) {
+        for (phrase in listOf("Hey ya Yiya", "Eiii Yiya", "Oye, ehy, Yiya", "Buenas Yiya", "Oye ya Yiya", "Ey ya Yiya")) {
             assertEquals("yiya", WakePhraseMatcher.match(phrase, listOf("Yiya"))?.name)
         }
     }
