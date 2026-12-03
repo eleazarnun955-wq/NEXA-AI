@@ -51,6 +51,14 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, por favor abre la cámara"))
     }
 
+    @Test fun recognizesMoreNaturalDeviceUtilityPhrases() {
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, toma una foto"))
+        assertEquals(DeviceUtilityAction.CALCULATOR, VoiceAppCommandMatcher.resolveDeviceUtility("saca la calculadora"))
+        assertEquals(DeviceUtilityAction.CALENDAR, VoiceAppCommandMatcher.resolveDeviceUtility("que tengo en mi calendario"))
+        assertEquals(DeviceUtilityAction.CONTACTS, VoiceAppCommandMatcher.resolveDeviceUtility("busca un contacto"))
+        assertEquals(DeviceUtilityAction.FILES, VoiceAppCommandMatcher.resolveDeviceUtility("abre descargas"))
+    }
+
     @Test fun recognizesSettingsAndAccents() {
         assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)
