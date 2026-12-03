@@ -822,13 +822,14 @@ fun NexaApp() {
                     AvatarPortrait(
                         visual = avatarVisual,
                         fallback = avatarFace,
-                        modifier = Modifier.size(64.dp)
+                        modifier = Modifier.width(88.dp).height(116.dp)
                     )
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
-                        Text("${avatarRole.label} · ELEAZAR COMPANY · v126", style = MaterialTheme.typography.bodySmall)
-                        Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                        Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        Text("${avatarRole.label} · ELEAZAR COMPANY · v127", style = MaterialTheme.typography.bodySmall)
+                        Text("Avatar ${selectedGender.lowercase()} · ${avatarMotionState.name.lowercase()}", style = MaterialTheme.typography.labelMedium)
+                        Text("Vestuario: ${avatarRole.outfitDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                        Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 2)
                     }
                     IconButton(onClick = { showClearHistoryDialog = true }) {
                         Text("🗑️", style = MaterialTheme.typography.titleLarge)
