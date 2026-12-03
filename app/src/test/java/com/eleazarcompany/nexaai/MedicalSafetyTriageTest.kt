@@ -13,6 +13,11 @@ class MedicalSafetyTriageTest {
         assertNotNull(MedicalSafetyTriage.reply("Tengo una convulsion que no se detiene"))
     }
 
+    @Test fun recognizesAdditionalAcuteChokingAndPregnancyWarningSigns() {
+        assertNotNull(MedicalSafetyTriage.reply("Mi familiar se esta atragantando y no puede respirar"))
+        assertNotNull(MedicalSafetyTriage.reply("Estoy embarazada y tengo sangrado abundante"))
+    }
+
     @Test fun educationalQuestionsDoNotTriggerEmergencyOverride() {
         assertNull(MedicalSafetyTriage.reply("Que es un infarto"))
         assertNull(MedicalSafetyTriage.reply("Como funciona el corazon"))
