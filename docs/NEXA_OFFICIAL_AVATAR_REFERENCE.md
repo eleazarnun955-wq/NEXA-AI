@@ -20,4 +20,9 @@ The code resolves these stable keys as `avatar_male_primary` and `avatar_female_
 Profession outfit layers use `outfit_<gender>_<persona-key>`; scene layers use `avatar_scene_<persona-key>`.
 
 ## Asset status
-The original approved reference image is a composite containing both avatars and surrounding promotional text. It is retained as the design source in this project context, but separate clean portrait assets have not yet been committed as Android drawables. Until those clean assets are added, the app must explicitly show a placeholder. Do not claim photorealistic portraits or lip-sync are complete.
+The user has also supplied separate portrait reference files in this conversation workspace:
+- `NEXA_Avatar_Masculino_Referencia.png` (315 × 760)
+- `NEXA_Avatar_Femenino_Referencia.png` (385 × 760)
+- `NEXA_AI_V123_Referencia_Maestra.png` (1536 × 1024 composite)
+
+Both individual portraits have been visually inspected and match the official male/female identities in the master reference. These originals are available to the current build workspace, but they have not yet been committed as Android drawable binaries. Do not replace them with generated lookalikes. The app must continue to show an explicit placeholder until the original portrait binaries are included in the Android resource tree. Do not claim photorealistic portraits or lip-sync are complete.
