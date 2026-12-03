@@ -1,5 +1,10 @@
 package com.eleazarcompany.nexaai
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -24,15 +30,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * Layered portrait renderer. Optional transparent PNG resources are resolved
- * independently, so missing outfit/scene assets never hide the primary face.
- *
- * Resource keys:
- * - avatar_<gender>_primary: approved, stable face portrait
- * - avatar_scene_<profession>: background scene
- * - outfit_<gender>_<profession>: transparent clothing/accessory overlay
- *
- * Profession changes must never replace the selected face identity.
+ * Layered avatar renderer with subtle state-driven motion.
+ * Face, outfit and scene assets are independently optional.
+ * This is presentation animation, not phoneme-level lip synchronization.
  */
 @Composable
 internal fun AvatarPortrait(
@@ -52,10 +52,29 @@ internal fun AvatarPortrait(
     val sceneId = remember(visual.backgroundResourceName) {
         resources.getIdentifier(visual.backgroundResourceName, "drawable", packageName)
     }
-    val shape = RoundedCornerShape(24.dp)
 
+    val (minimumScale, maximumScale, duration) = when (visual.motionState) {
+        AvatarMotionState.IDLE -> Triple(1.000f, 1.006f, 2400)
+        AvatarMotionState.LISTENING -> Triple(1.006f, 1.022f, 900)
+        AvatarMotionState.THINKING -> Triple(1.000f, 1.010f, 1500)
+        AvatarMotionState.SPEAKING -> Triple(1.002f, 1.018f, 420)
+    }
+    val motion = rememberInfiniteTransition(label = "nexa-avatar-motion")
+    val scale = motion.animateFloat(
+        initialValue = minimumScale,
+        targetValue = maximumScale,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = duration),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "avatar-state-pulse"
+    ).value
+
+    val shape = RoundedCornerShape(24.dp)
     Surface(
-        modifier = modifier.clip(shape).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f), shape),
+        modifier = modifier
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f), shape),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
@@ -71,31 +90,39 @@ internal fun AvatarPortrait(
                     contentScale = ContentScale.Crop
                 )
             }
-            if (portraitId != 0) {
-                Image(
-                    painter = painterResource(id = portraitId),
-                    contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-            } else {
-                Text(
-                    text = fallback,
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
-                    }
-                )
-            }
-            if (outfitId != 0) {
-                Image(
-                    painter = painterResource(id = outfitId),
-                    contentDescription = "Vestuario contextual: ${visual.professionKey}",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Fit
-                )
+            Box(
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+                contentAlignment = Alignment.Center
+            ) {
+                if (portraitId != 0) {
+                    Image(
+                        painter = painterResource(id = portraitId),
+                        contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Text(
+                        text = fallback,
+                        style = MaterialTheme.typography.displayMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics {
+                            contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
+                        }
+                    )
+                }
+                if (outfitId != 0) {
+                    Image(
+                        painter = painterResource(id = outfitId),
+                        contentDescription = "Vestuario contextual: ${visual.professionKey}",
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
         }
     }
