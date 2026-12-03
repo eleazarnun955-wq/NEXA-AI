@@ -12,6 +12,8 @@ class LocalCognitionEngineTest {
     @Test fun classifiesCommonSpanishQuestionForms() {
         assertEquals(LocalCognitionEngine.Intent.COMPARE, LocalCognitionEngine.classify("Compara estas opciones"))
         assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Explícame paso a paso cómo se hace"))
+        assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Enséñame a configurar mi teléfono"))
+        assertEquals(LocalCognitionEngine.Intent.STEPS, LocalCognitionEngine.classify("Dime cómo hacerlo paso a paso"))
         assertEquals(LocalCognitionEngine.Intent.ADVANTAGES, LocalCognitionEngine.classify("Dime las ventajas"))
         assertEquals(LocalCognitionEngine.Intent.DISADVANTAGES, LocalCognitionEngine.classify("Cuáles son los riesgos y desventajas"))
         assertEquals(LocalCognitionEngine.Intent.CHECKLIST, LocalCognitionEngine.classify("Haz una lista de lo que necesito"))
