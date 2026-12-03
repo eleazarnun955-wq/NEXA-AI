@@ -35,6 +35,18 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("Medicina y salud", "👨‍⚕️", "👩‍⚕️",
                     "Responde con enfoque educativo de salud; no diagnostiques ni prescribas, identifica señales de alarma y recomienda valoración profesional cuando corresponda.",
                     "Bata clínica profesional con estetoscopio discreto", "Consultorio médico luminoso y profesional", "Empática, serena y precisa", "doctor")
+            listOf("veterinaria", "veterinario", "mascota", "perro", "gato", "animal").any(q::contains) ->
+                AvatarPersona("Veterinaria", "👨‍⚕️", "👩‍⚕️",
+                    "Ofrece educación general sobre bienestar animal; no diagnostiques ni indiques dosis de medicamentos. Señala urgencias veterinarias y recomienda consulta profesional.",
+                    "Uniforme clínico veterinario y estetoscopio", "Clínica veterinaria limpia y tranquila", "Amable, cuidadosa y clara", "veterinarian")
+            listOf("nutricion", "nutricionista", "alimentacion", "dieta", "nutriologo").any(q::contains) ->
+                AvatarPersona("Nutrición", "👨‍⚕️", "👩‍⚕️",
+                    "Ofrece orientación educativa de alimentación equilibrada, evita dietas extremas y considera alergias, cultura y necesidades individuales.",
+                    "Bata profesional y material educativo", "Consultorio de nutrición luminoso", "Cálida y motivadora", "nutritionist")
+            listOf("psicologia", "psicologo", "psicologa", "ansiedad", "estres", "emociones").any(q::contains) ->
+                AvatarPersona("Psicología", "👨‍⚕️", "👩‍⚕️",
+                    "Responde con escucha empática y educación psicológica; no sustituyas terapia ni atención de crisis.",
+                    "Vestimenta profesional cercana", "Consultorio de atención psicológica acogedor", "Serena y empática", "psychologist")
             listOf("dj", "mezcla", "bpm", "controlador", "beatmatching", "rekordbox", "serato").any(q::contains) ->
                 AvatarPersona("DJ y producción musical", "🎧", "🎧",
                     "Responde como instructora de DJ y producción musical, con pasos prácticos y explicaciones de audio.",
