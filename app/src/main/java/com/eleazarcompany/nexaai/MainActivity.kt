@@ -549,6 +549,8 @@ fun NexaApp() {
     var selectedGender by remember { mutableStateOf(prefs.getString("gender", null) ?: "Mujer") }
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var immersiveMenuExpanded by remember { mutableStateOf(false) }
+    var showConversationPanel by remember { mutableStateOf(true) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
@@ -818,35 +820,44 @@ fun NexaApp() {
     MaterialTheme {
         Scaffold(
             topBar = {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    AvatarPortrait(
-                        visual = avatarVisual,
-                        fallback = avatarFace,
-                        modifier = Modifier.width(88.dp).height(116.dp)
-                    )
-                    Column(Modifier.weight(1f)) {
-                        Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
-                        Text("${avatarRole.label} · ELEAZAR COMPANY · v127", style = MaterialTheme.typography.bodySmall)
-                        Text("Avatar ${selectedGender.lowercase()} · ${avatarMotionState.name.lowercase()}", style = MaterialTheme.typography.labelMedium)
-                        Text("Vestuario: ${avatarRole.outfitDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 2)
-                        Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 2)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Box {
+                        IconButton(onClick = { immersiveMenuExpanded = true }) {
+                            Text("⋮", style = MaterialTheme.typography.headlineMedium)
+                        }
+                        DropdownMenu(
+                            expanded = immersiveMenuExpanded,
+                            onDismissRequest = { immersiveMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Limpiar pantalla") },
+                                onClick = { immersiveMenuExpanded = false; showClearHistoryDialog = true }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Cambiar nombre o avatar") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    setupAssistantName = assistantName
+                                    setupNickname = assistantNickname
+                                    showGenderSetup = true
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (voiceEnabled) "Desactivar audio" else "Activar audio") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    voiceEnabled = !voiceEnabled
+                                    prefs.edit().putBoolean("voice", voiceEnabled).apply()
+                                }
+                            )
+                        }
                     }
-                    IconButton(onClick = { showClearHistoryDialog = true }) {
-                        Text("🗑️", style = MaterialTheme.typography.titleLarge)
-                    }
-                    IconButton(onClick = {
-                        setupAssistantName = assistantName
-                        setupNickname = assistantNickname
-                        showGenderSetup = true
-                    }) {
-                        Text("👤", style = MaterialTheme.typography.titleLarge)
-                    }
-                    IconButton(onClick = {
-                        voiceEnabled = !voiceEnabled
-                        prefs.edit().putBoolean("voice", voiceEnabled).apply()
-                    }) {
-                        Text(if (voiceEnabled) "🔊" else "🔇", style = MaterialTheme.typography.titleLarge)
-                    }
+                    Text(assistantDisplayName, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.weight(1f))
+                    Text("VIDEOLLAMADA", style = MaterialTheme.typography.labelSmall)
                 }
             }
         ) { padding ->
@@ -910,9 +921,23 @@ fun NexaApp() {
                     }) { Text("Guardar y continuar") }
                 })
             }
-            Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 14.dp, vertical = 8.dp)
-            ) {
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                AvatarPortrait(
+                    visual = avatarVisual,
+                    fallback = avatarFace,
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (showConversationPanel) {
+                    Surface(
+                        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                            .fillMaxWidth().fillMaxHeight(0.62f).padding(horizontal = 8.dp, vertical = 8.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                        tonalElevation = 8.dp
+                    ) {
+                    Column(
+                        Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -1028,6 +1053,16 @@ fun NexaApp() {
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp)
                 )
+                    }
+                    }
+                } else {
+                    ExtendedFloatingActionButton(
+                        onClick = { showConversationPanel = true },
+                        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom = 20.dp),
+                        text = { Text("Mostrar conversación") },
+                        icon = { Text("💬") }
+                    )
+                }
             }
         }
     }
