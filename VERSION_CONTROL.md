@@ -2,13 +2,13 @@
 
 ## Versión activa en esta rama
 
-- Versión de producto: **NEXA AI v128**
-- Paquete Android: `com.eleazarcompany.nexaai.v128`
-- `versionCode`: `128`
-- `versionName`: `1.0.0-v128`
-- APK de CI: `NEXA-AI-v128-cinco-ramas-apk`
-- Rama: `nexa-v128-cinco-ramas-independent`
-- Base funcional: `nexa-v127-cinco-ramas-avatar-ui`
+- Versión de producto: **NEXA AI v129**
+- Paquete Android: `com.eleazarcompany.nexaai.v129`
+- `versionCode`: `129`
+- `versionName`: `1.0.0-v129`
+- APK de CI: `NEXA-AI-v129-cinco-ramas-apk`
+- Rama: `nexa-v129-cinco-ramas-independent`
+- Base funcional: `nexa-v128-cinco-ramas-independent`
 
 ## Regla obligatoria para cada entrega
 
@@ -24,6 +24,6 @@
 
 El número de la versión del repositorio identifica el APK compilado desde esa rama. No demuestra qué versión está instalada actualmente en un teléfono; eso debe comprobarse en la información de la aplicación del dispositivo.
 
-## Registro de v128
+## Registro de v129
 
-Versión independiente basada en v127. Se incrementaron `applicationId`, `versionCode`, `versionName`, etiqueta visible y artefacto de CI para permitir instalar v128 junto con v127. Esta rama no modifica la rama principal ni la v127.
+Versión independiente basada en v127. Se incrementaron `applicationId`, `versionCode`, `versionName`, etiqueta visible y artefacto de CI para permitir instalar v129 junto con v127. Esta rama no modifica la rama principal ni la v127.
