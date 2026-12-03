@@ -8,6 +8,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -595,6 +598,7 @@ fun NexaApp() {
         }
     }
     var speechReady by remember { mutableStateOf(false) }
+    var avatarSpeaking by remember { mutableStateOf(false) }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
     }
@@ -606,7 +610,21 @@ fun NexaApp() {
             if (matching != null) speech.voice = matching
         }
     }
-    DisposableEffect(speech) { onDispose { speech.stop(); speech.shutdown() } }
+    DisposableEffect(speech) {
+        speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) {
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = true }
+            }
+            override fun onDone(utteranceId: String?) {
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false }
+            }
+            @Deprecated("Deprecated in Java")
+            override fun onError(utteranceId: String?) {
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false }
+            }
+        })
+        onDispose { speech.stop(); speech.shutdown() }
+    }
 
     val localAi = remember(context) { LocalAiManager.shared(context).also { it.retain() } }
     var aiReady by remember { mutableStateOf(false) }
@@ -628,11 +646,17 @@ fun NexaApp() {
     val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
     val avatarRole = remember(latestQuestion) { AvatarPersonaRouter.resolve(latestQuestion) }
     val avatarFace = AvatarPersonaRouter.displayFor(avatarRole, selectedGender)
-    val avatarVisual = remember(avatarRole, selectedGender, busy) {
+    val avatarMotionState = when {
+        avatarSpeaking -> AvatarMotionState.SPEAKING
+        busy -> AvatarMotionState.THINKING
+        wakeListening -> AvatarMotionState.LISTENING
+        else -> AvatarMotionState.IDLE
+    }
+    val avatarVisual = remember(avatarRole, selectedGender, avatarMotionState) {
         AvatarVisualContract.create(
             persona = avatarRole,
             genderPreference = selectedGender,
-            motionState = if (busy) AvatarMotionState.THINKING else AvatarMotionState.IDLE
+            motionState = avatarMotionState
         )
     }
 
