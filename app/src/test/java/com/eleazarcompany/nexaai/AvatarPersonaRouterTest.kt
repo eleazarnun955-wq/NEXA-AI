@@ -62,4 +62,32 @@ class AvatarPersonaRouterTest {
         assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "Mujer"))
     }
 
+    @Test fun veterinaryAgricultureBeautyAndMusicChooseContextualOutfits() {
+        val vet = AvatarPersonaRouter.resolve("Mi perro necesita información veterinaria")
+        assertEquals("veterinary", vet.assetKey)
+        assertTrue(vet.outfitDescription.contains("Bata veterinaria"))
+
+        val farm = AvatarPersonaRouter.resolve("Cómo mejorar el riego de mi cultivo")
+        assertEquals("agriculture", farm.assetKey)
+        assertTrue(farm.outfitDescription.contains("Ropa de campo"))
+
+        val beauty = AvatarPersonaRouter.resolve("Consejos para el cuidado del cabello")
+        assertEquals("beauty", beauty.assetKey)
+        assertTrue(beauty.sceneDescription.contains("Estudio de belleza"))
+
+        val music = AvatarPersonaRouter.resolve("Quiero aprender guitarra y música")
+        assertEquals("musician", music.assetKey)
+        assertTrue(music.sceneDescription.contains("Estudio musical"))
+    }
+
+    @Test fun newAvatarPersonasKeepMaleAndFemalePresentationChoices() {
+        val veterinary = AvatarPersonaRouter.resolve("Necesito información veterinaria")
+        assertEquals("👨‍⚕️", veterinary.male)
+        assertEquals("👩‍⚕️", veterinary.female)
+
+        val agriculture = AvatarPersonaRouter.resolve("Quiero aprender agricultura")
+        assertEquals("👨‍🌾", agriculture.male)
+        assertEquals("👩‍🌾", agriculture.female)
+    }
+
 }
