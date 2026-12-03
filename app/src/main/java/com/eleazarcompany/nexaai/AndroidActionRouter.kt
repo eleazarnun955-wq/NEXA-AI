@@ -48,6 +48,7 @@ internal object AndroidActionRouter {
             DeviceUtilityAction.PHONE -> Intent(Intent.ACTION_DIAL)
             DeviceUtilityAction.MESSAGES -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)
             DeviceUtilityAction.FILES -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_FILES)
+            DeviceUtilityAction.RECORDER -> Intent(android.provider.MediaStore.Audio.Media.RECORD_SOUND_ACTION)
         }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching {
             context.startActivity(intent)
@@ -61,6 +62,7 @@ internal object AndroidActionRouter {
                 DeviceUtilityAction.PHONE -> "Abriendo el marcador. No iniciaré llamadas sin que tú las confirmes."
                 DeviceUtilityAction.MESSAGES -> "Abriendo tus mensajes."
                 DeviceUtilityAction.FILES -> "Abriendo tus archivos."
+                DeviceUtilityAction.RECORDER -> "Abriendo la grabadora de sonido."
             }
         }.getOrElse {
             "No encontré una aplicación disponible para abrir esa herramienta."
