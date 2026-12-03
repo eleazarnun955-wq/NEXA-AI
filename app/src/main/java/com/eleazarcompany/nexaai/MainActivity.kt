@@ -989,7 +989,8 @@ fun NexaApp() {
                 if (showConversationPanel) {
                     Surface(
                         modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
-                            .fillMaxWidth().fillMaxHeight(0.62f).padding(horizontal = 8.dp, vertical = 8.dp),
+                            .fillMaxWidth().fillMaxHeight(0.62f).padding(horizontal = 8.dp, vertical = 8.dp)
+                            .imePadding(),
                         shape = MaterialTheme.shapes.extraLarge,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         tonalElevation = 8.dp
