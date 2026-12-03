@@ -628,6 +628,13 @@ fun NexaApp() {
     val latestQuestion = messages.lastOrNull { it.startsWith("Tú:") }?.substringAfter("Tú:") ?: ""
     val avatarRole = remember(latestQuestion) { AvatarPersonaRouter.resolve(latestQuestion) }
     val avatarFace = AvatarPersonaRouter.displayFor(avatarRole, selectedGender)
+    val avatarVisual = remember(avatarRole, selectedGender, busy) {
+        AvatarVisualContract.create(
+            persona = avatarRole,
+            genderPreference = selectedGender,
+            motionState = if (busy) AvatarMotionState.THINKING else AvatarMotionState.IDLE
+        )
+    }
 
     DisposableEffect(localAi) { onDispose { localAi.release() } }
 
@@ -788,9 +795,11 @@ fun NexaApp() {
         Scaffold(
             topBar = {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer) {
-                        Text(avatarFace, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), style = MaterialTheme.typography.headlineLarge)
-                    }
+                    AvatarPortrait(
+                        visual = avatarVisual,
+                        fallback = avatarFace,
+                        modifier = Modifier.size(64.dp)
+                    )
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
                         Text("${avatarRole.label} · ELEAZAR COMPANY · v126", style = MaterialTheme.typography.bodySmall)
