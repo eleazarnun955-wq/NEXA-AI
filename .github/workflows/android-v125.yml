@@ -1,11 +1,11 @@
-name: Build and verify NEXA AI v125 — five integrated branches
+name: Build and verify NEXA AI v126 — five integrated branches
 concurrency:
-  group: nexa-v125-build-${{ github.ref }}
+  group: nexa-v126-build-${{ github.ref }}
   cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v125-cinco-ramas-integradas]
+    branches: [nexa-v126-cinco-ramas-integradas]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,7 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v125 APK
+      - name: Run JVM tests and build independent v126 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -32,12 +32,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v125' versionCode='125' versionName='1.0.0-v125'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v126' versionCode='126' versionName='1.0.0-v126'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v125-CINCO-RAMAS.apk
+          name: NEXA-AI-v126-CINCO-RAMAS.apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
