@@ -25,6 +25,12 @@ class WakePhraseMatcherTest {
         }
     }
 
+    @Test fun stripsMultipleRecognitionFillersBeforeCustomName() {
+        val match = WakePhraseMatcher.match("Oye, hey, Yiya, abre la cámara", listOf("Yiya"))
+        assertEquals("yiya", match?.name)
+        assertEquals("abre la camara", match?.command)
+    }
+
     @Test fun acceptsWakeNameAtEndOfPhrase() {
         val match = WakePhraseMatcher.match("por favor Hey Yiya", listOf("Yiya"))
         assertEquals("yiya", match?.name)
