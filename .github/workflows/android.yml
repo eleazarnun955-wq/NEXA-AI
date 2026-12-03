@@ -6,7 +6,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v132-layered-avatar-renderer]
+    branches: [nexa-v132-avatar-motion-polish]
 jobs:
   build:
     runs-on: ubuntu-24.04
