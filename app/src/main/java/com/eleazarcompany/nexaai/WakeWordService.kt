@@ -120,7 +120,7 @@ class WakeWordService : Service(), RecognitionListener {
         engine.setSpeechRate(0.96f)
         engine.setPitch(1.0f)
         val wantedGender = prefs.getString("gender", "Mujer")
-            .orEmpty().let { if (it.equals("Hombre", true)) "male" else "female" }
+            .orEmpty().let { AvatarGender.fromPreference(it).key }
         val spanishVoice = engine.voices?.firstOrNull { voice ->
             voice.locale.language == "es" &&
                 voice.features.any { it.contains("gender=$wantedGender", ignoreCase = true) }
