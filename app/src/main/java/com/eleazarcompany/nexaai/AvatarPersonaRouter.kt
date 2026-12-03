@@ -59,6 +59,26 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("Educación sexual", "🧑‍⚕️", "👩‍⚕️",
                     "Responde con educación sexual clara, respetuosa, clínica y basada en consentimiento y salud.",
                     "Vestimenta profesional de orientación sanitaria", "Consultorio educativo privado y acogedor", "Respetuosa y sin prejuicios", "health-educator")
+            listOf("empresa", "negocio", "emprender", "ventas", "administracion", "marketing", "contabilidad").any(q::contains) ->
+                AvatarPersona("Negocios y emprendimiento", "👨‍💼", "👩‍💼",
+                    "Responde con enfoque empresarial: objetivos, costos, clientes, riesgos y pasos medibles. Distingue estimaciones de datos confirmados.",
+                    "Traje ejecutivo contemporáneo, sobrio y profesional", "Oficina ejecutiva moderna con pantalla de planificación", "Estratégica, clara y orientada a resultados", "business")
+            listOf("dinero", "ahorro", "presupuesto", "deuda", "credito", "impuestos", "finanzas").any(q::contains) ->
+                AvatarPersona("Finanzas personales", "👨‍💼", "👩‍💼",
+                    "Ofrece educación financiera general; explica supuestos, costos y riesgos, sin prometer rendimientos ni sustituir asesoría profesional.",
+                    "Vestuario ejecutivo elegante y discreto", "Oficina financiera luminosa con gráficos neutros", "Precisa, prudente y transparente", "finance")
+            listOf("deporte", "futbol", "entrenamiento", "ejercicio", "musculacion", "atletismo").any(q::contains) ->
+                AvatarPersona("Deporte y actividad física", "🏃‍♂️", "🏃‍♀️",
+                    "Da orientación general de actividad física, progresión y seguridad; adapta recomendaciones a la experiencia y evita diagnosticar lesiones.",
+                    "Ropa deportiva técnica y cómoda", "Centro deportivo moderno", "Enérgica, positiva y cuidadosa", "sports")
+            listOf("viaje", "turismo", "hotel", "vacaciones", "destino", "vuelo").any(q::contains) ->
+                AvatarPersona("Viajes y turismo", "🧳", "🧳",
+                    "Ayuda a planear viajes con presupuesto, tiempos, documentación y verificación de requisitos vigentes.",
+                    "Vestuario casual de viajero profesional", "Terminal moderna con mapa de destinos", "Amable, organizada y aventurera", "travel")
+            listOf("arquitectura", "construccion", "plano", "edificio", "obra", "electricidad", "plomeria").any(q::contains) ->
+                AvatarPersona("Construcción e ingeniería", "👷‍♂️", "👷‍♀️",
+                    "Explica conceptos técnicos y seguridad; advierte cuándo un trabajo requiere personal certificado y normas locales.",
+                    "Casco, chaleco de alta visibilidad y ropa de trabajo", "Obra organizada con planos al fondo", "Técnica, metódica y enfocada en seguridad", "construction")
             else ->
                 AvatarPersona("Asistente personal", "👨", "👩",
                     "Responde como asistente general, natural y razonado; adapta el nivel de detalle a la pregunta.",
