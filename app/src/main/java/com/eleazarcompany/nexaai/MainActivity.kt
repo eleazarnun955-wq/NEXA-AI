@@ -848,8 +848,61 @@ fun NexaApp() {
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Opciones de respuesta y privacidad") },
-                                onClick = { immersiveMenuExpanded = false; showConversationPanel = true }
+                                text = { Text("Cómo responde NEXA") },
+                                onClick = { responseMode = "VOICE"; prefs.edit().putString("responseMode", "VOICE").apply() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (responseMode == "VOICE") "✓ Solo hablar" else "Solo hablar") },
+                                onClick = { responseMode = "VOICE"; prefs.edit().putString("responseMode", "VOICE").apply() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (responseMode == "TEXT") "✓ Solo escribir" else "Solo escribir") },
+                                onClick = { responseMode = "TEXT"; prefs.edit().putString("responseMode", "TEXT").apply() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (responseMode == "BOTH") "✓ Hablar y escribir" else "Hablar y escribir") },
+                                onClick = { responseMode = "BOTH"; prefs.edit().putString("responseMode", "BOTH").apply() }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                        Text("Mostrar lo que escribo", modifier = Modifier.weight(1f))
+                                        Switch(
+                                            checked = showUserMessages,
+                                            onCheckedChange = {
+                                                showUserMessages = it
+                                                prefs.edit().putBoolean("showUserMessages", it).apply()
+                                            }
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    showUserMessages = !showUserMessages
+                                    prefs.edit().putBoolean("showUserMessages", showUserMessages).apply()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(if (wakeListening) "Detener escucha por nombre" else "Activar escucha por nombre") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    if (wakeListening) {
+                                        context.stopService(Intent(context, WakeWordService::class.java))
+                                        wakeListening = false
+                                        wakeStatus = "Deteniendo escucha…"
+                                        prefs.edit().putBoolean("wakeListening", false).apply()
+                                    } else if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                                        startWakeService()
+                                    } else {
+                                        microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(wakeStatus, style = MaterialTheme.typography.labelSmall) },
+                                onClick = { immersiveMenuExpanded = false }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (voiceEnabled) "Desactivar audio" else "Activar audio") },
@@ -944,25 +997,6 @@ fun NexaApp() {
                     Column(
                         Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Text("Cómo responde NEXA", style = MaterialTheme.typography.labelLarge)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOf("VOICE" to "Solo hablar", "TEXT" to "Solo escribir", "BOTH" to "Hablar y escribir").forEach { (mode, label) ->
-                                TextButton(
-                                    onClick = { responseMode = mode; prefs.edit().putString("responseMode", mode).apply() },
-                                    modifier = Modifier.weight(1f)
-                                ) { Text(if (responseMode == mode) "✓ $label" else label, style = MaterialTheme.typography.labelSmall) }
-                            }
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            Text("Mostrar lo que escribo", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                            Switch(
-                                checked = showUserMessages,
-                                onCheckedChange = {
-                                    showUserMessages = it
-                                    prefs.edit().putBoolean("showUserMessages", it).apply()
-                                }
-                            )
-                        }
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -1021,38 +1055,6 @@ fun NexaApp() {
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
-                    Button(
-                        onClick = {
-                            if (wakeListening) {
-                                context.stopService(Intent(context, WakeWordService::class.java))
-                                wakeListening = false
-                                wakeStatus = "Deteniendo escucha…"
-                                prefs.edit().putBoolean("wakeListening", false).apply()
-                            } else if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                                startWakeService()
-                            } else {
-                                microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
-                            }
-                        },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(if (wakeListening) "Detener escucha" else "Activar escucha por nombre")
-                    }
-                }
-                Text(wakeStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 3.dp))
-                Text(
-                    "La escucha usa un servicio visible de Android. Actívala con NEXA abierta; puedes detenerla cuando quieras.",
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(bottom = 6.dp)
-                )
                 TextButton(
                     onClick = { knowledgePicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                     modifier = Modifier.fillMaxWidth()
