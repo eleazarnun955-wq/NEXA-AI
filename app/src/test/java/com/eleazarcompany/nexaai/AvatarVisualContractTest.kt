@@ -30,4 +30,16 @@ class AvatarVisualContractTest {
         val spec = AvatarVisualContract.create(persona, "Hombre", AvatarMotionState.SPEAKING)
         assertEquals(AvatarMotionState.SPEAKING, spec.motionState)
     }
+
+    @Test
+    fun portraitResourceKeyIsStableAcrossProfessionChanges() {
+        val initial = AvatarVisualContract.create(AvatarPersonaRouter.resolve("tengo dolor"), "Hombre")
+        val changed = AvatarVisualContract.changeProfession(
+            initial,
+            AvatarPersonaRouter.resolve("quiero aprender programación")
+        )
+        assertEquals("avatar_male_primary", initial.portraitResourceName)
+        assertEquals(initial.portraitResourceName, changed.portraitResourceName)
+        assertEquals(initial.faceIdentityToken, changed.faceIdentityToken)
+    }
 }
