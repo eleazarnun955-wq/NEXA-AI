@@ -21,7 +21,7 @@ internal object LocalCognitionEngine {
             listOf("desventajas", "riesgos", "inconvenientes", "puntos en contra", "lo malo").any(q::contains) -> Intent.DISADVANTAGES
             listOf("ventajas", "beneficios", "puntos a favor", "lo bueno").any(q::contains) -> Intent.ADVANTAGES
             q.startsWith("haz una lista") || q.startsWith("dame una lista") || q.contains("lista") || q.contains("que necesito") || q.contains("que debo revisar") || q.contains("verificar") -> Intent.CHECKLIST
-            listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento", "explicame los pasos", "como lo hago").any(q::contains) -> Intent.STEPS
+            listOf("paso a paso", "como se hace", "como puedo", "que pasos", "procedimiento", "explicame los pasos", "como lo hago", "ensename a", "guiame para", "guiame paso", "instrucciones para", "dime como hacerlo", "pasos para").any(q::contains) -> Intent.STEPS
             listOf("ejemplo", "por ejemplo", "muestrame", "ponme un ejemplo", "dame un ejemplo").any(q::contains) -> Intent.EXAMPLE
             listOf("resumen", "resume", "en pocas palabras", "resumeme").any(q::contains) -> Intent.SUMMARY
             listOf("para que sirve", "para que se usa", "cual es su funcion", "que utilidad tiene").any(q::contains) -> Intent.PURPOSE
