@@ -54,4 +54,12 @@ class AvatarPersonaRouterTest {
         assertEquals("construction", persona.assetKey)
         assertTrue(persona.outfitDescription.contains("Casco"))
     }
+    @Test fun spanishGenderAliasesKeepTheChosenPersonaPresentation() {
+        val persona = AvatarPersonaRouter.resolve("Explícame ciencia")
+        assertEquals(persona.male, AvatarPersonaRouter.displayFor(persona, "Masculino"))
+        assertEquals(persona.male, AvatarPersonaRouter.displayFor(persona, "Hombre"))
+        assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "Femenino"))
+        assertEquals(persona.female, AvatarPersonaRouter.displayFor(persona, "Mujer"))
+    }
+
 }
