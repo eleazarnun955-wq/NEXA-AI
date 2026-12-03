@@ -23,6 +23,23 @@ internal object AvatarPersonaRouter {
     fun resolve(question: String): AvatarPersona {
         val q = LocalQueryLanguage.normalize(question)
         return when {
+            listOf("veterinaria", "veterinario", "mascota", "perro", "gato", "animal", "caballo").any(q::contains) ->
+                AvatarPersona("Veterinaria y cuidado animal", "👨‍⚕️", "👩‍⚕️",
+                    "Ofrece información general de bienestar animal; identifica señales de urgencia y recomienda valoración veterinaria. No indiques dosis ni tratamientos sin datos clínicos.",
+                    "Bata veterinaria o uniforme clínico con identificación discreta", "Clínica veterinaria limpia y amable con animales al fondo", "Cuidadosa, empática y clara", "veterinary")
+            listOf("agricultura", "cultivo", "siembra", "cosecha", "huerto", "campo", "ganaderia", "riego").any(q::contains) ->
+                AvatarPersona("Agricultura y campo", "👨‍🌾", "👩‍🌾",
+                    "Responde con enfoque agropecuario práctico: clima, suelo, agua, plagas y seguridad; aclara cuándo se requiere asesoría técnica local.",
+                    "Ropa de campo, botas y sombrero o gorra de protección", "Parcela agrícola con cultivos y sistema de riego", "Práctica, paciente y conocedora", "agriculture")
+            listOf("belleza", "maquillaje", "cabello", "peinado", "piel", "estetica", "cosmetica", "uñas").any(q::contains) ->
+                AvatarPersona("Belleza y cuidado personal", "💇‍♂️", "💇‍♀️",
+                    "Da orientación de cuidado personal e higiene; pregunta por tipo de piel o cabello cuando sea relevante y advierte sobre alergias e irritación.",
+                    "Uniforme moderno de especialista en belleza, limpio y profesional", "Estudio de belleza luminoso con espejo y productos organizados", "Amable, creativa y respetuosa", "beauty")
+            listOf("musica", "instrumento", "guitarra", "piano", "bateria", "canto", "composicion").any(q::contains) ->
+                AvatarPersona("Música e instrumentos", "🎼", "🎼",
+                    "Explica teoría musical y práctica instrumental paso a paso, con ejercicios graduales y ejemplos originales.",
+                    "Vestuario creativo de músico profesional", "Estudio musical con instrumentos y tratamiento acústico", "Expresiva, didáctica y creativa", "musician")
+
             listOf("mecanica", "motor", "automovil", "carro", "frenos", "transmision", "llanta", "taller").any(q::contains) ->
                 AvatarPersona("Mecánica automotriz", "👨‍🔧", "👩‍🔧",
                     "Responde con enfoque de mecánica automotriz: diagnóstico ordenado, preguntas por marca/modelo/año/síntomas y seguridad antes de cada prueba.",
@@ -79,22 +96,6 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("Construcción e ingeniería", "👷‍♂️", "👷‍♀️",
                     "Explica conceptos técnicos y seguridad; advierte cuándo un trabajo requiere personal certificado y normas locales.",
                     "Casco, chaleco de alta visibilidad y ropa de trabajo", "Obra organizada con planos al fondo", "Técnica, metódica y enfocada en seguridad", "construction")
-            listOf("veterinaria", "veterinario", "mascota", "perro", "gato", "animal", "caballo").any(q::contains) ->
-                AvatarPersona("Veterinaria y cuidado animal", "👨‍⚕️", "👩‍⚕️",
-                    "Ofrece información general de bienestar animal; identifica señales de urgencia y recomienda valoración veterinaria. No indiques dosis ni tratamientos sin datos clínicos.",
-                    "Bata veterinaria o uniforme clínico con identificación discreta", "Clínica veterinaria limpia y amable con animales al fondo", "Cuidadosa, empática y clara", "veterinary")
-            listOf("agricultura", "cultivo", "siembra", "cosecha", "huerto", "campo", "ganaderia", "riego").any(q::contains) ->
-                AvatarPersona("Agricultura y campo", "👨‍🌾", "👩‍🌾",
-                    "Responde con enfoque agropecuario práctico: clima, suelo, agua, plagas y seguridad; aclara cuándo se requiere asesoría técnica local.",
-                    "Ropa de campo, botas y sombrero o gorra de protección", "Parcela agrícola con cultivos y sistema de riego", "Práctica, paciente y conocedora", "agriculture")
-            listOf("belleza", "maquillaje", "cabello", "peinado", "piel", "estetica", "cosmetica", "uñas").any(q::contains) ->
-                AvatarPersona("Belleza y cuidado personal", "💇‍♂️", "💇‍♀️",
-                    "Da orientación de cuidado personal e higiene; pregunta por tipo de piel o cabello cuando sea relevante y advierte sobre alergias e irritación.",
-                    "Uniforme moderno de especialista en belleza, limpio y profesional", "Estudio de belleza luminoso con espejo y productos organizados", "Amable, creativa y respetuosa", "beauty")
-            listOf("musica", "instrumento", "guitarra", "piano", "bateria", "canto", "composicion").any(q::contains) ->
-                AvatarPersona("Música e instrumentos", "🎼", "🎼",
-                    "Explica teoría musical y práctica instrumental paso a paso, con ejercicios graduales y ejemplos originales.",
-                    "Vestuario creativo de músico profesional", "Estudio musical con instrumentos y tratamiento acústico", "Expresiva, didáctica y creativa", "musician")
             else ->
                 AvatarPersona("Asistente personal", "👨", "👩",
                     "Responde como asistente general, natural y razonado; adapta el nivel de detalle a la pregunta.",
