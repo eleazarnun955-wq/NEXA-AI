@@ -41,4 +41,9 @@ class AvatarPersonaRouterTest {
         assertEquals("doctor_female", AvatarPersonaRouter.assetVariantKey(persona, "Mujer"))
     }
 
+    @Test fun routesVeterinaryNutritionAndPsychologyQuestions() {
+        assertEquals("veterinarian", AvatarPersonaRouter.resolve("Mi perro está enfermo").assetKey)
+        assertEquals("nutritionist", AvatarPersonaRouter.resolve("Necesito consejos de nutrición").assetKey)
+        assertEquals("psychologist", AvatarPersonaRouter.resolve("Tengo ansiedad y estrés").assetKey)
+    }
 }
