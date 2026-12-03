@@ -6,7 +6,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v129-cinco-ramas-independent]
+    branches: [nexa-v129-avatar-context-expansion]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -33,7 +33,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v129' versionCode='128' versionName='1.0.0-v129'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v129' versionCode='129' versionName='1.0.0-v129'"
           echo "APK generated and package/version verified: $APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
