@@ -2,13 +2,13 @@
 
 ## Versión activa en esta rama
 
-- Versión de producto: **NEXA AI v122**
-- Paquete Android: `com.eleazarcompany.nexaai.v122`
-- `versionCode`: `121`
-- `versionName`: `1.0.0-v122`
-- APK de CI: `NEXA-AI-v122-50-fichas.apk`
-- Rama: `nexa-v122-50-knowledge-cards-versioned-apk`
-- Base funcional: `nexa-v120-four-track-knowledge-wakefix`
+- Versión de producto: **NEXA AI v128**
+- Paquete Android: `com.eleazarcompany.nexaai.v128`
+- `versionCode`: `128`
+- `versionName`: `1.0.0-v128`
+- APK de CI: `NEXA-AI-v128-cinco-ramas-apk`
+- Rama: `nexa-v128-cinco-ramas-independent`
+- Base funcional: `nexa-v127-cinco-ramas-avatar-ui`
 
 ## Regla obligatoria para cada entrega
 
@@ -24,16 +24,6 @@
 
 El número de la versión del repositorio identifica el APK compilado desde esa rama. No demuestra qué versión está instalada actualmente en un teléfono; eso debe comprobarse en la información de la aplicación del dispositivo.
 
-## Registro de v122
+## Registro de v128
 
-La biblioteca incorpora 50 fichas nuevas verificadas por prueba unitaria. La compilación de entrega debe ejecutarse sobre el último commit de esta rama, no sobre una ejecución anterior cancelada.
-
-
-## Registro de v122
-
-La biblioteca médica inicial incorpora 44 fichas educativas en 20 áreas, con límites explícitos para diagnóstico, prescripción y urgencias. Esta versión es acumulativa respecto de v121.
-
-
-## Registro de v123
-
-Versión acumulativa e independiente de v122. Añade 55 fichas médicas educativas y una respuesta preventiva prioritaria para síntomas que pueden indicar emergencias. Incluye pruebas automáticas de contenido y de escalamiento; no sustituye validación clínica ni pruebas físicas.
+Versión independiente basada en v127. Se incrementaron `applicationId`, `versionCode`, `versionName`, etiqueta visible y artefacto de CI para permitir instalar v128 junto con v127. Esta rama no modifica la rama principal ni la v127.
