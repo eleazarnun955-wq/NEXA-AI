@@ -8,7 +8,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, nexa-v127-cinco-ramas-avatares-prioridad]
+    branches: [main, nexa-v127-cinco-ramas-avatar-ui]
 jobs:
   build:
     runs-on: ubuntu-24.04
