@@ -20,6 +20,10 @@ internal object AvatarPersonaRouter {
     fun displayFor(persona: AvatarPersona, gender: String): String =
         if (gender.equals("Hombre", ignoreCase = true)) persona.male else persona.female
 
+    /** Stable key for bundled portrait variants; does not imply an image asset is already installed. */
+    fun assetVariantKey(persona: AvatarPersona, gender: String): String =
+        "${persona.assetKey}_${if (gender.equals("Hombre", ignoreCase = true)) "male" else "female"}"
+
     fun resolve(question: String): AvatarPersona {
         val q = LocalQueryLanguage.normalize(question)
         return when {
