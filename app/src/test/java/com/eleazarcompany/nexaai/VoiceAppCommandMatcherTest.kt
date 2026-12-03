@@ -59,6 +59,12 @@ class VoiceAppCommandMatcherTest {
         assertEquals(DeviceUtilityAction.FILES, VoiceAppCommandMatcher.resolveDeviceUtility("abre descargas"))
     }
 
+    @Test fun recognizesVideoCameraCommandsWithoutConfusingPhotoCamera() {
+        assertEquals(DeviceUtilityAction.CAMERA_VIDEO, VoiceAppCommandMatcher.resolveDeviceUtility("NEXA, graba un video"))
+        assertEquals(DeviceUtilityAction.CAMERA_VIDEO, VoiceAppCommandMatcher.resolveDeviceUtility("abre la cámara de video"))
+        assertEquals(DeviceUtilityAction.CAMERA, VoiceAppCommandMatcher.resolveDeviceUtility("toma una foto"))
+    }
+
     @Test fun recognizesSettingsAndAccents() {
         assertEquals(true, VoiceAppCommandMatcher.resolve("Abre la configuración del teléfono")?.openSettings)
         assertEquals("com.google.android.apps.maps", VoiceAppCommandMatcher.resolve("abre Google Maps")?.packageName)

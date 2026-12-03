@@ -517,8 +517,8 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + medicalKnowledgeV126.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
-    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + medicalKnowledgeV124 + medicalKnowledgeV126 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + medicalKnowledgeV126.size + medicalKnowledgeV127.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
+    val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + medicalKnowledgeV124 + medicalKnowledgeV126 + medicalKnowledgeV127 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching {
@@ -533,7 +533,7 @@ fun NexaApp() {
                     .put("formatVersion", 1)
                     .put("items", knowledgeArrayToJson(merged))
                 prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + medicalKnowledgeV126.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
+                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + medicalKnowledgeV126.size + medicalKnowledgeV127.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
             }.onFailure {
                 knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
             }
@@ -793,7 +793,7 @@ fun NexaApp() {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
-                        Text("${avatarRole.label} · ELEAZAR COMPANY · v126", style = MaterialTheme.typography.bodySmall)
+                        Text("${avatarRole.label} · ELEAZAR COMPANY · v127", style = MaterialTheme.typography.bodySmall)
                         Text("Apariencia: $selectedGender · Voz personalizada", style = MaterialTheme.typography.labelSmall)
                         Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)

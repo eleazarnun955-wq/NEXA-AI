@@ -9,7 +9,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
 internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE, APPLICATIONS, NOTIFICATIONS, ACCESSIBILITY, SECURITY }
-internal enum class DeviceUtilityAction { CAMERA, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES }
+internal enum class DeviceUtilityAction { CAMERA, CAMERA_VIDEO, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -69,6 +69,7 @@ internal object VoiceAppCommandMatcher {
             .removePrefix("por favor ").removeSuffix(" por favor").trim()
         return when (phrase) {
             "abre camara", "abre la camara", "abrir camara", "inicia la camara", "inicia camara", "quiero tomar una foto", "toma una foto", "quiero abrir la camara", "enciende la camara" -> DeviceUtilityAction.CAMERA
+            "graba un video", "abre la camara de video", "inicia la grabacion de video", "quiero grabar un video", "abre video" -> DeviceUtilityAction.CAMERA_VIDEO
             "abre calculadora", "abre la calculadora", "abrir calculadora", "inicia calculadora", "haz una cuenta", "quiero usar la calculadora", "saca la calculadora", "abre mi calculadora" -> DeviceUtilityAction.CALCULATOR
             "abre calendario", "abre el calendario", "abrir calendario", "inicia calendario", "muestra mi calendario", "que tengo en mi calendario", "ensename el calendario" -> DeviceUtilityAction.CALENDAR
             "abre reloj", "abre el reloj", "abrir reloj", "inicia reloj", "muestra mis alarmas" -> DeviceUtilityAction.CLOCK

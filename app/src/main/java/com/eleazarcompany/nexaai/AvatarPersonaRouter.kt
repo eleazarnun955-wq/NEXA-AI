@@ -20,6 +20,10 @@ internal object AvatarPersonaRouter {
     fun displayFor(persona: AvatarPersona, gender: String): String =
         if (gender.equals("Hombre", ignoreCase = true)) persona.male else persona.female
 
+    /** Stable key for bundled portrait variants; does not imply an image asset is already installed. */
+    fun assetVariantKey(persona: AvatarPersona, gender: String): String =
+        "${persona.assetKey}_${if (gender.equals("Hombre", ignoreCase = true)) "male" else "female"}"
+
     fun resolve(question: String): AvatarPersona {
         val q = LocalQueryLanguage.normalize(question)
         return when {
@@ -27,7 +31,7 @@ internal object AvatarPersonaRouter {
                 AvatarPersona("Mecánica automotriz", "👨‍🔧", "👩‍🔧",
                     "Responde con enfoque de mecánica automotriz: diagnóstico ordenado, preguntas por marca/modelo/año/síntomas y seguridad antes de cada prueba.",
                     "Overol de taller, camisa de trabajo y protección apropiada", "Taller automotriz limpio con herramientas y vehículo al fondo", "Clara, práctica y técnica", "mechanic")
-            listOf("medicina", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor", "hospital").any(q::contains) ->
+            listOf("medicina", "medica", "medico", "doctora", "doctor", "sintoma", "enfermedad", "medicamento", "salud", "dolor", "hospital").any(q::contains) ->
                 AvatarPersona("Medicina y salud", "👨‍⚕️", "👩‍⚕️",
                     "Responde con enfoque educativo de salud; no diagnostiques ni prescribas, identifica señales de alarma y recomienda valoración profesional cuando corresponda.",
                     "Bata clínica profesional con estetoscopio discreto", "Consultorio médico luminoso y profesional", "Empática, serena y precisa", "doctor")

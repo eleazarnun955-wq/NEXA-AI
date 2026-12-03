@@ -21,6 +21,8 @@ class LocalCognitionEngineTest {
         assertEquals(LocalCognitionEngine.Intent.CAUSE_EFFECT, LocalCognitionEngine.classify("¿Qué pasa si se sobrecalienta?"))
         assertEquals(LocalCognitionEngine.Intent.TROUBLESHOOT, LocalCognitionEngine.classify("Mi automóvil no arranca"))
         assertEquals(LocalCognitionEngine.Intent.CHOOSE, LocalCognitionEngine.classify("¿Cuál me conviene elegir?"))
+        assertEquals(LocalCognitionEngine.Intent.CHOOSE, LocalCognitionEngine.classify("¿Qué me aconsejas?"))
+        assertEquals(LocalCognitionEngine.Intent.CHOOSE, LocalCognitionEngine.classify("¿Qué opción me sugieres?"))
     }
 
     @Test fun composesGroundedDefinition() {

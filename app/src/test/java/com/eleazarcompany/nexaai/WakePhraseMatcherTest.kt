@@ -25,6 +25,12 @@ class WakePhraseMatcherTest {
         }
     }
 
+    @Test fun acceptsMoreSpeechRecognitionVariantsForConfiguredNickname() {
+        for (phrase in listOf("Hey ya Yiya", "Eiii Yiya", "Oye, ehy, Yiya")) {
+            assertEquals("yiya", WakePhraseMatcher.match(phrase, listOf("Yiya"))?.name)
+        }
+    }
+
     @Test fun stripsMultipleRecognitionFillersBeforeCustomName() {
         val match = WakePhraseMatcher.match("Oye, hey, Yiya, abre la cámara", listOf("Yiya"))
         assertEquals("yiya", match?.name)
