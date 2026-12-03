@@ -9,7 +9,7 @@ internal data class VoiceAppLaunch(val packageName: String? = null, val openSett
 internal enum class VolumeAction { UP, DOWN, MUTE, UNMUTE }
 internal enum class DeviceInfoAction { BATTERY, TIME, DATE }
 internal enum class DeviceSettingsTarget { WIFI, INTERNET, SOUND, BATTERY, NFC, BLUETOOTH, DISPLAY, LOCATION, STORAGE, APPLICATIONS, NOTIFICATIONS, ACCESSIBILITY, SECURITY }
-internal enum class DeviceUtilityAction { CAMERA, CAMERA_VIDEO, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES }
+internal enum class DeviceUtilityAction { CAMERA, CAMERA_VIDEO, CALCULATOR, CALENDAR, CLOCK, CONTACTS, PHONE, MESSAGES, FILES, RECORDER }
 
 internal object VoiceAppCommandMatcher {
     fun resolveVolumeAction(command: String): VolumeAction? {
@@ -77,6 +77,7 @@ internal object VoiceAppCommandMatcher {
             "abre telefono", "abre el telefono", "abre marcador", "abre el marcador", "abre la aplicacion telefono", "marcar numero" -> DeviceUtilityAction.PHONE
             "abre mensajes", "abre los mensajes", "abre sms", "abrir mensajes", "abre la aplicacion mensajes" -> DeviceUtilityAction.MESSAGES
             "abre archivos", "abre mis archivos", "abre el administrador de archivos", "abrir archivos", "abre gestor de archivos", "muestra mis descargas", "abre descargas" -> DeviceUtilityAction.FILES
+            "abre grabadora", "abre la grabadora", "graba una nota de voz", "quiero grabar audio", "inicia grabadora", "abre grabador de sonido" -> DeviceUtilityAction.RECORDER
             else -> null
         }
     }
