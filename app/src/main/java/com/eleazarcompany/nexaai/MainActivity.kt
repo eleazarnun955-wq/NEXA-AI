@@ -793,7 +793,7 @@ fun NexaApp() {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(assistantDisplayName, style = MaterialTheme.typography.headlineMedium)
-                        Text("${avatarRole.label} · ELEAZAR COMPANY · v123", style = MaterialTheme.typography.bodySmall)
+                        Text("${avatarRole.label} · ELEAZAR COMPANY · v126", style = MaterialTheme.typography.bodySmall)
                         Text(avatarRole.outfitDescription, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                         Text("Escenario: ${avatarRole.sceneDescription}", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                     }
