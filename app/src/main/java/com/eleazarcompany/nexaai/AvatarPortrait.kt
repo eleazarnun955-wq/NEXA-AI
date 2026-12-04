@@ -29,11 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/**
- * Layered avatar renderer with subtle state-driven motion.
- * Face, outfit and scene assets are independently optional.
- * This is presentation animation, not phoneme-level lip synchronization.
- */
+/** Full-screen composition: soft backdrop fills the display; foreground keeps its proportions. */
 @Composable
 internal fun AvatarPortrait(
     visual: AvatarVisualSpec,
@@ -54,10 +50,10 @@ internal fun AvatarPortrait(
     }
 
     val (minimumScale, maximumScale, duration) = when (visual.motionState) {
-        AvatarMotionState.IDLE -> Triple(1.000f, 1.006f, 2400)
-        AvatarMotionState.LISTENING -> Triple(1.006f, 1.022f, 900)
-        AvatarMotionState.THINKING -> Triple(1.000f, 1.010f, 1500)
-        AvatarMotionState.SPEAKING -> Triple(1.002f, 1.018f, 420)
+        AvatarMotionState.IDLE -> Triple(1.000f, 1.004f, 2400)
+        AvatarMotionState.LISTENING -> Triple(1.000f, 1.008f, 900)
+        AvatarMotionState.THINKING -> Triple(1.000f, 1.005f, 1500)
+        AvatarMotionState.SPEAKING -> Triple(1.000f, 1.007f, 420)
     }
     val motion = rememberInfiniteTransition(label = "nexa-avatar-motion")
     val scale = motion.animateFloat(
@@ -72,9 +68,9 @@ internal fun AvatarPortrait(
 
     val shape = RoundedCornerShape(24.dp)
     Surface(
-        modifier = modifier
-            .clip(shape)
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f), shape),
+        modifier = modifier.clip(shape).border(
+            1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f), shape
+        ),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
@@ -90,6 +86,18 @@ internal fun AvatarPortrait(
                     contentScale = ContentScale.Crop
                 )
             }
+            if (portraitId != 0) {
+                Image(
+                    painter = painterResource(id = portraitId),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().graphicsLayer {
+                        alpha = 0.24f
+                        scaleX = 1.18f
+                        scaleY = 1.18f
+                    },
+                    contentScale = ContentScale.Crop
+                )
+            }
             Box(
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     scaleX = scale
@@ -100,9 +108,9 @@ internal fun AvatarPortrait(
                 if (portraitId != 0) {
                     Image(
                         painter = painterResource(id = portraitId),
-                        contentDescription = "Retrato oficial ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
+                        contentDescription = "Retrato ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Fit
                     )
                 } else {
                     Text(
@@ -111,7 +119,7 @@ internal fun AvatarPortrait(
                         fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics {
-                            contentDescription = "Falta integrar el retrato oficial ${visual.gender.key}; identidad reservada ${visual.identityKey}"
+                            contentDescription = "Falta integrar el retrato ${visual.gender.key}; identidad reservada ${visual.identityKey}"
                         }
                     )
                 }
