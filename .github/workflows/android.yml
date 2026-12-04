@@ -1,12 +1,12 @@
-name: Build NEXA AI v133 independent five-workstream APK
+name: Build NEXA AI v134 independent APK
 concurrency:
-  group: nexa-v133-build-${{ github.ref }}
+  group: nexa-v134-build-${{ github.ref }}
   cancel-in-progress: false
 
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v133-chat-ux-avatar-motion]
+    branches: [nexa-v134-provisional-avatars]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v133 APK
+      - name: Run JVM tests and build independent v134 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -33,8 +33,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v133' versionCode='133' versionName='1.0.0-v133'"
-          echo "APK generated and package/version verified: $APK"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v134' versionCode='134' versionName='1.0.0-v134'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v7
