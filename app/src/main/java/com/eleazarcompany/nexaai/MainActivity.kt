@@ -554,7 +554,8 @@ fun NexaApp() {
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var immersiveMenuExpanded by remember { mutableStateOf(false) }
-    var showConversationPanel by remember { mutableStateOf(true) }
+    // Open directly in the immersive avatar view; the user can reveal chat with “Mostrar conversación”.
+    var showConversationPanel by remember { mutableStateOf(false) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var responseMode by remember { mutableStateOf(prefs.getString("responseMode", "BOTH") ?: "BOTH") }
