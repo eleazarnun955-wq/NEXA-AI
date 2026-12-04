@@ -1,23 +1,23 @@
 package com.eleazarcompany.nexaai
 
-import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AvatarLipSyncPolicyTest {
-    @Test fun femaleMouthPlacementFitsPortrait() {
+    @Test
+    fun femaleMouthPlacementFitsPortrait() {
         val p = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
         assertTrue(p.centerX in 0f..1f && p.centerY in 0f..1f)
         assertTrue(p.openHeight > p.closedHeight)
     }
 
-    @Test fun maleMouthPlacementFitsPortrait() {
+    @Test
+    fun maleMouthPlacementFitsPortrait() {
         val p = AvatarLipSyncPolicy.placement(AvatarGender.MALE)
         assertTrue(p.centerX in 0f..1f && p.centerY in 0f..1f)
         assertTrue(p.openHeight > p.closedHeight)
     }
-}
-
 
     @Test
     fun audioAmplitudeReturnsZeroForSilence() {
@@ -31,3 +31,4 @@ class AvatarLipSyncPolicyTest {
         assertTrue(AvatarLipSyncPolicy.audioAmplitude(loud) > AvatarLipSyncPolicy.audioAmplitude(quiet))
         assertTrue(AvatarLipSyncPolicy.audioAmplitude(loud) in 0f..1f)
     }
+}
