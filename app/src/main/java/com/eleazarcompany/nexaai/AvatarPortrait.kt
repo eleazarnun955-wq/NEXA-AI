@@ -10,7 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,6 +70,21 @@ internal fun AvatarPortrait(
         ),
         label = "avatar-state-pulse"
     ).value
+    val statusPulse = motion.animateFloat(
+        initialValue = 0.38f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (visual.motionState == AvatarMotionState.SPEAKING) 420 else 900),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "avatar-live-status-pulse"
+    ).value
+    val statusLabel = when (visual.motionState) {
+        AvatarMotionState.IDLE -> "En espera"
+        AvatarMotionState.LISTENING -> "Escuchando"
+        AvatarMotionState.THINKING -> "Pensando"
+        AvatarMotionState.SPEAKING -> "Hablando"
+    }
 
     val shape = RoundedCornerShape(24.dp)
     Surface(
@@ -130,6 +150,25 @@ internal fun AvatarPortrait(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
+                }
+            }
+            Surface(
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+                shape = RoundedCornerShape(50)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .graphicsLayer { alpha = if (visual.motionState == AvatarMotionState.IDLE) 0.65f else statusPulse }
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(statusLabel, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
