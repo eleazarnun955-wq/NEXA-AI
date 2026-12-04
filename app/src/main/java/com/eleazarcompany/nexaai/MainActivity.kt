@@ -632,18 +632,18 @@ fun NexaApp() {
     DisposableEffect(speech) {
         speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0.08f }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0f }
             }
             override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
                 val level = AvatarLipSyncPolicy.audioAmplitude(audio ?: return)
-                Handler(Looper.getMainLooper()).post { avatarMouthOpen = level }
+                Handler(Looper.getMainLooper()).post { avatarMouthOpen = AvatarLipSyncPolicy.smoothAmplitude(avatarMouthOpen, level) }
             }
             override fun onDone(utteranceId: String?) {
                 Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = false }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f }
             }
         })
         onDispose { speech.stop(); speech.shutdown() }
