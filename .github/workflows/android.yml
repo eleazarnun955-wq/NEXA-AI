@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v137-five-branches-integration]
+    branches: [nexa-v137-response-modes]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v137' versionCode='136' versionName='1.0.0-v137'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v137' versionCode='137' versionName='1.0.0-v137'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v7
