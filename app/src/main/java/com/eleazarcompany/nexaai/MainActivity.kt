@@ -766,7 +766,7 @@ fun NexaApp() {
                 knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
-                if (responseMode != "TEXT" && voiceEnabled && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
+                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
@@ -809,20 +809,20 @@ fun NexaApp() {
                         messages = messages + "$assistantDisplayName: $clean"
                         busy = false
                         liveResponse = ""
-                        if (voiceEnabled && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
+                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
                     },
                     failed = { error ->
                         val reply = LocalAnswerSanitizer.friendlyFailure(error)
                         messages = messages + "$assistantDisplayName: $reply"
                         busy = false
                         liveResponse = ""
-                        if (voiceEnabled && speechReady) speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error")
+                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error")
                     }
                 )
             } else {
                 val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
                 messages = messages + "$assistantDisplayName: $fallback"
-                if (voiceEnabled && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
+                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
             }
         }
     }
