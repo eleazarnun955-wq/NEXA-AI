@@ -1,11 +1,11 @@
-name: Build NEXA AI v139 with immersive avatar framing
+name: Build NEXA AI v140 with immersive avatar framing
 concurrency:
-  group: nexa-v139-build-${{ github.ref }}
+  group: nexa-v140-build-${{ github.ref }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v139-accessible-avatar-status]
+    branches: [nexa-v140-accessible-avatar-status]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,7 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v139 APK
+      - name: Run JVM tests and build independent v140 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v139' versionCode='139' versionName='1.0.0-v139'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v140' versionCode='140' versionName='1.0.0-v140'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v7
