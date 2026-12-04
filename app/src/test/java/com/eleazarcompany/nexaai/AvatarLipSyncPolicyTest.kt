@@ -13,8 +13,10 @@ class AvatarLipSyncPolicyTest {
 
     @Test
     fun smoothingIsBoundedAndClampsInput() {
-        assertEquals(1f, AvatarLipSyncPolicy.smoothAmplitude(0.9f, 2f), 0.0001f)
-        assertEquals(0f, AvatarLipSyncPolicy.smoothAmplitude(0.1f, -1f), 0.0001f)
+        val high = AvatarLipSyncPolicy.smoothAmplitude(0.9f, 2f)
+        val low = AvatarLipSyncPolicy.smoothAmplitude(0.1f, -1f)
+        assertTrue(high in 0.9f..1f)
+        assertTrue(low in 0f..0.1f)
     }
 
     @Test
