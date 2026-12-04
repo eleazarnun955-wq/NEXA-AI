@@ -72,6 +72,7 @@ internal fun AvatarPortrait(
         label = "avatar-live-status-pulse"
     ).value
     val mouth = AvatarLipSyncPolicy.placement(visual.gender)
+    val portraitPainter = if (portraitId != 0) painterResource(id = portraitId) else null
     val statusLabel = when (visual.motionState) {
         AvatarMotionState.IDLE -> "En espera"
         AvatarMotionState.LISTENING -> "Escuchando"
@@ -117,7 +118,7 @@ internal fun AvatarPortrait(
             ) {
                 if (portraitId != 0) {
                     Image(
-                        painter = painterResource(id = portraitId),
+                        painter = portraitPainter!!,
                         contentDescription = "Retrato ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
@@ -142,21 +143,27 @@ internal fun AvatarPortrait(
                     )
                 }
                 // Mouth overlay is drawn independently of clothing availability.
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val side = minOf(size.width, size.height)
-                    val left = (size.width - side) / 2f
-                    val top = (size.height - side) / 2f
-                    val mouthWidth = mouth.width * side
-                    val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * mouthOpen.coerceIn(0f, 1f)) * side
-                    if (mouthOpen > 0.035f) {
-                        drawOval(
-                            color = Color(0xFF32151A),
-                            topLeft = androidx.compose.ui.geometry.Offset(
-                                left + mouth.centerX * side - mouthWidth / 2f,
-                                top + mouth.centerY * side - mouthHeight / 2f
-                            ),
-                            size = androidx.compose.ui.geometry.Size(mouthWidth, mouthHeight)
+                if (portraitPainter != null) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val intrinsic = portraitPainter.intrinsicSize
+                        val sourceWidth = if (intrinsic.width.isFinite() && intrinsic.width > 0f) intrinsic.width else 96f
+                        val sourceHeight = if (intrinsic.height.isFinite() && intrinsic.height > 0f) intrinsic.height else 96f
+                        val center = AvatarLipSyncPolicy.mapToFit(
+                            mouth.centerX, mouth.centerY, size.width, size.height, sourceWidth, sourceHeight
                         )
+                        val fitScale = minOf(size.width / sourceWidth, size.height / sourceHeight)
+                        val mouthWidth = mouth.width * sourceWidth * fitScale
+                        val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * mouthOpen.coerceIn(0f, 1f)) * sourceHeight * fitScale
+                        if (mouthOpen > 0.035f) {
+                            drawOval(
+                                color = Color(0xFF32151A),
+                                topLeft = androidx.compose.ui.geometry.Offset(
+                                    center.first - mouthWidth / 2f,
+                                    center.second - mouthHeight / 2f
+                                ),
+                                size = androidx.compose.ui.geometry.Size(mouthWidth, mouthHeight)
+                            )
+                        }
                     }
                 }
             }
