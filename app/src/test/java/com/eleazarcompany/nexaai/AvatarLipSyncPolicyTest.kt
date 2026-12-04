@@ -20,6 +20,28 @@ class AvatarLipSyncPolicyTest {
     }
 
     @Test
+    fun fitMappingAccountsForLetterboxingOnWideCanvas() {
+        val point = AvatarLipSyncPolicy.mapToFit(
+            normalizedX = 0.5f, normalizedY = 0.5f,
+            canvasWidth = 300f, canvasHeight = 200f,
+            sourceWidth = 100f, sourceHeight = 100f
+        )
+        assertEquals(150f, point.first, 0.001f)
+        assertEquals(100f, point.second, 0.001f)
+    }
+
+    @Test
+    fun fitMappingUsesRenderedImageBoundsOnTallCanvas() {
+        val point = AvatarLipSyncPolicy.mapToFit(
+            normalizedX = 1f, normalizedY = 0.5f,
+            canvasWidth = 200f, canvasHeight = 300f,
+            sourceWidth = 100f, sourceHeight = 100f
+        )
+        assertEquals(200f, point.first, 0.001f)
+        assertEquals(150f, point.second, 0.001f)
+    }
+
+    @Test
     fun audioAmplitudeReturnsZeroForSilence() {
         assertEquals(0f, AvatarLipSyncPolicy.audioAmplitude(ByteArray(16)), 0.0001f)
     }
