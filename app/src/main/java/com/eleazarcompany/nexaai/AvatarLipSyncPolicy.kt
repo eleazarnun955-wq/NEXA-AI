@@ -9,6 +9,26 @@ internal data class LipPlacement(
 )
 
 internal object AvatarLipSyncPolicy {
+    /** Maps source-image normalized coordinates into a centered ContentScale.Fit image rectangle. */
+    fun mapToFit(
+        normalizedX: Float,
+        normalizedY: Float,
+        canvasWidth: Float,
+        canvasHeight: Float,
+        sourceWidth: Float,
+        sourceHeight: Float
+    ): Pair<Float, Float> {
+        if (canvasWidth <= 0f || canvasHeight <= 0f || sourceWidth <= 0f || sourceHeight <= 0f) {
+            return Pair(0f, 0f)
+        }
+        val scale = minOf(canvasWidth / sourceWidth, canvasHeight / sourceHeight)
+        val renderedWidth = sourceWidth * scale
+        val renderedHeight = sourceHeight * scale
+        val offsetX = (canvasWidth - renderedWidth) / 2f
+        val offsetY = (canvasHeight - renderedHeight) / 2f
+        return Pair(offsetX + normalizedX.coerceIn(0f, 1f) * renderedWidth,
+            offsetY + normalizedY.coerceIn(0f, 1f) * renderedHeight)
+    }
     /** Estimates normalized loudness from Android TTS PCM16 little-endian audio chunks. */
     fun audioAmplitude(audio: ByteArray): Float {
         if (audio.size < 2) return 0f
