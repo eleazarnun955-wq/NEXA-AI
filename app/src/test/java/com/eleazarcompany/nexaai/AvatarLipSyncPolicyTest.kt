@@ -6,6 +6,20 @@ import org.junit.Test
 
 class AvatarLipSyncPolicyTest {
     @Test
+    fun amplitudeSmoothingMovesTowardTargetWithoutOvershooting() {
+        val opening = AvatarLipSyncPolicy.smoothAmplitude(0.2f, 1f)
+        assertTrue(opening > 0.2f && opening < 1f)
+        val closing = AvatarLipSyncPolicy.smoothAmplitude(opening, 0f)
+        assertTrue(closing in 0f..opening)
+    }
+
+    @Test
+    fun amplitudeSmoothingClampsInvalidLevels() {
+        assertTrue(AvatarLipSyncPolicy.smoothAmplitude(0f, 2f) in 0f..1f)
+        assertEquals(0f, AvatarLipSyncPolicy.smoothAmplitude(-1f, -2f), 0.0001f)
+    }
+
+    @Test
     fun femaleMouthPlacementFitsPortrait() {
         val p = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
         assertTrue(p.centerX in 0f..1f && p.centerY in 0f..1f)
