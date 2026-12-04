@@ -60,22 +60,8 @@ internal fun AvatarPortrait(
         resources.getIdentifier(visual.backgroundResourceName, "drawable", packageName)
     }
 
-    val (minimumScale, maximumScale, duration) = when (visual.motionState) {
-        AvatarMotionState.IDLE -> Triple(1.000f, 1.004f, 2400)
-        AvatarMotionState.LISTENING -> Triple(1.000f, 1.008f, 900)
-        AvatarMotionState.THINKING -> Triple(1.000f, 1.005f, 1500)
-        AvatarMotionState.SPEAKING -> Triple(1.000f, 1.007f, 420)
-    }
-    val motion = rememberInfiniteTransition(label = "nexa-avatar-motion")
-    val scale = motion.animateFloat(
-        initialValue = minimumScale,
-        targetValue = maximumScale,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = duration),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "avatar-state-pulse"
-    ).value
+    // The portrait itself stays still; only the small status indicator may pulse.
+    val motion = rememberInfiniteTransition(label = "nexa-avatar-status")
     val statusPulse = motion.animateFloat(
         initialValue = 0.38f,
         targetValue = 1f,
@@ -126,10 +112,7 @@ internal fun AvatarPortrait(
                 )
             }
             Box(
-                modifier = Modifier.fillMaxSize().graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                },
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 if (portraitId != 0) {
@@ -157,13 +140,15 @@ internal fun AvatarPortrait(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
+                }
+                // Mouth overlay is drawn independently of clothing availability.
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val side = minOf(size.width, size.height)
                     val left = (size.width - side) / 2f
                     val top = (size.height - side) / 2f
                     val mouthWidth = mouth.width * side
                     val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * mouthOpen.coerceIn(0f, 1f)) * side
-                    if (mouthOpen > 0.015f) {
+                    if (mouthOpen > 0.035f) {
                         drawOval(
                             color = Color(0xFF32151A),
                             topLeft = androidx.compose.ui.geometry.Offset(
@@ -173,7 +158,6 @@ internal fun AvatarPortrait(
                             size = androidx.compose.ui.geometry.Size(mouthWidth, mouthHeight)
                         )
                     }
-                }
                 }
             }
             Surface(
