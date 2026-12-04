@@ -608,6 +608,7 @@ fun NexaApp() {
     }
     var speechReady by remember { mutableStateOf(false) }
     var avatarSpeaking by remember { mutableStateOf(false) }
+    var avatarMouthOpen by remember { mutableFloatStateOf(0f) }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
     }
@@ -631,10 +632,14 @@ fun NexaApp() {
     DisposableEffect(speech) {
         speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = true }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0.08f }
+            }
+            override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
+                val level = AvatarLipSyncPolicy.audioAmplitude(audio ?: return)
+                Handler(Looper.getMainLooper()).post { avatarMouthOpen = level }
             }
             override fun onDone(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = false }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
@@ -994,6 +999,7 @@ fun NexaApp() {
                 AvatarPortrait(
                     visual = avatarVisual,
                     fallback = avatarFace,
+                    mouthOpen = avatarMouthOpen,
                     modifier = Modifier.fillMaxSize()
                 )
                 if (showConversationPanel) {
