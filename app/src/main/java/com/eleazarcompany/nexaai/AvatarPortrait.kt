@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 internal fun AvatarPortrait(
     visual: AvatarVisualSpec,
     fallback: String,
+    mouthOpen: Float = 0f,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -83,15 +84,6 @@ internal fun AvatarPortrait(
             repeatMode = RepeatMode.Reverse
         ),
         label = "avatar-live-status-pulse"
-    ).value
-    val mouthOpen = motion.animateFloat(
-        initialValue = 0.08f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 150),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "avatar-mouth-open-close"
     ).value
     val mouth = AvatarLipSyncPolicy.placement(visual.gender)
     val statusLabel = when (visual.motionState) {
@@ -165,6 +157,23 @@ internal fun AvatarPortrait(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val side = minOf(size.width, size.height)
+                    val left = (size.width - side) / 2f
+                    val top = (size.height - side) / 2f
+                    val mouthWidth = mouth.width * side
+                    val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * mouthOpen.coerceIn(0f, 1f)) * side
+                    if (mouthOpen > 0.015f) {
+                        drawOval(
+                            color = Color(0xFF32151A),
+                            topLeft = androidx.compose.ui.geometry.Offset(
+                                left + mouth.centerX * side - mouthWidth / 2f,
+                                top + mouth.centerY * side - mouthHeight / 2f
+                            ),
+                            size = androidx.compose.ui.geometry.Size(mouthWidth, mouthHeight)
+                        )
+                    }
+                }
                 }
             }
             Surface(
