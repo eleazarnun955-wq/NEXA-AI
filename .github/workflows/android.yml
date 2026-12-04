@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v139-avatar-live-status]
+    branches: [nexa-v139-accessible-avatar-status]
 jobs:
   build:
     runs-on: ubuntu-24.04
