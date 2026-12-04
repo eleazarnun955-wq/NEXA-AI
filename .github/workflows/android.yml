@@ -1,11 +1,11 @@
-name: Build NEXA AI v143 with Spanish TTS fallback
+name: Build NEXA AI v144 with Spanish TTS fallback
 concurrency:
-  group: nexa-v143-build-${{ github.ref }}
+  group: nexa-v144-build-${{ github.ref }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v143-tts-audio-reactive-lipsync]
+    branches: [nexa-v144-lipsync-smoothing-qa]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,7 +21,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
-      - name: Run JVM tests and build independent v143 APK
+      - name: Run JVM tests and build independent v144 APK
         run: gradle --no-daemon clean testDebugUnitTest assembleDebug
       - name: Verify APK package and version
         shell: bash
@@ -32,12 +32,12 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v143' versionCode='143' versionName='1.0.0-v143'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v144' versionCode='144' versionName='1.0.0-v144'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v143.apk
+          name: NEXA-AI-v144.apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
