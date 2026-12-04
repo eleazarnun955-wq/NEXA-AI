@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,6 +25,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -81,6 +84,16 @@ internal fun AvatarPortrait(
         ),
         label = "avatar-live-status-pulse"
     ).value
+    val mouthOpen = motion.animateFloat(
+        initialValue = 0.08f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 150),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "avatar-mouth-open-close"
+    ).value
+    val mouth = AvatarLipSyncPolicy.placement(visual.gender)
     val statusLabel = when (visual.motionState) {
         AvatarMotionState.IDLE -> "En espera"
         AvatarMotionState.LISTENING -> "Escuchando"
