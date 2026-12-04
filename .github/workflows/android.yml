@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v136-fullscreen-avatar-framing]
+    branches: [nexa-v136-five-branches-integration]
 jobs:
   build:
     runs-on: ubuntu-24.04
