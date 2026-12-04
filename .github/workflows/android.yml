@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v138-response-modes]
+    branches: [nexa-v138-avatar-live-status]
 jobs:
   build:
     runs-on: ubuntu-24.04
