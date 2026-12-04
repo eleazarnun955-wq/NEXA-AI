@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v139' versionCode='138' versionName='1.0.0-v139'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v139' versionCode='139' versionName='1.0.0-v139'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v7
