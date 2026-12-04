@@ -46,6 +46,14 @@ internal object AvatarLipSyncPolicy {
         return kotlin.math.sqrt((rms / 10500f).coerceIn(0f, 1f))
     }
 
+    /** Smooths frame-to-frame loudness so the mouth follows speech without harsh jitter. */
+    fun smoothAmplitude(previous: Float, target: Float): Float {
+        val from = previous.coerceIn(0f, 1f)
+        val to = target.coerceIn(0f, 1f)
+        val factor = if (to > from) 0.62f else 0.30f
+        return from + (to - from) * factor
+    }
+
     fun placement(gender: AvatarGender): LipPlacement = when (gender) {
         // Coordinates are relative to the square 96x96 source portraits.
         AvatarGender.FEMALE -> LipPlacement(0.51f, 0.78f, 0.14f, 0.010f, 0.065f)
