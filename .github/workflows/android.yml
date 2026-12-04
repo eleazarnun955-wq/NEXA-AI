@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v143-audio-reactive-lipsync]
+    branches: [nexa-v143-tts-audio-reactive-lipsync]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v143' versionCode='142' versionName='1.0.0-v143'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v143' versionCode='143' versionName='1.0.0-v143'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v7
