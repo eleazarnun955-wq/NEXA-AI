@@ -613,9 +613,18 @@ fun NexaApp() {
     }
     LaunchedEffect(speechReady, selectedGender) {
         if (speechReady) {
-            speech.language = Locale("es", "MX")
+            val availableSpanish = runCatching { speech.availableLanguages.orEmpty() }.getOrDefault(emptySet())
+            val preferredLocale = SpeechLanguagePolicy.selectSpanish(availableSpanish) ?: Locale("es", "MX")
+            val languageStatus = speech.setLanguage(preferredLocale)
+            if (languageStatus == TextToSpeech.LANG_MISSING_DATA ||
+                languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
+                speech.setLanguage(Locale("es"))
+            }
             val wanted = if (selectedGender == "Hombre") "male" else "female"
-            val matching = speech.voices?.firstOrNull { voice -> voice.locale.language == "es" && voice.features.any { it.contains("gender=$wanted", ignoreCase = true) } }
+            val matching = speech.voices?.firstOrNull { voice ->
+                voice.locale.language == "es" &&
+                    voice.name.contains(wanted, ignoreCase = true)
+            }
             if (matching != null) speech.voice = matching
         }
     }
