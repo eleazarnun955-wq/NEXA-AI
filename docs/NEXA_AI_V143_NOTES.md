@@ -6,3 +6,5 @@
 - La animación de la boca recibe niveles de audio PCM generados por TextToSpeech.
 - La intensidad se estima mediante RMS y se refleja en el retrato mediante una superposición de boca.
 - La sincronización es reactiva al nivel de audio; todavía no es articulación fonema por fonema.
+
+CI: validación de paquete y pruebas JVM habilitadas.
