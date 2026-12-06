@@ -101,7 +101,10 @@ internal object CasaCommandParser {
             ?.replace(Regex("\\s+en la tv$"), "")?.replace(Regex("\\s+en$"), "")?.replaceFirstChar { it.uppercase() }
     }
 
-    private fun containsPhrase(text: String, phrase: String): Boolean =\n        Regex("\\\\b" + Regex.escape(phrase) + "\\\\b").containsMatchIn(text)\n\n    private fun normalize(value: String): String = Normalizer.normalize(
+    private fun containsPhrase(text: String, phrase: String): Boolean =
+        Regex("\\b" + Regex.escape(phrase) + "\\b").containsMatchIn(text)
+
+    private fun normalize(value: String): String = Normalizer.normalize(
         value.lowercase(Locale.ROOT), Normalizer.Form.NFD
     ).replace(Regex("\\p{Mn}+"), "").replace(Regex("[¿?¡!,]"), " ")
         .replace(Regex("\\s+"), " ").trim()
