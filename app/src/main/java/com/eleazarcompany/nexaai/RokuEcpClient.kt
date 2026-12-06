@@ -73,6 +73,27 @@ internal object RokuEcpClient {
         } else "El televisor Roku respondió HTTP $code a la orden de energía."
     }
 
+    suspend fun controlTv(device: RokuDevice, action: CasaTvAction): String = withContext(Dispatchers.IO) {
+        if (!device.isTv) return@withContext "${device.displayName} no está identificado como televisor Roku; no envié esa orden."
+        val key = when (action) {
+            CasaTvAction.VOLUME_UP -> "VolumeUp"
+            CasaTvAction.VOLUME_DOWN -> "VolumeDown"
+            CasaTvAction.MUTE, CasaTvAction.UNMUTE -> "VolumeMute"
+            CasaTvAction.PLAY -> "Play"
+            CasaTvAction.PAUSE -> "Pause"
+        }
+        val code = request(device.host, "/keypress/$key", "POST")
+        if (code !in 200..299) return@withContext "El Roku respondió HTTP $code al controlar el televisor."
+        when (action) {
+            CasaTvAction.VOLUME_UP -> "Subí el volumen de ${device.displayName}."
+            CasaTvAction.VOLUME_DOWN -> "Bajé el volumen de ${device.displayName}."
+            CasaTvAction.MUTE -> "Silencié ${device.displayName}."
+            CasaTvAction.UNMUTE -> "Envié la orden para quitar el silencio a ${device.displayName}."
+            CasaTvAction.PLAY -> "Envié reproducir a ${device.displayName}."
+            CasaTvAction.PAUSE -> "Envié pausar a ${device.displayName}."
+        }
+    }
+
     private fun queryDeviceInfo(host: String): RokuDevice? {
         val xml = requestBody(host, "/query/device-info", "GET") ?: return null
         return parseDeviceInfo(host, xml)
