@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -516,6 +517,7 @@ private fun buildConversationContext(lines: List<String>): String =
 @Composable
 fun NexaApp() {
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
     val prefs = remember { context.getSharedPreferences("nexa_profile", Context.MODE_PRIVATE) }
@@ -744,11 +746,14 @@ fun NexaApp() {
     val sendMessage: () -> Unit = {
         val question = prompt.trim()
         if (question.isNotEmpty() && !busy) {
+            coroutineScope.launch {
+            busy = true
             // Sending returns the UI to the immersive avatar view.
             keyboardController?.hide()
             focusManager.clearFocus()
             showConversationPanel = false
-            val casaReply = CasaCommandRouter.reply(question)
+            val casaReply = CasaCommandRouter.reply(context, question)
+            busy = false
             val deviceActionReply = casaReply ?: AndroidActionRouter.execute(context, question)
             val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
@@ -839,6 +844,7 @@ fun NexaApp() {
                 val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
+            }
             }
         }
     }
