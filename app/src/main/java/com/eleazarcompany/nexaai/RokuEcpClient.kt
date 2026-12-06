@@ -125,7 +125,7 @@ internal object RokuEcpClient {
             .find(xml)?.groupValues?.get(1)?.let(::xmlUnescape)?.trim()
 
     private fun xmlUnescape(value: String): String = value.replace("&amp;", "&").replace("&lt;", "<")
-        .replace("&gt;", ">").replace("&quot;", "\\"").replace("&apos;", "'")
+        .replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
 
     private fun normalize(value: String): String = value.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
 }
