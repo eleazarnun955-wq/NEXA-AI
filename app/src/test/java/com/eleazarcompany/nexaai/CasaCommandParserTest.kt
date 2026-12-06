@@ -11,14 +11,13 @@ class CasaCommandParserTest {
     }
 
     @Test fun recognizesStreamingAppLaunchAndTitleSearch() {
-        assertEquals(
-            CasaIntent.OpenStreamingApp("Netflix", "television"),
-            CasaCommandParser.parse("NEXA, abre Netflix en la TV")
-        )
-        assertEquals(
-            CasaIntent.SearchAndPlay("Doctor house", "Netflix", "television"),
-            CasaCommandParser.parse("pon Doctor House en Netflix en la TV")
-        )
+        assertEquals(CasaIntent.OpenStreamingApp("Netflix", "television"), CasaCommandParser.parse("NEXA, abre Netflix en la TV"))
+        assertEquals(CasaIntent.SearchAndPlay("Doctor house", "Netflix", "television"), CasaCommandParser.parse("pon Doctor House en Netflix en la TV"))
+    }
+
+    @Test fun recognizesTelevisionPowerCommands() {
+        assertEquals(CasaIntent.SetDevicePower("television", false), CasaCommandParser.parse("apaga la TV"))
+        assertEquals(CasaIntent.SetDevicePower("television", true), CasaCommandParser.parse("enciende el televisor"))
     }
 
     @Test fun recognizesTemporaryNetworkBlockAndRestoreIntent() {
@@ -27,7 +26,6 @@ class CasaCommandParserTest {
         block as CasaIntent.BlockInternet
         assertEquals("samsung", block.targetName)
         assertEquals(7_200_000L, block.durationMillis)
-
         assertEquals(CasaIntent.RestoreInternet("samsung"), CasaCommandParser.parse("reconecta Samsung"))
     }
 
