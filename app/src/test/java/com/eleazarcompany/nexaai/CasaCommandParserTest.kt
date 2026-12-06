@@ -1,0 +1,43 @@
+package com.eleazarcompany.nexaai
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CasaCommandParserTest {
+    @Test fun recognizesDeviceInventoryRequests() {
+        assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("Hey Yiya, muéstrame los celulares conectados"))
+        assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("NEXA, qué aparatos están conectados"))
+    }
+
+    @Test fun recognizesStreamingAppLaunchAndTitleSearch() {
+        assertEquals(
+            CasaIntent.OpenStreamingApp("Netflix", "television"),
+            CasaCommandParser.parse("NEXA, abre Netflix en la TV")
+        )
+        assertEquals(
+            CasaIntent.SearchAndPlay("Doctor house", "Netflix", "television"),
+            CasaCommandParser.parse("pon Doctor House en Netflix en la TV")
+        )
+    }
+
+    @Test fun recognizesTemporaryNetworkBlockAndRestoreIntent() {
+        val block = CasaCommandParser.parse("desconecta Samsung durante 2 horas")
+        assertTrue(block is CasaIntent.BlockInternet)
+        block as CasaIntent.BlockInternet
+        assertEquals("samsung", block.targetName)
+        assertEquals(7_200_000L, block.durationMillis)
+
+        assertEquals(CasaIntent.RestoreInternet("samsung"), CasaCommandParser.parse("reconecta Samsung"))
+    }
+
+    @Test fun recognizesLightPowerAndBrightness() {
+        assertEquals(CasaIntent.SetDevicePower("todos", false), CasaCommandParser.parse("apaga todos los focos"))
+        assertEquals(CasaIntent.SetLightBrightness(null, 30), CasaCommandParser.parse("baja la intensidad de las luces al 30 por ciento"))
+    }
+
+    @Test fun doesNotInventAnIntentForUnclearRequests() {
+        assertTrue(CasaCommandParser.parse("qué es Netflix") is CasaIntent.Unknown)
+        assertTrue(CasaCommandParser.parse("desconecta") is CasaIntent.Unknown)
+    }
+}
