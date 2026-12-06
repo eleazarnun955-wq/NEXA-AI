@@ -15,6 +15,10 @@ class CasaCommandParserTest {
         assertEquals(CasaIntent.SearchAndPlay("Doctor house", "Netflix", "television"), CasaCommandParser.parse("pon Doctor House en Netflix en la TV"))
     }
 
+    @Test fun doesNotTreatMaximumAsTheMaxStreamingApp() {
+        assertTrue(CasaCommandParser.parse("abre el máximo volumen en la TV") is CasaIntent.Unknown)
+    }
+
     @Test fun recognizesTelevisionPowerCommands() {
         assertEquals(CasaIntent.SetDevicePower("television", false), CasaCommandParser.parse("apaga la TV"))
         assertEquals(CasaIntent.SetDevicePower("television", true), CasaCommandParser.parse("enciende el televisor"))
