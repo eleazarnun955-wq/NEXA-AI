@@ -4,7 +4,7 @@ import android.content.Context
 
 /** Hardware actions are confirmed only after a real Roku ECP response. */
 internal object CasaCommandRouter {
-    suspend fun reply(context: Context, command: String): String? = when (val intent = CasaCommandParser.parse(command)) {
+    suspend fun reply(context: Context, command: String): String? {\n        return when (val intent = CasaCommandParser.parse(command)) {
         is CasaIntent.Unknown -> null
         CasaIntent.ListDevices -> {
             val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
@@ -44,11 +44,11 @@ internal object CasaCommandRouter {
             "Entendí que quieres restaurar Internet para \${intent.targetName}. Falta integrar la API de administración de tu router; no he cambiado la conexión."
     }
 
-    private suspend fun selectRoku(context: Context, target: String?): RokuDevice? {
+        }\n    }\n\n    private suspend fun selectRoku(context: Context, target: String?): RokuDevice? {
         val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
         if (devices.isEmpty()) return null
         val wanted = target?.lowercase().orEmpty()
-        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku", "hisense")) devices
+        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku")) devices
         else devices.filter { it.displayName.contains(wanted, true) || it.host == wanted }
         return matches.singleOrNull()
     }
