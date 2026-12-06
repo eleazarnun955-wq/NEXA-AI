@@ -25,6 +25,10 @@ class CasaCommandRouterTest {
         assertEquals(CasaIntent.ControlTv("television", CasaTvAction.VOLUME_UP), CasaCommandParser.parse("sube el volumen de la TV"))
     }
 
+    @Test fun explicitHisenseTargetIsPreservedForTvControls() {
+        assertEquals(CasaIntent.ControlTv("Hisense", CasaTvAction.VOLUME_UP), CasaCommandParser.parse("sube el volumen de Hisense"))
+    }
+
     @Test fun tvPlaybackCommandIsParsed() {
         assertEquals(CasaIntent.ControlTv("television", CasaTvAction.PLAY), CasaCommandParser.parse("continúa viendo en la televisión"))
     }

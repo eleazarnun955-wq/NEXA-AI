@@ -5,8 +5,10 @@ NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplic
 ## Integración v149
 - Los comandos de CASA pasan por el enrutador central de mensajes sin bloquear el hilo visual.
 - Descubrimiento local de equipos Roku mediante SSDP (multicast) y consulta de identidad por Roku ECP.
+- Adaptador RokuCasaDeviceDiscovery convierte los resultados al contrato común CasaDevice (tipo, nombre anunciado, IP, fabricante, estado y capacidades).
 - Lectura de aplicaciones instaladas desde `/query/apps`; apertura de la app encontrada mediante `/launch/{id}`.
 - Órdenes de energía `PowerOn/PowerOff` solo para dispositivos identificados explícitamente como Roku TV.
+- Controles de volumen, silencio y teclas Play/Pause mediante Roku ECP cuando el dispositivo informa que es Roku TV.
 - La búsqueda y reproducción dentro de Netflix u otras apps no se da por garantizada; NEXA abre la app y comunica que el usuario debe completar la selección si la app no expone una interfaz de búsqueda controlable.
 - Los equipos encontrados por SSDP no representan todos los dispositivos conectados al router. Para listar teléfonos, computadoras y otros clientes se necesita un adaptador/API del router compatible.
 

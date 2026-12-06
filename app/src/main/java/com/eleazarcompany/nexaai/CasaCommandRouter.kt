@@ -8,11 +8,11 @@ internal object CasaCommandRouter {
         return when (val intent = CasaCommandParser.parse(command)) {
             is CasaIntent.Unknown -> null
             CasaIntent.ListDevices -> {
-                val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
+                val devices = runCatching { RokuCasaDeviceDiscovery(context).discover() }.getOrDefault(emptyList())
                 if (devices.isEmpty()) {
                     "No encontré equipos Roku en la red Wi-Fi local. Comprueba que teléfono y Roku estén en la misma red y que el TV esté encendido. Esta búsqueda todavía no enumera todos los celulares del router."
                 } else {
-                    "Encontré estos equipos Roku en tu red local:\n" + devices.joinToString("\n") { "• ${it.displayName} (${it.host})" } +
+                    "Encontré estos equipos Roku en tu red local:\n" + devices.joinToString("\n") { "• ${it.displayName} (${it.ipAddress ?: "IP desconocida"})" } +
                         "\nLa detección automática actual cubre Roku; los celulares y demás equipos requieren el adaptador del router."
                 }
             }
