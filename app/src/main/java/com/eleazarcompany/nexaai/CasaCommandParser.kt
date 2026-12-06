@@ -19,7 +19,7 @@ internal object CasaCommandParser {
             "youtube" in q -> "YouTube"
             "prime video" in q -> "Prime Video"
             "disney plus" in q || "disney+" in q -> "Disney+"
-            "max" in q -> "Max"
+            containsPhrase(q, "max") -> "Max"
             else -> null
         }
         val target = extractTarget(q, listOf(" en la tv", " en la television", " en el televisor", " en roku"))
