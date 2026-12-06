@@ -27,19 +27,19 @@ internal object CasaCommandParser {
             else -> null
         }
         val target = extractTarget(q, listOf(" en la tv", " en la television", " en el televisor", " en roku"))
-        if (app != null && listOf("abre", "abri", "pon", "inicia", "reproduce").any(q::contains)) {
+        if (app != null && listOf("abre", "abri", "pon", "inicia", "reproduce").any { containsPhrase(q, it) }) {
             val title = extractTitle(q, app)
             return if (title != null) CasaIntent.SearchAndPlay(title, app, target ?: "television")
             else CasaIntent.OpenStreamingApp(app, target ?: "television")
         }
 
-        if (listOf("desconecta", "bloquea", "corta internet", "quita internet", "desactiva wifi", "quita wifi").any(q::contains)) {
+        if (listOf("desconecta", "bloquea", "corta internet", "quita internet", "desactiva wifi", "quita wifi").any { containsPhrase(q, it) }) {
             val name = extractNamedDevice(q, listOf("desconecta", "bloquea", "corta internet", "quita internet", "desactiva wifi", "quita wifi"))
                 ?: return CasaIntent.Unknown(input)
             val duration = parseDurationMillis(q)
             return CasaIntent.BlockInternet(name, duration)
         }
-        if (listOf("conecta", "reconecta", "desbloquea", "restaura internet").any(q::contains)) {
+        if (listOf("conecta", "reconecta", "desbloquea", "restaura internet").any { containsPhrase(q, it) } && !listOf("desconecta").any { containsPhrase(q, it) }) {
             val name = extractNamedDevice(q, listOf("conecta", "reconecta", "desbloquea", "restaura internet"))
                 ?: return CasaIntent.Unknown(input)
             return CasaIntent.RestoreInternet(name)
@@ -75,7 +75,7 @@ internal object CasaCommandParser {
 
     private fun extractNamedDevice(q: String, verbs: List<String>): String? {
         var result = q
-        verbs.forEach { result = result.replace(Regex("\\\\b" + Regex.escape(it) + "\\\\b"), " ") }
+        verbs.forEach { result = result.replace(Regex("\\b" + Regex.escape(it) + "\\b"), " ") }
         result = result.replace(Regex("(durante|por)\\s+\\d+\\s*(segundos?|minutos?|horas?|dias?)"), " ")
             .replace(Regex("\\b(el|la|los|las|del|de|celular|telefono|movil|dispositivo|equipo|wifi|wi fi|internet|durante|por|favor|nexa|hey|yiya)\\b"), " ")
             .trim()
@@ -101,7 +101,7 @@ internal object CasaCommandParser {
             ?.replace(Regex("\\s+en la tv$"), "")?.replace(Regex("\\s+en$"), "")?.replaceFirstChar { it.uppercase() }
     }
 
-    private fun normalize(value: String): String = Normalizer.normalize(
+    private fun containsPhrase(text: String, phrase: String): Boolean =\n        Regex("\\\\b" + Regex.escape(phrase) + "\\\\b").containsMatchIn(text)\n\n    private fun normalize(value: String): String = Normalizer.normalize(
         value.lowercase(Locale.ROOT), Normalizer.Form.NFD
     ).replace(Regex("\\p{Mn}+"), "").replace(Regex("[¿?¡!,]"), " ")
         .replace(Regex("\\s+"), " ").trim()
