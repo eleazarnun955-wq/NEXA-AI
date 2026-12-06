@@ -19,6 +19,11 @@ import android.speech.tts.UtteranceProgressListener
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Opt-in name listener. The user must start it while NEXA is visible and
@@ -40,6 +45,7 @@ class WakeWordService : Service(), RecognitionListener {
     // Avoid processing the same utterance twice when a partial transcript wakes NEXA.
     private var wakeHandledThisUtterance = false
     private val prefs by lazy { getSharedPreferences("nexa_profile", MODE_PRIVATE) }
+    private val casaScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
         super.onCreate()
@@ -308,6 +314,20 @@ class WakeWordService : Service(), RecognitionListener {
             return
         }
         if (handleVoiceShortcut(question)) return
+        // CASA commands share the existing wake-word conversation and voice output.
+        if (CasaCommandParser.parse(question) !is CasaIntent.Unknown) {
+            casaScope.launch {
+                val reply = runCatching {
+                    CasaVoiceCommandRouter(this@WakeWordService).handle(question)
+                }.getOrElse { error ->
+                    "No pude completar esa orden de CASA: ${error.message ?: "error de red"}."
+                } ?: "No pude interpretar esa orden de CASA."
+                appendVoiceHistory("Tú: $question")
+                processingQuestion = false
+                speakResponse(reply)
+            }
+            return
+        }
         val history = runCatching {
             val array = org.json.JSONArray(prefs.getString("voice_messages", "[]"))
             (0 until array.length()).map { array.getString(it) }.takeLast(10)
@@ -750,6 +770,7 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onEvent(eventType: Int, params: android.os.Bundle?) {}
 
     override fun onDestroy() {
+        casaScope.cancel()
         handler.removeCallbacksAndMessages(null)
         prefs.edit().putBoolean("wakeListening", false).apply()
         sendStatus(false, "Escucha apagada.")
