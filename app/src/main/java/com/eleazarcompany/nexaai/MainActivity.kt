@@ -748,7 +748,8 @@ fun NexaApp() {
             keyboardController?.hide()
             focusManager.clearFocus()
             showConversationPanel = false
-            val deviceActionReply = AndroidActionRouter.execute(context, question)
+            val casaReply = CasaCommandRouter.reply(question)
+            val deviceActionReply = casaReply ?: AndroidActionRouter.execute(context, question)
             val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
             val memoryReply = LocalMemoryStore(prefs).handleCommand(question)
             val previousConversation = messages
