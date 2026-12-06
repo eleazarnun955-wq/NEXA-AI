@@ -54,8 +54,8 @@ internal object CasaCommandRouter {
     internal fun selectUniqueRoku(devices: List<RokuDevice>, target: String?): RokuDevice? {
         if (devices.isEmpty()) return null
         val wanted = target?.trim()?.lowercase().orEmpty()
-        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku", "hisense")) devices
-        else devices.filter { it.displayName.contains(wanted, true) || it.host.equals(wanted, true) }
+        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku")) devices
+        else devices.filter { it.displayName.contains(wanted, true) || it.modelName.contains(wanted, true) || it.host.equals(wanted, true) }
         return matches.singleOrNull()
     }
 
