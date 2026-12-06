@@ -51,7 +51,7 @@ internal object CasaCommandParser {
                 listOf("pausa la reproduccion", "pausa el video").any(q::contains) -> CasaTvAction.PAUSE
                 else -> null
             }
-            if (tvAction != null) return CasaIntent.ControlTv("television", tvAction)
+            if (tvAction != null) return CasaIntent.ControlTv(extractTarget(q, emptyList()) ?: "television", tvAction)
         }
 
         if (listOf("apaga", "enciende", "prende").any(q::contains) &&
