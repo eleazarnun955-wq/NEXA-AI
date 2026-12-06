@@ -46,7 +46,7 @@ internal object CasaCommandParser {
         }
 
         if (listOf("apaga", "enciende", "prende").any(q::contains) &&
-            listOf("luz", "luces", "foco", "focos", "lampara", "lamparas", "television", "tv").any(q::contains)
+            listOf("luz", "luces", "foco", "focos", "lampara", "lamparas", "television", "televisor", "tv").any(q::contains)
         ) {
             val enabled = !listOf("apaga", "apagar").any(q::contains)
             val name = extractTarget(q, listOf(" de la sala", " del cuarto", " de la cocina"))
