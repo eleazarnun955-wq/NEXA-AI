@@ -88,6 +88,7 @@ internal object CasaCommandParser {
         return when {
             "roku" in value -> "Roku"
             "hisense" in value -> "Hisense"
+            Regex("\\b(tv|television|televisor)\\b").containsMatchIn(value) -> "television"
             else -> null
         }
     }
