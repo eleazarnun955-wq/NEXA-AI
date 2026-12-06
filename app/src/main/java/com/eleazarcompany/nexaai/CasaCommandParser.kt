@@ -40,6 +40,20 @@ internal object CasaCommandParser {
             return CasaIntent.RestoreInternet(name)
         }
 
+        val tvTarget = listOf(" tv", "tv ", "television", "televisor", "roku", "hisense").any { q.contains(it) }
+        if (tvTarget) {
+            val tvAction = when {
+                listOf("sube volumen", "sube el volumen", "aumenta volumen", "aumenta el volumen").any(q::contains) -> CasaTvAction.VOLUME_UP
+                listOf("baja volumen", "baja el volumen", "disminuye volumen", "disminuye el volumen").any(q::contains) -> CasaTvAction.VOLUME_DOWN
+                listOf("silencia", "quita el sonido", "mutea").any(q::contains) -> CasaTvAction.MUTE
+                listOf("quita silencio", "activa el sonido", "desilencia").any(q::contains) -> CasaTvAction.UNMUTE
+                listOf("continua viendo", "continua la reproduccion", "reanuda la reproduccion").any(q::contains) -> CasaTvAction.PLAY
+                listOf("pausa la reproduccion", "pausa el video").any(q::contains) -> CasaTvAction.PAUSE
+                else -> null
+            }
+            if (tvAction != null) return CasaIntent.ControlTv("television", tvAction)
+        }
+
         if (listOf("apaga", "enciende", "prende").any(q::contains) &&
             listOf("luz", "luces", "foco", "focos", "lampara", "lamparas", "television", "televisor", "tv").any(q::contains)
         ) {
