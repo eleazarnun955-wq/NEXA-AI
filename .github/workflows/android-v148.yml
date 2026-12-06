@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
   push:
     branches: [nexa-v148-casa-integration]
+  pull_request:
+    branches: [nexa-v147-original-avatars]
 jobs:
   build:
     runs-on: ubuntu-24.04
