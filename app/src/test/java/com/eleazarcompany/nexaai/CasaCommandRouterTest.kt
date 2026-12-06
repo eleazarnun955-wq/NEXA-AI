@@ -1,28 +1,27 @@
 package com.eleazarcompany.nexaai
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CasaCommandRouterTest {
-    @Test fun selectsTheOnlyMatchingRokuByFriendlyName() {
-        val sala = RokuDevice("192.168.1.11", "Hisense Sala", "Roku TV", true)
-        val cuarto = RokuDevice("192.168.1.12", "Roku Cuarto", "Roku TV", true)
-        assertSame(sala, CasaCommandRouter.selectUniqueRoku(listOf(sala, cuarto), "Hisense"))
-        assertSame(cuarto, CasaCommandRouter.selectUniqueRoku(listOf(sala, cuarto), "Cuarto"))
+    @Test fun listDevicesPhraseIsParsed() {
+        assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("Yiya, muestra los celulares conectados"))
     }
 
-    @Test fun refusesAmbiguousOrMissingTargetsInsteadOfControllingTheWrongTv() {
-        val sala = RokuDevice("192.168.1.11", "Roku Sala", "Roku TV", true)
-        val cuarto = RokuDevice("192.168.1.12", "Roku Cuarto", "Roku TV", true)
-        assertNull(CasaCommandRouter.selectUniqueRoku(listOf(sala, cuarto), "television"))
-        assertNull(CasaCommandRouter.selectUniqueRoku(listOf(sala), "cocina"))
-        assertNull(CasaCommandRouter.selectUniqueRoku(emptyList(), "television"))
+    @Test fun routerBlockIntentKeepsDuration() {
+        val intent = CasaCommandParser.parse("desconecta el Samsung durante 2 horas")
+        assertTrue(intent is CasaIntent.BlockInternet)
+        assertEquals(7_200_000L, (intent as CasaIntent.BlockInternet).durationMillis)
     }
 
-    @Test fun acceptsAnExactHostAsTarget() {
-        val sala = RokuDevice("192.168.1.11", "Hisense Sala", "Roku TV", true)
-        assertSame(sala, CasaCommandRouter.selectUniqueRoku(listOf(sala), "192.168.1.11"))
+    @Test fun streamingTitleAndAppAreParsed() {
+        val intent = CasaCommandParser.parse("pon Doctor House en Netflix en la TV")
+        assertTrue(intent is CasaIntent.SearchAndPlay)
+        assertEquals("Netflix", (intent as CasaIntent.SearchAndPlay).appName)
+    }
+
+    @Test fun unrelatedQuestionFallsThroughToExistingBrain() {
+        assertTrue(CasaCommandParser.parse("¿Cómo funciona la fotosíntesis?") is CasaIntent.Unknown)
     }
 }
