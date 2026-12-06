@@ -24,6 +24,8 @@ internal data class CasaDevice(
             ?: type.name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercase() } + " sin nombre"
 }
 
+internal enum class CasaTvAction { VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, PLAY, PAUSE }
+
 internal data class CasaAccessBlockRequest(val deviceId: String, val durationMillis: Long? = null)
 
 internal sealed interface CasaIntent {
@@ -31,6 +33,7 @@ internal sealed interface CasaIntent {
     data class OpenStreamingApp(val appName: String, val targetName: String? = null) : CasaIntent
     data class SearchAndPlay(val title: String, val appName: String = "Netflix", val targetName: String? = null) : CasaIntent
     data class SetDevicePower(val targetName: String, val enabled: Boolean) : CasaIntent
+    data class ControlTv(val targetName: String, val action: CasaTvAction) : CasaIntent
     data class SetLightBrightness(val targetName: String?, val percent: Int) : CasaIntent
     data class BlockInternet(val targetName: String, val durationMillis: Long?) : CasaIntent
     data class RestoreInternet(val targetName: String) : CasaIntent
