@@ -9,7 +9,7 @@ internal object CasaCommandParser {
         val q = normalize(input)
         if (q.isBlank()) return CasaIntent.Unknown(input)
         if (listOf("muestra los dispositivos", "muestrame los dispositivos", "que dispositivos estan conectados",
-                "cuales dispositivos estan conectados", "muestra los celulares conectados",
+                "cuales dispositivos estan conectados", "muestra los celulares conectados", "muestra celulares conectados",
                 "muestrame los celulares conectados", "lista los dispositivos conectados",
                 "que aparatos estan conectados").any(q::contains)
         ) return CasaIntent.ListDevices
