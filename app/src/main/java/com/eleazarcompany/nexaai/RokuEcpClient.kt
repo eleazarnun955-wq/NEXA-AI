@@ -14,7 +14,7 @@ import java.net.HttpURLConnection
 import java.util.Locale
 
 internal data class RokuDevice(val host: String, val friendlyName: String, val modelName: String, val isTv: Boolean) {
-    val displayName: String get() = friendlyName.ifBlank { modelName.ifBlank { "Roku (\${host})" } }
+    val displayName: String get() = friendlyName.ifBlank { modelName.ifBlank { "Roku (${host})" } }
 }
 
 /** Roku ECP client. Controls only devices discovered on the same local network via SSDP. */
@@ -29,9 +29,7 @@ internal object RokuEcpClient {
         try {
             val request = ("M-SEARCH * HTTP/1.1\r\nHOST: $SSDP_ADDRESS:$SSDP_PORT\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: roku:ecp\r\n\r\n").toByteArray(Charsets.US_ASCII)
             val found = linkedMapOf<String, RokuDevice>()
-            DatagramSocket(null).use { socket ->
-                socket.reuseAddress = true
-                socket.bind(InetSocketAddress(0))
+            DatagramSocket().use { socket ->
                 socket.soTimeout = 350
                 socket.send(DatagramPacket(request, request.size, InetAddress.getByName(SSDP_ADDRESS), SSDP_PORT))
                 val until = System.currentTimeMillis() + 2_500L
@@ -60,33 +58,44 @@ internal object RokuEcpClient {
         val wanted = normalize(appName)
         val app = apps.entries.firstOrNull { normalize(it.value) == wanted }
             ?: apps.entries.firstOrNull { normalize(it.value).contains(wanted) || wanted.contains(normalize(it.value)) }
-            ?: return@withContext "No encontré $appName entre las aplicaciones instaladas en \${device.displayName}."
-        val code = request(device.host, "/launch/\${app.key}", "POST")
-        if (code in 200..299) "Abrí $appName en \${device.displayName}."
+            ?: return@withContext "No encontré $appName entre las aplicaciones instaladas en ${device.displayName}."
+        val code = request(device.host, "/launch/${app.key}", "POST")
+        if (code in 200..299) "Abrí $appName en ${device.displayName}."
         else "El Roku respondió HTTP $code al intentar abrir $appName."
     }
 
     suspend fun setPower(device: RokuDevice, enabled: Boolean): String = withContext(Dispatchers.IO) {
-        if (!device.isTv) return@withContext "\${device.displayName} es un reproductor Roku, no un televisor Roku; no envié una orden de energía."
+        if (!device.isTv) return@withContext "${device.displayName} es un reproductor Roku, no un televisor Roku; no envié una orden de energía."
         val key = if (enabled) "PowerOn" else "PowerOff"
         val code = request(device.host, "/keypress/$key", "POST")
         if (code in 200..299) {
-            if (enabled) "Envié la orden de encendido a \${device.displayName}." else "Envié la orden de apagado a \${device.displayName}."
+            if (enabled) "Envié la orden de encendido a ${device.displayName}." else "Envié la orden de apagado a ${device.displayName}."
         } else "El televisor Roku respondió HTTP $code a la orden de energía."
     }
 
     private fun queryDeviceInfo(host: String): RokuDevice? {
         val xml = requestBody(host, "/query/device-info", "GET") ?: return null
-        val isTv = tag(xml, "is-tv").equals("true", true)
+        return parseDeviceInfo(host, xml)
+    }
+
+    internal fun parseDeviceInfo(host: String, xml: String): RokuDevice {
+        val isTv = tag(xml, "is-tv").equals("true", ignoreCase = true)
         val friendly = tag(xml, "friendly-device-name").orEmpty()
-        val model = listOfNotNull(tag(xml, "model-name"), tag(xml, "model-number")).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Roku" }
+        val model = listOfNotNull(tag(xml, "vendor-name"), tag(xml, "model-name"), tag(xml, "model-number"))
+            .filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Roku" }
         return RokuDevice(host, friendly, model, isTv)
     }
 
     private fun queryApps(host: String): Map<String, String> {
         val xml = requestBody(host, "/query/apps", "GET") ?: return emptyMap()
+        return parseApps(xml)
+    }
+
+    internal fun parseApps(xml: String): Map<String, String> {
         val regex = Regex("<app\\b[^>]*id=[\\"']([^\\"']+)[\\"'][^>]*>(.*?)</app>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-        return regex.findAll(xml).associate { it.groupValues[1] to xmlUnescape(it.groupValues[2].trim()) }
+        return regex.findAll(xml).associate { match ->
+            match.groupValues[1] to xmlUnescape(match.groupValues[2].trim())
+        }
     }
 
     private fun requestBody(host: String, path: String, method: String): String? {
