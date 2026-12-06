@@ -9,11 +9,19 @@ internal object CasaCommandRouter {
             is CasaIntent.Unknown -> null
             CasaIntent.ListDevices -> {
                 val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
-                if (devices.isEmpty()) {
-                    "No encontré equipos Roku en la red Wi-Fi local. Comprueba que teléfono y Roku estén en la misma red y que el TV esté encendido. Esta búsqueda todavía no enumera todos los celulares del router."
+                val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
+                val rokuLines = devices.map { "• Roku: ${it.displayName} (${it.host})" }
+                val serviceLines = services.map { service ->
+                    "• ${service.category}: ${service.name}" +
+                        (service.host?.let { " ($it)" } ?: "") +
+                        (service.port?.let { ":$it" } ?: "")
+                }
+                val lines = rokuLines + serviceLines
+                if (lines.isEmpty()) {
+                    "No encontré Roku ni servicios mDNS compatibles en esta búsqueda. Esto no significa que la red esté vacía: muchos equipos no anuncian servicios. Para ver todos los clientes Wi-Fi se necesita consultar el router."
                 } else {
-                    "Encontré estos equipos Roku en tu red local:\n" + devices.joinToString("\n") { "• ${it.displayName} (${it.host})" } +
-                        "\nLa detección automática actual cubre Roku; los celulares y demás equipos requieren el adaptador del router."
+                    "Esto es lo que NEXA detectó anunciándose en la red local:\\n" + lines.joinToString("\\n") +
+                        "\\nImportante: mDNS/SSDP detecta servicios anunciados, no todos los equipos conectados. El inventario completo depende del router."
                 }
             }
             is CasaIntent.OpenStreamingApp -> {
