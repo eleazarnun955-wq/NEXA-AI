@@ -330,3 +330,6 @@ Identidad Android independiente: `com.eleazarcompany.nexaai.v123` (versionCode 1
 - Conserva los controles Android permitidos por el sistema y la biblioteca de aprendizaje local acumulativa.
 
 Las pruebas JVM verifican integridad de las 55 fichas, ausencia de títulos repetidos respecto de v122, escalamiento de señales de emergencia y selección de presentación masculina/femenina. La compilación y la instalación física todavía deben validarse antes de declarar esta versión lista.
+
+
+NEXA AI v149 CASA adds Roku ECP local-network control and uses a distinct Android application ID so it can be installed beside v148.

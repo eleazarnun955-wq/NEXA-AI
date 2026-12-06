@@ -1,32 +1,36 @@
 # Control de versiones de NEXA AI
 
-## Versión activa en esta rama
+## Versión activa
 
-- Versión de producto: **NEXA AI v130**
-- Paquete Android: `com.eleazarcompany.nexaai.v130`
-- `versionCode`: `130`
-- `versionName`: `1.0.0-v130`
-- APK de CI: `NEXA-AI-v130-avatar-personas-apk`
-- Rama: `nexa-v130-avatar-persona-polish`
-- Base funcional: `nexa-v129-avatar-context-expansion`
+- Versión de producto: **NEXA AI v149 - CASA**
+- Paquete Android: `com.eleazarcompany.nexaai.v149`
+- `versionCode`: `149`
+- `versionName`: `1.0.0-v149`
+- APK de CI: `NEXA-AI-v149.apk`
+- Rama: `nexa-v149-roku-ecp-integration`
+- Base conservada: NEXA AI v148
 
 ## Regla obligatoria para cada entrega
 
 1. Incrementar el número de versión en el nombre del APK, `applicationId`, `versionCode` y `versionName`.
-2. Mantener cada `applicationId` nuevo para que las versiones de prueba puedan instalarse en paralelo sin reemplazar las anteriores.
+2. Mantener un `applicationId` distinto para instalar cada versión en paralelo.
 3. Ejecutar pruebas JVM y compilar el APK.
-4. Verificar con Android build tools el paquete y los números de versión del APK resultante.
-5. No anunciar un APK como listo si la compilación, las pruebas o la verificación del paquete fallan.
+4. Verificar el paquete y los números de versión del APK resultante.
+5. No anunciar un APK como listo si la compilación, las pruebas o la verificación fallan.
 6. Las pruebas automatizadas no sustituyen la instalación y prueba física en el teléfono.
 7. No modificar ramas ni APK anteriores.
 
-## Cambios previstos en v130
+## Alcance de v149
 
-- Ampliar la selección contextual de vestuario y escenario para fotografía y transporte/logística.
-- Añadir pruebas de selección de persona y presentación masculina/femenina.
-- Conservar la identidad facial seleccionada al cambiar de profesión, ropa o estado conversacional.
-- Mantener intactas las versiones v127, v128 y v129.
+- Descubrimiento local de reproductores y televisores Roku mediante SSDP.
+- Lectura de identidad del equipo por Roku ECP.
+- Apertura de aplicaciones instaladas y envío de órdenes de energía a Roku TV.
+- Selección segura: si hay varios televisores posibles y la orden no identifica uno, NEXA no envía una acción ambigua.
+- Mensajes que distinguen acciones ejecutadas de funciones todavía no conectadas.
 
-## Limitación conocida
+## Pendiente de integración y prueba física
 
-Los identificadores de recursos de retratos oficiales ya están definidos, pero los retratos hiperrealistas originales todavía no están incluidos en el APK. No se considerará terminada esa integración hasta recibir los archivos de referencia y comprobarlos dentro del paquete.
+- El control Roku requiere que teléfono y TV estén en la misma red local y que ECP esté accesible.
+- La búsqueda de títulos dentro de aplicaciones de streaming depende de cada aplicación; por ahora NEXA solo puede abrir la aplicación.
+- El inventario de todos los dispositivos, bloqueo de Internet en el router, luces, enchufes y aire acondicionado requieren adaptadores específicos y compatibilidad del fabricante.
+- La prueba real con el Hisense Roku del usuario sigue pendiente; una compilación correcta no demuestra que el TV responda.
