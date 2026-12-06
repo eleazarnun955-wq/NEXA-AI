@@ -1,7 +1,7 @@
 name: Build NEXA AI v149
 concurrency:
   group: nexa-v149-build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 on:
   workflow_dispatch:
   push:
