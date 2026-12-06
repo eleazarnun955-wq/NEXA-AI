@@ -37,6 +37,11 @@ internal object CasaCommandRouter {
                     ?: return "No pude identificar un televisor Roku único en la red."
                 RokuEcpClient.setPower(device, intent.enabled)
             }
+            is CasaIntent.ControlTv -> {
+                val device = selectRoku(context, intent.targetName)
+                    ?: return "No pude identificar un televisor Roku único para controlar."
+                RokuEcpClient.controlTv(device, intent.action)
+            }
             is CasaIntent.SetLightBrightness ->
                 "Entendí que quieres ajustar ${intent.targetName ?: "la luz"} al ${intent.percent}%. Falta enlazar el controlador compatible de iluminación."
             is CasaIntent.BlockInternet ->
