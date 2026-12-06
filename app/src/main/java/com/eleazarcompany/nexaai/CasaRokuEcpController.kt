@@ -40,7 +40,7 @@ internal class CasaRokuEcpController : CasaSmartHomeController {
         }
         if (candidates.isEmpty()) return null
         if (target.isNullOrBlank() || target.equals("television", true) || target.equals("roku", true)) {
-            return candidates.singleOrNull() ?: candidates.firstOrNull()
+            return candidates.singleOrNull()
         }
         return candidates.firstOrNull {
             listOfNotNull(it.reportedName, it.userAlias, it.manufacturer).any { name ->
