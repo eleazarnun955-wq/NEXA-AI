@@ -3,21 +3,31 @@
 NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplicación. Conserva el cerebro local, la interfaz, la activación por voz y las cinco ramas anteriores.
 
 ## Integración v149
-- Los comandos de CASA pasan por el enrutador central de mensajes sin bloquear el hilo visual.
-- Descubrimiento local de equipos Roku mediante SSDP (multicast) y consulta de identidad por Roku ECP.
+
+- Descubrimiento local de equipos Roku mediante SSDP y consulta de identidad por Roku ECP.
 - Lectura de aplicaciones instaladas desde `/query/apps`; apertura de la app encontrada mediante `/launch/{id}`.
 - Órdenes de energía `PowerOn/PowerOff` solo para dispositivos identificados explícitamente como Roku TV.
+- Selección segura: si hay varios televisores posibles y la orden no identifica uno, NEXA no envía una acción ambigua.
 - La búsqueda y reproducción dentro de Netflix u otras apps no se da por garantizada; NEXA abre la app y comunica que el usuario debe completar la selección si la app no expone una interfaz de búsqueda controlable.
-- Los equipos encontrados por SSDP no representan todos los dispositivos conectados al router. Para listar teléfonos, computadoras y otros clientes se necesita un adaptador/API del router compatible.
 
-## Pendiente
-- Adaptador de administración del router: requiere identificar fabricante/modelo y una API autorizada. No se bloquea ningún equipo por métodos genéricos o no verificados.
-- Home Assistant/Matter/Tuya: conectar un proveedor compatible y sus permisos para luces, enchufes y clima.
-- Validación física con el Hisense Roku del usuario. La compilación y las pruebas unitarias no prueban conectividad real con el televisor.
+## Endurecimiento v150
+
+- Emite varias búsquedas SSDP dentro de una ventana acotada de tres segundos.
+- Acumula hosts anunciados y realiza las consultas ECP después de cerrar la recepción SSDP, para que un dispositivo lento no bloquee la detección de los demás.
+- Valida estado HTTP 200, servicio `roku:ecp`, ubicación HTTP, puerto ECP esperado y dirección privada/local antes de consultar identidad.
+- Pruebas JVM cubren anuncios correctos, encabezados con distinta capitalización, servicios ajenos, respuestas fallidas, ubicación ausente, HTTPS y puertos inesperados.
+
+## Pendiente de integración
+
+- El control Roku requiere que teléfono y TV estén en la misma red local y que ECP esté accesible.
+- El inventario de todos los dispositivos, bloqueo de Internet en el router, luces, enchufes y aire acondicionado requieren adaptadores específicos y compatibilidad del fabricante.
+- La marca/modelo del router aún debe conocerse para integrar su API autorizada. No se intenta bloquear equipos mediante métodos genéricos o no verificados.
+- La prueba física con el Hisense Roku del usuario sigue pendiente; una compilación correcta no demuestra conectividad real con el televisor.
 
 ## Seguridad
-- La búsqueda se limita a anuncios SSDP de Roku en la red local y valida que la dirección sea privada/local antes de consultar ECP.
-- No se intenta adivinar credenciales ni acceder a redes ajenas.
+
+- La búsqueda se limita a anuncios SSDP que identifican explícitamente Roku ECP y valida que el host sea una dirección local antes de consultar ECP.
+- No se intentan adivinar credenciales ni acceder a redes ajenas.
 - ECP usa HTTP en la LAN, por lo que Android permite tráfico claro para el adaptador local. Las solicitudes se dirigen únicamente al host anunciado por el propio dispositivo Roku.
 - No almacenar contraseñas del router en el repositorio. Cuando se añada el adaptador, guardar secretos en Android Keystore y pedir confirmación antes de bloquear acceso a Internet.
 - Bloquear Internet no equivale a desconectar el Wi-Fi del dispositivo.
