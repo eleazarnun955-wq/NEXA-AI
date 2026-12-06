@@ -33,7 +33,7 @@ internal object RokuEcpClient {
             }
         }.getOrNull()
         try {
-            val request = ("M-SEARCH * HTTP/1.1\\r\\nHOST: $SSDP_ADDRESS:$SSDP_PORT\\r\\nMAN: \\"ssdp:discover\\"\\r\\nMX: 2\\r\\nST: roku:ecp\\r\\n\\r\\n")
+            val request = ("M-SEARCH * HTTP/1.1\r\nHOST: $SSDP_ADDRESS:$SSDP_PORT\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: roku:ecp\r\n\r\n")
                 .toByteArray(Charsets.US_ASCII)
             val candidateHosts = linkedSetOf<String>()
             DatagramSocket().use { socket ->
@@ -147,7 +147,7 @@ internal object RokuEcpClient {
     }
 
     internal fun parseApps(xml: String): Map<String, String> {
-        val regex = Regex("""<app\\b[^>]*id=["']([^"']+)["'][^>]*>(.*?)</app>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val regex = Regex("""<app\b[^>]*id=["']([^"']+)["'][^>]*>(.*?)</app>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return regex.findAll(xml).associate { match ->
             match.groupValues[1] to xmlUnescape(match.groupValues[2].trim())
         }
@@ -180,7 +180,7 @@ internal object RokuEcpClient {
             .find(xml)?.groupValues?.get(1)?.let(::xmlUnescape)?.trim()
 
     private fun xmlUnescape(value: String): String = value.replace("&amp;", "&").replace("&lt;", "<")
-        .replace("&gt;", ">").replace("&quot;", "\\"").replace("&apos;", "'")
+        .replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
 
     private fun normalize(value: String): String = value.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
 }
