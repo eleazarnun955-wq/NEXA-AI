@@ -30,7 +30,7 @@ internal object CasaCommandRouter {
             }
             is CasaIntent.SetDevicePower -> {
                 val target = intent.targetName.lowercase()
-                if (target !in listOf("roku", "hisense", "television", "tv", "televisor", "todos") &&
+                if (target !in listOf("roku", "hisense", "television", "tv", "televisor") &&
                     !target.contains("roku") && !target.contains("hisense") && !target.contains("television") && !target.contains("televisor")
                 ) return "Por ahora el control de energía está disponible para televisores Roku compatibles; todavía no hay un adaptador para ese dispositivo."
                 val device = selectRoku(context, intent.targetName)
