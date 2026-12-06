@@ -2,13 +2,13 @@
 
 ## Versión activa
 
-- Versión de producto: **NEXA AI v149 - CASA**
-- Paquete Android: `com.eleazarcompany.nexaai.v149`
-- `versionCode`: `149`
-- `versionName`: `1.0.0-v149`
-- APK de CI: `NEXA-AI-v149.apk`
-- Rama: `nexa-v149-roku-ecp-integration`
-- Base conservada: NEXA AI v148
+- Versión de producto: **NEXA AI v150 - CASA**
+- Paquete Android: `com.eleazarcompany.nexaai.v150`
+- `versionCode`: `150`
+- `versionName`: `1.0.0-v150`
+- APK de CI: `NEXA-AI-v150.apk`
+- Rama: `nexa-v150-roku-discovery-hardening`
+- Base conservada: NEXA AI v149
 
 ## Regla obligatoria para cada entrega
 
@@ -20,13 +20,13 @@
 6. Las pruebas automatizadas no sustituyen la instalación y prueba física en el teléfono.
 7. No modificar ramas ni APK anteriores.
 
-## Alcance de v149
+## Mejoras de v150
 
-- Descubrimiento local de reproductores y televisores Roku mediante SSDP.
-- Lectura de identidad del equipo por Roku ECP.
-- Apertura de aplicaciones instaladas y envío de órdenes de energía a Roku TV.
-- Selección segura: si hay varios televisores posibles y la orden no identifica uno, NEXA no envía una acción ambigua.
-- Mensajes que distinguen acciones ejecutadas de funciones todavía no conectadas.
+- Envía varias búsquedas SSDP durante una ventana acotada para mejorar la probabilidad de recibir anuncios Roku.
+- Recopila primero las direcciones anunciadas y consulta después cada Roku, evitando que un dispositivo lento bloquee la recepción de otros anuncios.
+- Valida estado HTTP, encabezado `ST: roku:ecp`, esquema HTTP, puerto ECP esperado y dirección local antes de consultar el dispositivo.
+- Añade pruebas unitarias para respuestas SSDP válidas y anuncios inválidos.
+- Conserva las órdenes ECP de v149 y la selección de destino no ambiguo.
 
 ## Pendiente de integración y prueba física
 
