@@ -333,3 +333,14 @@ Las pruebas JVM verifican integridad de las 55 fichas, ausencia de títulos repe
 
 
 NEXA AI v149 CASA adds Roku ECP local-network control and uses a distinct Android application ID so it can be installed beside v148.
+
+
+## NEXA AI v150 — descubrimiento Roku reforzado
+
+Identidad Android independiente: `com.eleazarcompany.nexaai.v150` (versionCode 150).
+
+- Repite las búsquedas SSDP durante una ventana de descubrimiento de tres segundos para mejorar la recepción de anuncios Roku.
+- Recopila y valida primero los anuncios; consulta después cada dispositivo, evitando que un Roku lento retrase la recepción de los demás.
+- Acepta únicamente respuestas HTTP satisfactorias que anuncien explícitamente `ST: roku:ecp`, una ubicación HTTP en el puerto ECP esperado y una dirección local.
+- Añade pruebas JVM para respuestas Roku válidas, encabezados sin distinción de mayúsculas y anuncios ajenos, incompletos o con destinos no permitidos.
+- Conserva la conexión y los comandos ECP de v149; la prueba física con el televisor sigue siendo necesaria.
