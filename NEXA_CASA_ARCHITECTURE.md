@@ -1,19 +1,23 @@
-# NEXA CASA — módulo doméstico de NEXA AI v148
+# NEXA CASA — módulo doméstico integrado de NEXA AI
 
-NEXA CASA se integra como un módulo del mismo asistente, sin crear una segunda app ni sustituir el cerebro local, el control del teléfono o el sistema de avatares.
+NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplicación. Conserva el cerebro local, la interfaz, la activación por voz y las cinco ramas anteriores.
 
-## Capacidades previstas
-- Inventario de dispositivos mediante fuentes compatibles (API del router, Roku ECP/SSDP, mDNS, Matter o Home Assistant).
-- Mostrar el nombre anunciado; si no existe, permitir alias local sin inventar identidades.
-- Control de TV y lanzamiento de apps mediante protocolos admitidos. Búsqueda/reproducción dentro de cada app depende de lo que exponga el fabricante.
-- Luces, enchufes y clima solo con dispositivos y protocolos compatibles.
-- Bloqueo temporal de Internet solo mediante API oficial del router y autorización de administrador. No equivale a desconectar el Wi-Fi del dispositivo.
-- Confirmación explícita antes de acciones que bloqueen conectividad.
+## Integración v149
+- Los comandos de CASA pasan por el enrutador central de mensajes sin bloquear el hilo visual.
+- Descubrimiento local de equipos Roku mediante SSDP (multicast) y consulta de identidad por Roku ECP.
+- Lectura de aplicaciones instaladas desde `/query/apps`; apertura de la app encontrada mediante `/launch/{id}`.
+- Órdenes de energía `PowerOn/PowerOff` solo para dispositivos identificados explícitamente como Roku TV.
+- La búsqueda y reproducción dentro de Netflix u otras apps no se da por garantizada; NEXA abre la app y comunica que el usuario debe completar la selección si la app no expone una interfaz de búsqueda controlable.
+- Los equipos encontrados por SSDP no representan todos los dispositivos conectados al router. Para listar teléfonos, computadoras y otros clientes se necesita un adaptador/API del router compatible.
+
+## Pendiente
+- Adaptador de administración del router: requiere identificar fabricante/modelo y una API autorizada. No se bloquea ningún equipo por métodos genéricos o no verificados.
+- Home Assistant/Matter/Tuya: conectar un proveedor compatible y sus permisos para luces, enchufes y clima.
+- Validación física con el Hisense Roku del usuario. La compilación y las pruebas unitarias no prueban conectividad real con el televisor.
 
 ## Seguridad
-- No escanear redes ajenas ni eludir aislamiento o credenciales.
-- Credenciales fuera del repositorio y almacenadas en Android Keystore cuando se implemente el vínculo.
-- No ejecutar órdenes ambiguas ni seleccionar dispositivos por coincidencia débil.
-
-## Estado de v148 en esta etapa
-Se han incorporado los modelos, contratos y parser local de intenciones, junto con pruebas unitarias. Estos componentes todavía no descubren equipos ni ejecutan órdenes en dispositivos físicos. La integración con el enrutador central de voz y los adaptadores de red se realizará después de validar la compilación y los tests.
+- La búsqueda se limita a anuncios SSDP de Roku en la red local y valida que la dirección sea privada/local antes de consultar ECP.
+- No se intenta adivinar credenciales ni acceder a redes ajenas.
+- ECP usa HTTP en la LAN, por lo que Android permite tráfico claro para el adaptador local. Las solicitudes se dirigen únicamente al host anunciado por el propio dispositivo Roku.
+- No almacenar contraseñas del router en el repositorio. Cuando se añada el adaptador, guardar secretos en Android Keystore y pedir confirmación antes de bloquear acceso a Internet.
+- Bloquear Internet no equivale a desconectar el Wi-Fi del dispositivo.
