@@ -31,3 +31,10 @@ NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplic
 - ECP usa HTTP en la LAN, por lo que Android permite tráfico claro para el adaptador local. Las solicitudes se dirigen únicamente al host anunciado por el propio dispositivo Roku.
 - No almacenar contraseñas del router en el repositorio. Cuando se añada el adaptador, guardar secretos en Android Keystore y pedir confirmación antes de bloquear acceso a Internet.
 - Bloquear Internet no equivale a desconectar el Wi-Fi del dispositivo.
+
+
+## Seguridad de audio v151
+
+- El botón ECP `VolumeMute` es una alternancia, no una orden absoluta de silenciar o quitar silencio.
+- Mientras NEXA no pueda consultar un estado fiable, no envía ese botón para evitar invertir accidentalmente el estado de audio.
+- El volumen arriba/abajo y play/pause conservan sus teclas ECP directas y se informan según el código HTTP recibido.
