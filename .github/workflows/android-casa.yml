@@ -1,7 +1,7 @@
 name: Build and verify NEXA AI — NEXA CASA branch
 concurrency:
   group: nexa-casa-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
