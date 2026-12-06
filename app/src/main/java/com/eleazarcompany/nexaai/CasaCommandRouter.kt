@@ -2,6 +2,7 @@ package com.eleazarcompany.nexaai
 
 import android.content.Context
 
+/** Hardware actions are confirmed only after a real Roku ECP response. */
 internal object CasaCommandRouter {
     suspend fun reply(context: Context, command: String): String? {
         return when (val intent = CasaCommandParser.parse(command)) {
@@ -11,8 +12,7 @@ internal object CasaCommandRouter {
                 if (devices.isEmpty()) {
                     "No encontré equipos Roku en la red Wi-Fi local. Comprueba que teléfono y Roku estén en la misma red y que el TV esté encendido. Esta búsqueda todavía no enumera todos los celulares del router."
                 } else {
-                    "Encontré estos equipos Roku en tu red local:\n" +
-                        devices.joinToString("\n") { "• ${it.displayName} (${it.host})" } +
+                    "Encontré estos equipos Roku en tu red local:\n" + devices.joinToString("\n") { "• ${it.displayName} (${it.host})" } +
                         "\nLa detección automática actual cubre Roku; los celulares y demás equipos requieren el adaptador del router."
                 }
             }
@@ -25,9 +25,8 @@ internal object CasaCommandRouter {
                 val device = selectRoku(context, intent.targetName)
                     ?: return "No pude identificar un Roku único para esa orden. Indica cuál televisor quieres controlar."
                 val opened = RokuEcpClient.launchApp(device, intent.appName)
-                if (opened.startsWith("Abrí ")) {
-                    "$opened Ahora busca «${intent.title}» dentro de la aplicación; la búsqueda y reproducción automáticas dependen de lo que permita esa app."
-                } else opened
+                if (opened.startsWith("Abrí ")) "$opened Ahora busca «${intent.title}» dentro de la aplicación; la búsqueda y reproducción automáticas dependen de lo que permita esa app."
+                else opened
             }
             is CasaIntent.SetDevicePower -> {
                 val target = intent.targetName.lowercase()
@@ -49,13 +48,14 @@ internal object CasaCommandRouter {
 
     private suspend fun selectRoku(context: Context, target: String?): RokuDevice? {
         val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
+        return selectUniqueRoku(devices, target)
+    }
+
+    internal fun selectUniqueRoku(devices: List<RokuDevice>, target: String?): RokuDevice? {
         if (devices.isEmpty()) return null
-        val wanted = target?.lowercase().orEmpty()
-        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku")) {
-            devices
-        } else {
-            devices.filter { it.displayName.contains(wanted, true) || it.modelName.contains(wanted, true) || it.host == wanted }
-        }
+        val wanted = target?.trim()?.lowercase().orEmpty()
+        val matches = if (wanted.isBlank() || wanted in listOf("television", "tv", "televisor", "roku", "hisense")) devices
+        else devices.filter { it.displayName.contains(wanted, true) || it.host.equals(wanted, true) }
         return matches.singleOrNull()
     }
 
