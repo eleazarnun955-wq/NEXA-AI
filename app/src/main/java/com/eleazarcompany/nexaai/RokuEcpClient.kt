@@ -109,13 +109,8 @@ internal object RokuEcpClient {
 
     suspend fun controlTv(device: RokuDevice, action: CasaTvAction): String = withContext(Dispatchers.IO) {
         if (!device.isTv) return@withContext "${device.displayName} no está identificado como televisor Roku; no envié esa orden."
-        val key = when (action) {
-            CasaTvAction.VOLUME_UP -> "VolumeUp"
-            CasaTvAction.VOLUME_DOWN -> "VolumeDown"
-            CasaTvAction.MUTE, CasaTvAction.UNMUTE -> "VolumeMute"
-            CasaTvAction.PLAY -> "Play"
-            CasaTvAction.PAUSE -> "Pause"
-        }
+        val key = keyForAction(action)
+            ?: return@withContext "No envié la orden de silencio a ${device.displayName}: Roku ECP usa un botón que alterna entre silenciar y activar sonido, y no tengo una lectura fiable del estado actual para evitar cambiarlo al contrario."
         val code = request(device.host, "/keypress/$key", "POST")
         if (code !in 200..299) return@withContext "El Roku respondió HTTP $code al controlar el televisor."
         when (action) {
@@ -126,6 +121,15 @@ internal object RokuEcpClient {
             CasaTvAction.PLAY -> "Envié reproducir a ${device.displayName}."
             CasaTvAction.PAUSE -> "Envié pausar a ${device.displayName}."
         }
+    }
+
+    /** Returns null for toggle-only mute commands because ECP cannot guarantee the requested final state. */
+    internal fun keyForAction(action: CasaTvAction): String? = when (action) {
+        CasaTvAction.VOLUME_UP -> "VolumeUp"
+        CasaTvAction.VOLUME_DOWN -> "VolumeDown"
+        CasaTvAction.PLAY -> "Play"
+        CasaTvAction.PAUSE -> "Pause"
+        CasaTvAction.MUTE, CasaTvAction.UNMUTE -> null
     }
 
     private fun queryDeviceInfo(host: String): RokuDevice? {
