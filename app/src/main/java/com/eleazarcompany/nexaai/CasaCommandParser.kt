@@ -11,7 +11,7 @@ internal object CasaCommandParser {
         if (listOf("muestra los dispositivos", "muestrame los dispositivos", "que dispositivos estan conectados",
                 "cuales dispositivos estan conectados", "muestra los celulares conectados", "muestra celulares conectados",
                 "muestrame los celulares conectados", "lista los dispositivos conectados",
-                "que aparatos estan conectados").any(q::contains)
+                "que aparatos estan conectados", "que esta conectado a mi wifi", "que esta conectado en mi wifi", "muestra que esta conectado", "muestrame que esta conectado", "muestra dispositivos wifi", "muestrame dispositivos wifi", "que equipos hay en la red", "lista equipos wifi").any(q::contains)
         ) return CasaIntent.ListDevices
 
         val app = when {
