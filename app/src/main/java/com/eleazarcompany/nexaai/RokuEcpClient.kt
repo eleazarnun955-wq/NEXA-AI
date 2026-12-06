@@ -92,7 +92,7 @@ internal object RokuEcpClient {
     }
 
     internal fun parseApps(xml: String): Map<String, String> {
-        val regex = Regex("<app\\b[^>]*id=[\\"']([^\\"']+)[\\"'][^>]*>(.*?)</app>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val regex = Regex("""<app\b[^>]*id=["']([^"']+)["'][^>]*>(.*?)</app>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return regex.findAll(xml).associate { match ->
             match.groupValues[1] to xmlUnescape(match.groupValues[2].trim())
         }
