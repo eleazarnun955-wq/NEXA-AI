@@ -752,7 +752,7 @@ fun NexaApp() {
             keyboardController?.hide()
             focusManager.clearFocus()
             showConversationPanel = false
-            val casaReply = CasaCommandRouter.reply(context, question)
+            val casaReply = try { CasaCommandRouter.reply(context, question) } catch (error: Exception) { "No pude comunicarme con los dispositivos de casa: ${error.localizedMessage ?: "error de red"}." }
             busy = false
             val deviceActionReply = casaReply ?: AndroidActionRouter.execute(context, question)
             val learningReply = LocalLearningStore(prefs).handleTeachingCommand(question)
