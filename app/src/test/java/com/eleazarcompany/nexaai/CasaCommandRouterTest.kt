@@ -21,6 +21,15 @@ class CasaCommandRouterTest {
         assertEquals("Netflix", (intent as CasaIntent.SearchAndPlay).appName)
     }
 
+    @Test fun multipleRokuDevicesRequireAnUnambiguousTarget() {
+        val devices = listOf(
+            RokuDevice("192.168.1.11", "Sala", "Hisense Roku TV", true),
+            RokuDevice("192.168.1.12", "Cuarto", "TCL Roku TV", true)
+        )
+        assertEquals(null, CasaCommandRouter.selectUniqueRoku(devices, "television"))
+        assertEquals("192.168.1.11", CasaCommandRouter.selectUniqueRoku(devices, "Hisense")?.host)
+    }
+
     @Test fun unrelatedQuestionFallsThroughToExistingBrain() {
         assertTrue(CasaCommandParser.parse("¿Cómo funciona la fotosíntesis?") is CasaIntent.Unknown)
     }
