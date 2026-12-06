@@ -7,50 +7,84 @@ import kotlinx.coroutines.withContext
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.URI
 import java.net.URL
 import java.net.HttpURLConnection
 import java.util.Locale
 
 internal data class RokuDevice(val host: String, val friendlyName: String, val modelName: String, val isTv: Boolean) {
-    val displayName: String get() = friendlyName.ifBlank { modelName.ifBlank { "Roku (${host})" } }
+    val displayName: String get() = friendlyName.ifBlank { modelName.ifBlank { "Roku ($host)" } }
 }
 
-/** Roku ECP client. Controls only devices discovered on the same local network via SSDP. */
+/** Roku ECP client. Controls only Roku devices discovered on the same local network via SSDP. */
 internal object RokuEcpClient {
     private const val SSDP_ADDRESS = "239.255.255.250"
     private const val SSDP_PORT = 1900
     private const val ECP_PORT = 8060
+    private const val DISCOVERY_WINDOW_MS = 3_000L
+    private const val SEARCH_INTERVAL_MS = 800L
 
     suspend fun discover(context: Context): List<RokuDevice> = withContext(Dispatchers.IO) {
         val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
-        val lock = runCatching { wifi?.createMulticastLock("nexa-roku-ssdp")?.apply { setReferenceCounted(false); acquire() } }.getOrNull()
+        val lock = runCatching {
+            wifi?.createMulticastLock("nexa-roku-ssdp")?.apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        }.getOrNull()
         try {
-            val request = ("M-SEARCH * HTTP/1.1\r\nHOST: $SSDP_ADDRESS:$SSDP_PORT\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: roku:ecp\r\n\r\n").toByteArray(Charsets.US_ASCII)
-            val found = linkedMapOf<String, RokuDevice>()
+            val request = ("M-SEARCH * HTTP/1.1\\r\\nHOST: $SSDP_ADDRESS:$SSDP_PORT\\r\\nMAN: \\"ssdp:discover\\"\\r\\nMX: 2\\r\\nST: roku:ecp\\r\\n\\r\\n")
+                .toByteArray(Charsets.US_ASCII)
+            val candidateHosts = linkedSetOf<String>()
             DatagramSocket().use { socket ->
-                socket.soTimeout = 350
-                socket.send(DatagramPacket(request, request.size, InetAddress.getByName(SSDP_ADDRESS), SSDP_PORT))
-                val until = System.currentTimeMillis() + 2_500L
+                socket.soTimeout = 250
+                val destination = InetAddress.getByName(SSDP_ADDRESS)
+                val until = System.currentTimeMillis() + DISCOVERY_WINDOW_MS
+                var nextSearchAt = 0L
                 while (System.currentTimeMillis() < until) {
+                    val now = System.currentTimeMillis()
+                    if (now >= nextSearchAt) {
+                        socket.send(DatagramPacket(request, request.size, destination, SSDP_PORT))
+                        nextSearchAt = now + SEARCH_INTERVAL_MS
+                    }
                     val buffer = ByteArray(4096)
                     val packet = DatagramPacket(buffer, buffer.size)
                     try {
                         socket.receive(packet)
                         val response = String(packet.data, packet.offset, packet.length, Charsets.UTF_8)
-                        val location = response.lineSequence().firstOrNull { it.startsWith("LOCATION:", true) }?.substringAfter(':')?.trim()
-                        val host = location?.let { runCatching { URI(it).host }.getOrNull() } ?: continue
+                        val host = parseSsdpLocation(response) ?: continue
                         val address = runCatching { InetAddress.getByName(host) }.getOrNull() ?: continue
-                        if (!address.isSiteLocalAddress && !address.isLinkLocalAddress) continue
-                        queryDeviceInfo(host)?.let { found[host] = it }
-                    } catch (_: java.net.SocketTimeoutException) { }
+                        if (address.isSiteLocalAddress || address.isLinkLocalAddress) candidateHosts.add(host)
+                    } catch (_: java.net.SocketTimeoutException) {
+                        // Keep the discovery window alive so the next M-SEARCH can be sent.
+                    }
                 }
             }
-            found.values.toList()
+            // Query each validated Roku once, after collecting announcements, so one slow
+            // device cannot prevent other Roku responses from being received.
+            candidateHosts.mapNotNull { host -> queryDeviceInfo(host) }
         } finally {
             runCatching { if (lock?.isHeld == true) lock.release() }
         }
+    }
+
+    /** Returns a host only for a successful SSDP response explicitly identifying Roku ECP. */
+    internal fun parseSsdpLocation(response: String): String? {
+        val lines = response.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
+        if (lines.firstOrNull()?.startsWith("HTTP/1.1 200", ignoreCase = true) != true &&
+            lines.firstOrNull()?.startsWith("HTTP/1.0 200", ignoreCase = true) != true
+        ) return null
+        val headers = lines.drop(1).mapNotNull { line ->
+            val separator = line.indexOf(':')
+            if (separator <= 0) null else line.substring(0, separator).trim().lowercase(Locale.ROOT) to
+                line.substring(separator + 1).trim()
+        }.toMap()
+        if (!headers["st"].equals("roku:ecp", ignoreCase = true)) return null
+        val location = headers["location"] ?: return null
+        val uri = runCatching { URI(location) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("http", ignoreCase = true)) return null
+        if (uri.port != -1 && uri.port != ECP_PORT) return null
+        return uri.host?.takeIf { it.isNotBlank() }
     }
 
     suspend fun launchApp(device: RokuDevice, appName: String): String = withContext(Dispatchers.IO) {
@@ -113,7 +147,7 @@ internal object RokuEcpClient {
     }
 
     internal fun parseApps(xml: String): Map<String, String> {
-        val regex = Regex("""<app\b[^>]*id=["']([^"']+)["'][^>]*>(.*?)</app>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+        val regex = Regex("""<app\\b[^>]*id=["']([^"']+)["'][^>]*>(.*?)</app>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
         return regex.findAll(xml).associate { match ->
             match.groupValues[1] to xmlUnescape(match.groupValues[2].trim())
         }
@@ -146,7 +180,7 @@ internal object RokuEcpClient {
             .find(xml)?.groupValues?.get(1)?.let(::xmlUnescape)?.trim()
 
     private fun xmlUnescape(value: String): String = value.replace("&amp;", "&").replace("&lt;", "<")
-        .replace("&gt;", ">").replace("&quot;", "\"").replace("&apos;", "'")
+        .replace("&gt;", ">").replace("&quot;", "\\"").replace("&apos;", "'")
 
     private fun normalize(value: String): String = value.lowercase(Locale.ROOT).filter { it.isLetterOrDigit() }
 }
