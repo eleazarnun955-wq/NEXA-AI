@@ -75,7 +75,7 @@ internal object CasaCommandParser {
 
     private fun extractNamedDevice(q: String, verbs: List<String>): String? {
         var result = q
-        verbs.forEach { result = result.replace(it, " ") }
+        verbs.forEach { result = result.replace(Regex("\\\\b" + Regex.escape(it) + "\\\\b"), " ") }
         result = result.replace(Regex("(durante|por)\\s+\\d+\\s*(segundos?|minutos?|horas?|dias?)"), " ")
             .replace(Regex("\\b(el|la|los|las|del|de|celular|telefono|movil|dispositivo|equipo|wifi|wi fi|internet|durante|por|favor|nexa|hey|yiya)\\b"), " ")
             .trim()
