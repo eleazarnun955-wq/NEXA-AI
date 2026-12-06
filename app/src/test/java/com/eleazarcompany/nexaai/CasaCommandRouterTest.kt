@@ -21,6 +21,14 @@ class CasaCommandRouterTest {
         assertEquals("Netflix", (intent as CasaIntent.SearchAndPlay).appName)
     }
 
+    @Test fun tvVolumeCommandIsParsed() {
+        assertEquals(CasaIntent.ControlTv("television", CasaTvAction.VOLUME_UP), CasaCommandParser.parse("sube el volumen de la TV"))
+    }
+
+    @Test fun tvPlaybackCommandIsParsed() {
+        assertEquals(CasaIntent.ControlTv("television", CasaTvAction.PLAY), CasaCommandParser.parse("continúa viendo en la televisión"))
+    }
+
     @Test fun multipleRokuDevicesRequireAnUnambiguousTarget() {
         val devices = listOf(
             RokuDevice("192.168.1.11", "Sala", "Hisense Roku TV", true),
