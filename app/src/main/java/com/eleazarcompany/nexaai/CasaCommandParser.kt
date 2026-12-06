@@ -1,0 +1,108 @@
+package com.eleazarcompany.nexaai
+
+import java.text.Normalizer
+import java.util.Locale
+
+/** Local deterministic parser. It creates intents only; it never performs network actions. */
+internal object CasaCommandParser {
+    fun parse(input: String): CasaIntent {
+        val q = normalize(input)
+        if (q.isBlank()) return CasaIntent.Unknown(input)
+        if (listOf("muestra los dispositivos", "muestrame los dispositivos", "que dispositivos estan conectados",
+                "cuales dispositivos estan conectados", "muestra los celulares conectados",
+                "muestrame los celulares conectados", "lista los dispositivos conectados",
+                "que aparatos estan conectados").any(q::contains)
+        ) return CasaIntent.ListDevices
+
+        val app = when {
+            "netflix" in q -> "Netflix"
+            "youtube" in q -> "YouTube"
+            "prime video" in q -> "Prime Video"
+            "disney plus" in q || "disney+" in q -> "Disney+"
+            "max" in q -> "Max"
+            else -> null
+        }
+        val target = extractTarget(q, listOf(" en la tv", " en la television", " en el televisor", " en roku"))
+        if (app != null && listOf("abre", "abri", "pon", "inicia", "reproduce").any { containsPhrase(q, it) }) {
+            val title = extractTitle(q, app)
+            return if (title != null) CasaIntent.SearchAndPlay(title, app, target ?: "television")
+            else CasaIntent.OpenStreamingApp(app, target ?: "television")
+        }
+
+        if (listOf("desconecta", "bloquea", "corta internet", "quita internet", "desactiva wifi", "quita wifi").any { containsPhrase(q, it) }) {
+            val name = extractNamedDevice(q, listOf("desconecta", "bloquea", "corta internet", "quita internet", "desactiva wifi", "quita wifi"))
+                ?: return CasaIntent.Unknown(input)
+            return CasaIntent.BlockInternet(name, parseDurationMillis(q))
+        }
+        if (listOf("conecta", "reconecta", "desbloquea", "restaura internet").any { containsPhrase(q, it) } && !containsPhrase(q, "desconecta")) {
+            val name = extractNamedDevice(q, listOf("conecta", "reconecta", "desbloquea", "restaura internet"))
+                ?: return CasaIntent.Unknown(input)
+            return CasaIntent.RestoreInternet(name)
+        }
+
+        if (listOf("apaga", "enciende", "prende").any(q::contains) &&
+            listOf("luz", "luces", "foco", "focos", "lampara", "lamparas", "television", "televisor", "tv").any(q::contains)
+        ) {
+            val enabled = !listOf("apaga", "apagar").any(q::contains)
+            val name = extractTarget(q, listOf(" de la sala", " del cuarto", " de la cocina"))
+            return CasaIntent.SetDevicePower(name ?: "todos", enabled)
+        }
+
+        val brightness = Regex("(\\d{1,3})\\s*(?:por ciento|%)").find(q)?.groupValues?.get(1)?.toIntOrNull()
+        if (brightness != null && listOf("luz", "luces", "foco", "focos", "intensidad").any(q::contains)) {
+            return CasaIntent.SetLightBrightness(extractTarget(q, emptyList()), brightness.coerceIn(0, 100))
+        }
+        return CasaIntent.Unknown(input)
+    }
+
+    private fun parseDurationMillis(q: String): Long? {
+        val match = Regex("(\\d+)\\s*(segundos?|minutos?|horas?|dias?)").find(q) ?: return null
+        val amount = match.groupValues[1].toLongOrNull() ?: return null
+        val unit = match.groupValues[2]
+        val multiplier = when {
+            unit.startsWith("segundo") -> 1_000L
+            unit.startsWith("minuto") -> 60_000L
+            unit.startsWith("hora") -> 3_600_000L
+            else -> 86_400_000L
+        }
+        return runCatching { Math.multiplyExact(amount, multiplier) }.getOrNull()
+    }
+
+    private fun extractNamedDevice(q: String, verbs: List<String>): String? {
+        var result = q
+        verbs.forEach { result = result.replace(Regex("\\b" + Regex.escape(it) + "\\b"), " ") }
+        result = result.replace(Regex("(durante|por)\\s+\\d+\\s*(segundos?|minutos?|horas?|dias?)"), " ")
+            .replace(Regex("\\b(el|la|los|las|del|de|celular|telefono|movil|dispositivo|equipo|wifi|wi fi|internet|durante|por|favor|nexa|hey|yiya)\\b"), " ")
+            .trim()
+        return result.takeIf { it.isNotBlank() }
+    }
+
+    private fun extractTarget(q: String, suffixes: List<String>): String? {
+        var value = q
+        suffixes.forEach { value = value.replace(it, " ") }
+        return when {
+            "roku" in value -> "Roku"
+            "hisense" in value -> "Hisense"
+            Regex("\\b(tv|television|televisor)\\b").containsMatchIn(value) -> "television"
+            else -> null
+        }
+    }
+
+    private fun extractTitle(q: String, app: String): String? {
+        val marker = listOf("reproduce", "pon", "busca", "buscar", "quiero ver", "ponme")
+            .firstOrNull(q::contains) ?: return null
+        val start = q.indexOf(marker) + marker.length
+        val tail = q.substring(start).replace(app.lowercase(Locale.ROOT), "").trim()
+        return tail.takeIf { it.isNotBlank() && it !in setOf("en la tv", "en television", "en el televisor") }
+            ?.replace(Regex("\\s+en la tv$"), "")?.replace(Regex("\\s+en$"), "")
+            ?.replaceFirstChar { it.uppercase() }
+    }
+
+    private fun containsPhrase(text: String, phrase: String): Boolean =
+        Regex("\\b" + Regex.escape(phrase) + "\\b").containsMatchIn(text)
+
+    private fun normalize(value: String): String = Normalizer.normalize(
+        value.lowercase(Locale.ROOT), Normalizer.Form.NFD
+    ).replace(Regex("\\p{Mn}+"), "").replace(Regex("[¿?¡!,]"), " ")
+        .replace(Regex("\\s+"), " ").trim()
+}
