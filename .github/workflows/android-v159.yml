@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v159-avatar-lipsync-opposite-tilt]
+    branches: [nexa-v159-natural-lipsync]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v159' versionCode='158' versionName='1.0.0-v159'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v159' versionCode='159' versionName='1.0.0-v159'"
           echo "$BADGING" | grep -F "application-label:'NEXA AI v159 - LABIOS AJUSTADOS'"
           sha256sum "$APK"
           ls -lh "$APK"
