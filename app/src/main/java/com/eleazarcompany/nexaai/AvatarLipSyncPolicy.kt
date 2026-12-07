@@ -9,6 +9,9 @@ internal data class LipPlacement(
 )
 
 internal object AvatarLipSyncPolicy {
+    /** v157: opposite to the prior +6° tilt, tripled in magnitude. */
+    const val mouthTiltDegrees: Float = -18f
+
     /** Maps source-image normalized coordinates into the centered ContentScale.Fit image rectangle. */
     fun mapToFit(
         normalizedX: Float,
