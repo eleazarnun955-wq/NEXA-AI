@@ -71,7 +71,6 @@ class AvatarLipSyncPolicyTest {
         assertTrue(AvatarLipSyncPolicy.audioAmplitude(loud) > AvatarLipSyncPolicy.audioAmplitude(quiet))
         assertTrue(AvatarLipSyncPolicy.audioAmplitude(loud) in 0f..1f)
     }
-}
 
     @Test
     fun ttsWordRangesSelectDistinctVowelVisemes() {
