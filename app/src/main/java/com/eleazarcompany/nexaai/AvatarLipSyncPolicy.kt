@@ -29,6 +29,7 @@ internal object AvatarLipSyncPolicy {
         return Pair(offsetX + normalizedX.coerceIn(0f, 1f) * renderedWidth,
             offsetY + normalizedY.coerceIn(0f, 1f) * renderedHeight)
     }
+
     /** Estimates normalized loudness from Android TTS PCM16 little-endian audio chunks. */
     fun audioAmplitude(audio: ByteArray): Float {
         if (audio.size < 2) return 0f
@@ -55,9 +56,10 @@ internal object AvatarLipSyncPolicy {
     }
 
     fun placement(gender: AvatarGender): LipPlacement = when (gender) {
-        // Coordinates are relative to the square 96x96 source portraits.
-        AvatarGender.FEMALE -> LipPlacement(0.51f, 0.78f, 0.14f, 0.010f, 0.065f)
-        // In the current male portrait the mouth is in the lower half of the face, not near the eyes.
+        // Calibrated to the original female portrait: lips sit just below the nose,
+        // around 39% down the fitted portrait (not on the chest at 78%).
+        AvatarGender.FEMALE -> LipPlacement(0.51f, 0.39f, 0.14f, 0.008f, 0.035f)
+        // Keep the male portrait calibration unchanged in this targeted female fix.
         AvatarGender.MALE -> LipPlacement(0.51f, 0.59f, 0.15f, 0.010f, 0.065f)
     }
 }
