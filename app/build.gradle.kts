@@ -11,11 +11,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v153"
+        applicationId = "com.eleazarcompany.nexaai.v154"
         minSdk = 26
         targetSdk = 35
-        versionCode = 153
-        versionName = "1.0.0-v153"
+        versionCode = 154
+        versionName = "1.0.0-v154"
     }
 
     compileOptions {
