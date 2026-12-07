@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v158 - LABIOS AJUSTADOS"
+        android:label="NEXA AI v159 - LABIOS AJUSTADOS"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
