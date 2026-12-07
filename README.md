@@ -2,6 +2,31 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
+## v155 — sincronización labial natural
+
+- Paquete Android independiente: `com.eleazarcompany.nexaai.v155`
+- `versionCode`: `155`
+- `versionName`: `1.0.0-v155`
+- Artefacto: `NEXA-AI-v155.apk`
+- Rama: `nexa-v155-natural-lipsync`
+
+### Corrección visual
+- Calibración del punto de la boca femenina sobre el retrato original (coordenadas normalizadas de la imagen, no de la pantalla).
+- Abertura más compacta, con borde labial y abertura interior para evitar el óvalo oscuro grande.
+- La señal de audio TTS continúa controlando la apertura y el cierre.
+- Se conserva la calibración del avatar masculino.
+
+### Verificación
+- Pruebas JVM de posición, mapeo de imagen ajustada y amplitud de audio.
+- GitHub Actions ejecuta pruebas, compila el APK y verifica paquete, código y nombre de versión.
+- La comprobación física de la sincronización en el teléfono sigue siendo necesaria.
+
+---
+
+# NEXA AI (ELEAZAR COMPANY)
+
+**Inteligencia sin fronteras. Un universo de conocimiento.**
+
 ## v121 — 50 fichas nuevas y APK independiente
 
 - Paquete Android: `com.eleazarcompany.nexaai.v121`
