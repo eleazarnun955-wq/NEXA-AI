@@ -209,6 +209,7 @@ internal fun AvatarPortrait(
                         }
                     }
                 }
+            }
             Surface(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).semantics {
                     contentDescription = "Estado del avatar: $statusLabel"
