@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v155-avatar-fit-lipsync]
+    branches: [nexa-v155-natural-lipsync]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -37,7 +37,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v155' versionCode='145' versionName='1.0.0-v155'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v155' versionCode='155' versionName='1.0.0-v155'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
