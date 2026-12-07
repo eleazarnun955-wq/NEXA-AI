@@ -46,6 +46,7 @@ internal fun AvatarPortrait(
     visual: AvatarVisualSpec,
     fallback: String,
     mouthOpen: Float = 0f,
+    mouthViseme: AvatarViseme = AvatarViseme.REST,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -143,7 +144,7 @@ internal fun AvatarPortrait(
                         contentScale = ContentScale.Fit
                     )
                 }
-                // Mouth overlay is drawn independently of clothing availability.
+                // v159: draw a compact lip contour with vowel-specific visemes, driven by TTS word ranges and PCM loudness.
                 if (portraitPainter != null) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val intrinsic = portraitPainter.intrinsicSize
@@ -154,33 +155,60 @@ internal fun AvatarPortrait(
                         )
                         val fitScale = minOf(size.width / sourceWidth, size.height / sourceHeight)
                         val openness = mouthOpen.coerceIn(0f, 1f)
-                        val mouthWidth = mouth.width * sourceWidth * fitScale
-                        val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * openness) * sourceHeight * fitScale
-                        // User calibration v158: preserve the 2x mouth overlay and tilt it 3x in the opposite direction (-18°).
-                        if (openness > 0.07f) {
-                            val outerWidth = mouthWidth * 2f * (0.88f + 0.12f * openness)
-                            val outerHeight = mouthHeight * 2f
-                            val pivot = androidx.compose.ui.geometry.Offset(center.first, center.second)
-                            val outerTopLeft = androidx.compose.ui.geometry.Offset(
-                                center.first - outerWidth / 2f,
-                                center.second - outerHeight / 2f
-                            )
-                            rotate(degrees = AvatarLipSyncPolicy.mouthTiltDegrees, pivot = pivot) {
-                                drawOval(
-                                    color = Color(0xFF965263),
-                                    topLeft = outerTopLeft,
-                                    size = androidx.compose.ui.geometry.Size(outerWidth, outerHeight)
-                                )
-                                drawOval(
-                                    color = Color(0xFF2A1018),
-                                    topLeft = outerTopLeft + androidx.compose.ui.geometry.Offset(outerWidth * 0.13f, outerHeight * 0.18f),
-                                    size = androidx.compose.ui.geometry.Size(outerWidth * 0.74f, outerHeight * 0.58f)
-                                )
+                        val viseme = mouthViseme
+                        val widthFactor = when (viseme) {
+                            AvatarViseme.I, AvatarViseme.E -> 0.92f
+                            AvatarViseme.O -> 0.72f
+                            AvatarViseme.U -> 0.58f
+                            else -> 1f
+                        }
+                        val heightFactor = when (viseme) {
+                            AvatarViseme.A -> 1.25f
+                            AvatarViseme.E -> 0.68f
+                            AvatarViseme.I -> 0.42f
+                            AvatarViseme.O -> 1.02f
+                            AvatarViseme.U -> 0.78f
+                            else -> 0.12f
+                        }
+                        val mouthWidth = mouth.width * sourceWidth * fitScale * widthFactor
+                        val mouthHeight = (sourceHeight * fitScale * (0.0045f + 0.017f * openness) * heightFactor)
+                            .coerceAtLeast(1.5f * fitScale)
+                        val cx = center.first
+                        val cy = center.second
+                        val left = cx - mouthWidth / 2f
+                        val right = cx + mouthWidth / 2f
+                        val pivot = androidx.compose.ui.geometry.Offset(cx, cy)
+                        rotate(degrees = AvatarLipSyncPolicy.mouthTiltDegrees, pivot = pivot) {
+                            if (viseme == AvatarViseme.REST || viseme == AvatarViseme.CLOSED || openness < 0.08f) {
+                                val closed = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(left, cy)
+                                    cubicTo(left + mouthWidth * 0.22f, cy - mouthHeight * 0.22f, cx - mouthWidth * 0.12f, cy - mouthHeight * 0.10f, cx, cy)
+                                    cubicTo(cx + mouthWidth * 0.12f, cy - mouthHeight * 0.10f, right - mouthWidth * 0.22f, cy - mouthHeight * 0.22f, right, cy)
+                                }
+                                drawPath(closed, Color(0xFF92505B), style = Stroke(width = (1.4f * fitScale).coerceAtLeast(1f)))
+                            } else {
+                                val lipContour = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(left, cy)
+                                    cubicTo(left + mouthWidth * 0.18f, cy - mouthHeight * 0.95f, cx - mouthWidth * 0.18f, cy - mouthHeight * 0.92f, cx, cy - mouthHeight * 0.50f)
+                                    cubicTo(cx + mouthWidth * 0.18f, cy - mouthHeight * 0.92f, right - mouthWidth * 0.18f, cy - mouthHeight * 0.95f, right, cy)
+                                    cubicTo(right - mouthWidth * 0.18f, cy + mouthHeight * 0.92f, cx + mouthWidth * 0.18f, cy + mouthHeight * 0.90f, cx, cy + mouthHeight * 0.50f)
+                                    cubicTo(cx - mouthWidth * 0.18f, cy + mouthHeight * 0.90f, left + mouthWidth * 0.18f, cy + mouthHeight * 0.92f, left, cy)
+                                    close()
+                                }
+                                drawPath(lipContour, Color(0xFF985260))
+                                val cavity = androidx.compose.ui.graphics.Path().apply {
+                                    moveTo(left + mouthWidth * 0.13f, cy)
+                                    cubicTo(left + mouthWidth * 0.28f, cy - mouthHeight * 0.58f, cx - mouthWidth * 0.18f, cy - mouthHeight * 0.52f, cx, cy - mouthHeight * 0.30f)
+                                    cubicTo(cx + mouthWidth * 0.18f, cy - mouthHeight * 0.52f, right - mouthWidth * 0.28f, cy - mouthHeight * 0.58f, right - mouthWidth * 0.13f, cy)
+                                    cubicTo(right - mouthWidth * 0.28f, cy + mouthHeight * 0.52f, cx + mouthWidth * 0.18f, cy + mouthHeight * 0.52f, cx, cy + mouthHeight * 0.30f)
+                                    cubicTo(cx - mouthWidth * 0.18f, cy + mouthHeight * 0.52f, left + mouthWidth * 0.28f, cy + mouthHeight * 0.52f, left + mouthWidth * 0.13f, cy)
+                                    close()
+                                }
+                                drawPath(cavity, Color(0xFF241018))
                             }
                         }
                     }
                 }
-            }
             Surface(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp).semantics {
                     contentDescription = "Estado del avatar: $statusLabel"
