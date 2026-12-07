@@ -43,8 +43,7 @@ internal object AvatarLipSyncPolicy {
         val normalized = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")
         if (normalized.isBlank()) return AvatarViseme.REST
-        val first = normalized.first()
-        if (first in "bmp") return AvatarViseme.CLOSED
+        if (normalized.all { it in "bmp" }) return AvatarViseme.CLOSED
         val vowel = normalized.firstOrNull { it in "aeiou" } ?: return AvatarViseme.REST
         return when (vowel) {
             'a' -> AvatarViseme.A
