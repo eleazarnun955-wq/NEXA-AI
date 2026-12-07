@@ -158,7 +158,8 @@ internal fun AvatarPortrait(
                         // A compact lip-colored rim and a smaller inner opening avoid the old black-oval artefact.
                         if (openness > 0.07f) {
                             val outerWidth = mouthWidth * (0.88f + 0.12f * openness)
-                            val outerHeight = mouthHeight * openness
+                            // mouthHeight already interpolates between closed and open states.
+                            val outerHeight = mouthHeight
                             val outerTopLeft = androidx.compose.ui.geometry.Offset(
                                 center.first - outerWidth / 2f,
                                 center.second - outerHeight / 2f
