@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -155,25 +156,27 @@ internal fun AvatarPortrait(
                         val openness = mouthOpen.coerceIn(0f, 1f)
                         val mouthWidth = mouth.width * sourceWidth * fitScale
                         val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * openness) * sourceHeight * fitScale
-                        // A compact lip-colored rim and a smaller inner opening avoid the old black-oval artefact.
+                        // User calibration v156: enlarge the mouth overlay to 2x and tilt it slightly clockwise.
                         if (openness > 0.07f) {
-                            val outerWidth = mouthWidth * (0.88f + 0.12f * openness)
-                            // mouthHeight already interpolates between closed and open states.
-                            val outerHeight = mouthHeight
+                            val outerWidth = mouthWidth * 2f * (0.88f + 0.12f * openness)
+                            val outerHeight = mouthHeight * 2f
+                            val pivot = androidx.compose.ui.geometry.Offset(center.first, center.second)
                             val outerTopLeft = androidx.compose.ui.geometry.Offset(
                                 center.first - outerWidth / 2f,
                                 center.second - outerHeight / 2f
                             )
-                            drawOval(
-                                color = Color(0xFF965263),
-                                topLeft = outerTopLeft,
-                                size = androidx.compose.ui.geometry.Size(outerWidth, outerHeight)
-                            )
-                            drawOval(
-                                color = Color(0xFF2A1018),
-                                topLeft = outerTopLeft + androidx.compose.ui.geometry.Offset(outerWidth * 0.13f, outerHeight * 0.18f),
-                                size = androidx.compose.ui.geometry.Size(outerWidth * 0.74f, outerHeight * 0.58f)
-                            )
+                            rotate(degrees = 6f, pivot = pivot) {
+                                drawOval(
+                                    color = Color(0xFF965263),
+                                    topLeft = outerTopLeft,
+                                    size = androidx.compose.ui.geometry.Size(outerWidth, outerHeight)
+                                )
+                                drawOval(
+                                    color = Color(0xFF2A1018),
+                                    topLeft = outerTopLeft + androidx.compose.ui.geometry.Offset(outerWidth * 0.13f, outerHeight * 0.18f),
+                                    size = androidx.compose.ui.geometry.Size(outerWidth * 0.74f, outerHeight * 0.58f)
+                                )
+                            }
                         }
                     }
                 }
