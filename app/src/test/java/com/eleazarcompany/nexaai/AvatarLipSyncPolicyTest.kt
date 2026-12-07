@@ -72,3 +72,20 @@ class AvatarLipSyncPolicyTest {
         assertTrue(AvatarLipSyncPolicy.audioAmplitude(loud) in 0f..1f)
     }
 }
+
+    @Test
+    fun ttsWordRangesSelectDistinctVowelVisemes() {
+        assertEquals(AvatarViseme.A, AvatarLipSyncPolicy.visemeForTextRange("casa"))
+        assertEquals(AvatarViseme.E, AvatarLipSyncPolicy.visemeForTextRange("mesa"))
+        assertEquals(AvatarViseme.I, AvatarLipSyncPolicy.visemeForTextRange("vida"))
+        assertEquals(AvatarViseme.O, AvatarLipSyncPolicy.visemeForTextRange("hola"))
+        assertEquals(AvatarViseme.U, AvatarLipSyncPolicy.visemeForTextRange("luna"))
+    }
+
+    @Test
+    fun closedLipConsonantsAndNonVowelRangesAreHandled() {
+        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("mamá"))
+        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("papá"))
+        assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange("shh"))
+        assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange(""))
+    }
