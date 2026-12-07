@@ -152,16 +152,26 @@ internal fun AvatarPortrait(
                             mouth.centerX, mouth.centerY, size.width, size.height, sourceWidth, sourceHeight
                         )
                         val fitScale = minOf(size.width / sourceWidth, size.height / sourceHeight)
+                        val openness = mouthOpen.coerceIn(0f, 1f)
                         val mouthWidth = mouth.width * sourceWidth * fitScale
-                        val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * mouthOpen.coerceIn(0f, 1f)) * sourceHeight * fitScale
-                        if (mouthOpen > 0.035f) {
+                        val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * openness) * sourceHeight * fitScale
+                        // A compact lip-colored rim and a smaller inner opening avoid the old black-oval artefact.
+                        if (openness > 0.07f) {
+                            val outerWidth = mouthWidth * (0.88f + 0.12f * openness)
+                            val outerHeight = mouthHeight * openness
+                            val outerTopLeft = androidx.compose.ui.geometry.Offset(
+                                center.first - outerWidth / 2f,
+                                center.second - outerHeight / 2f
+                            )
                             drawOval(
-                                color = Color(0xFF32151A),
-                                topLeft = androidx.compose.ui.geometry.Offset(
-                                    center.first - mouthWidth / 2f,
-                                    center.second - mouthHeight / 2f
-                                ),
-                                size = androidx.compose.ui.geometry.Size(mouthWidth, mouthHeight)
+                                color = Color(0xFF965263),
+                                topLeft = outerTopLeft,
+                                size = androidx.compose.ui.geometry.Size(outerWidth, outerHeight)
+                            )
+                            drawOval(
+                                color = Color(0xFF2A1018),
+                                topLeft = outerTopLeft + androidx.compose.ui.geometry.Offset(outerWidth * 0.13f, outerHeight * 0.18f),
+                                size = androidx.compose.ui.geometry.Size(outerWidth * 0.74f, outerHeight * 0.58f)
                             )
                         }
                     }
