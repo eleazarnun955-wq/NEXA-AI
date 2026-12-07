@@ -20,6 +20,7 @@
 - Pruebas JVM de posición, mapeo de imagen ajustada y amplitud de audio.
 - GitHub Actions ejecuta pruebas, compila el APK y verifica paquete, código y nombre de versión.
 - La comprobación física de la sincronización en el teléfono sigue siendo necesaria.
+- El flujo de compilación se activa al enviar cambios a esta rama.
 
 ---
 
