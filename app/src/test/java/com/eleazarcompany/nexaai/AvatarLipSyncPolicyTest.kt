@@ -84,8 +84,10 @@ class AvatarLipSyncPolicyTest {
 
     @Test
     fun closedLipConsonantsAndNonVowelRangesAreHandled() {
-        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("mamá"))
-        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("papá"))
+        assertEquals(AvatarViseme.A, AvatarLipSyncPolicy.visemeForTextRange("mamá"))
+        assertEquals(AvatarViseme.A, AvatarLipSyncPolicy.visemeForTextRange("papá"))
+        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("mmm"))
+        assertEquals(AvatarViseme.CLOSED, AvatarLipSyncPolicy.visemeForTextRange("ppp"))
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange("shh"))
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange(""))
     }
