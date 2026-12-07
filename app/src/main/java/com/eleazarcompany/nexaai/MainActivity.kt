@@ -611,6 +611,8 @@ fun NexaApp() {
     var speechReady by remember { mutableStateOf(false) }
     var avatarSpeaking by remember { mutableStateOf(false) }
     var avatarMouthOpen by remember { mutableFloatStateOf(0f) }
+    var avatarMouthViseme by remember { mutableStateOf(AvatarViseme.REST) }
+    var avatarSpeechText by remember { mutableStateOf("") }
     val speech = remember(context) {
         TextToSpeech(context) { status -> speechReady = status == TextToSpeech.SUCCESS }
     }
@@ -634,14 +636,19 @@ fun NexaApp() {
     DisposableEffect(speech) {
         speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0f }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0f; avatarMouthViseme = AvatarViseme.REST }
+            }
+            override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+                val spokenRange = avatarSpeechText.substring(start.coerceIn(0, avatarSpeechText.length), end.coerceIn(0, avatarSpeechText.length))
+                val viseme = AvatarLipSyncPolicy.visemeForTextRange(spokenRange)
+                Handler(Looper.getMainLooper()).post { avatarMouthViseme = viseme }
             }
             override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
                 val level = AvatarLipSyncPolicy.audioAmplitude(audio ?: return)
                 Handler(Looper.getMainLooper()).post { avatarMouthOpen = AvatarLipSyncPolicy.smoothAmplitude(avatarMouthOpen, level) }
             }
             override fun onDone(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f }
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f; avatarMouthViseme = AvatarViseme.REST }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
@@ -787,7 +794,7 @@ fun NexaApp() {
                 knowledgeReply.takeIf { !aiReady }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
-                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply")
+                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = instantReply; speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply") }
             } else if (aiReady) {
                 busy = true
                 liveResponse = ""
@@ -830,20 +837,20 @@ fun NexaApp() {
                         messages = messages + "$assistantDisplayName: $clean"
                         busy = false
                         liveResponse = ""
-                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply")
+                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = clean; speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply") }
                     },
                     failed = { error ->
                         val reply = LocalAnswerSanitizer.friendlyFailure(error)
                         messages = messages + "$assistantDisplayName: $reply"
                         busy = false
                         liveResponse = ""
-                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error")
+                        if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = reply; speech.speak(reply, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-error") }
                     }
                 )
             } else {
                 val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
                 messages = messages + "$assistantDisplayName: $fallback"
-                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback")
+                if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = fallback; speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback") }
             }
             }
         }
@@ -1007,6 +1014,7 @@ fun NexaApp() {
                     visual = avatarVisual,
                     fallback = avatarFace,
                     mouthOpen = avatarMouthOpen,
+                    mouthViseme = avatarMouthViseme,
                     modifier = Modifier.fillMaxSize()
                 )
                 if (showConversationPanel) {
