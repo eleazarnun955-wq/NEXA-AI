@@ -641,7 +641,7 @@ fun NexaApp() {
             override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
                 val spokenRange = avatarSpeechText.substring(start.coerceIn(0, avatarSpeechText.length), end.coerceIn(0, avatarSpeechText.length))
                 val viseme = AvatarLipSyncPolicy.visemeForTextRange(spokenRange)
-                Handler(Looper.getMainLooper()).post { avatarMouthViseme = viseme }
+                Handler(Looper.getMainLooper()).post { avatarMouthViseme = viseme; avatarMouthOpen = maxOf(avatarMouthOpen, 0.42f) }
             }
             override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
                 val level = AvatarLipSyncPolicy.audioAmplitude(audio ?: return)
