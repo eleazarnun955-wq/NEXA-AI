@@ -1,5 +1,7 @@
 package com.eleazarcompany.nexaai
 
+internal enum class AvatarViseme { REST, CLOSED, A, E, I, O, U }
+
 internal data class LipPlacement(
     val centerX: Float,
     val centerY: Float,
@@ -33,6 +35,25 @@ internal object AvatarLipSyncPolicy {
             offsetX + normalizedX.coerceIn(0f, 1f) * renderedWidth,
             offsetY + normalizedY.coerceIn(0f, 1f) * renderedHeight
         )
+    }
+
+
+    /** Selects a mouth pose from the word range reported by Android TTS (API 26+). */
+    fun visemeForTextRange(text: String): AvatarViseme {
+        val normalized = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{Mn}+"), "")
+        if (normalized.isBlank()) return AvatarViseme.REST
+        val first = normalized.first()
+        if (first in "bmp") return AvatarViseme.CLOSED
+        val vowel = normalized.firstOrNull { it in "aeiou" } ?: return AvatarViseme.REST
+        return when (vowel) {
+            'a' -> AvatarViseme.A
+            'e' -> AvatarViseme.E
+            'i' -> AvatarViseme.I
+            'o' -> AvatarViseme.O
+            'u' -> AvatarViseme.U
+            else -> AvatarViseme.REST
+        }
     }
 
     /** RMS-derived normalized loudness from Android TTS PCM16 little-endian chunks. */
