@@ -57,8 +57,8 @@ internal object AvatarLipSyncPolicy {
 
     fun placement(gender: AvatarGender): LipPlacement = when (gender) {
         // Calibrated to the original female portrait: lips sit just below the nose,
-        // around 39% down the fitted portrait (not on the chest at 78%).
-        AvatarGender.FEMALE -> LipPlacement(0.51f, 0.39f, 0.14f, 0.008f, 0.035f)
+        // centered on the visible lips of the original 480x717 portrait; keep the overlay confined to the mouth, never the chest.
+        AvatarGender.FEMALE -> LipPlacement(0.505f, 0.39f, 0.12f, 0.0025f, 0.026f)
         // Keep the male portrait calibration unchanged in this targeted female fix.
         AvatarGender.MALE -> LipPlacement(0.51f, 0.59f, 0.15f, 0.010f, 0.065f)
     }
