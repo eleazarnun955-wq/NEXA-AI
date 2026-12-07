@@ -80,6 +80,7 @@ class AvatarLipSyncPolicyTest {
         assertEquals(AvatarViseme.I, AvatarLipSyncPolicy.visemeForTextRange("vida"))
         assertEquals(AvatarViseme.O, AvatarLipSyncPolicy.visemeForTextRange("hola"))
         assertEquals(AvatarViseme.U, AvatarLipSyncPolicy.visemeForTextRange("luna"))
+        assertEquals(AvatarViseme.A, AvatarLipSyncPolicy.visemeForTextRange("árbol"))
     }
 
     @Test
