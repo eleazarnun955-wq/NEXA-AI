@@ -20,42 +20,36 @@ class AvatarLipSyncPolicyTest {
     }
 
     @Test
-    fun femaleMouthPlacementIsOnTheFaceAndSizedForLips() {
-        val p = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
-        assertEquals(0.505f, p.centerX, 0.001f)
-        assertTrue("Female lip overlay must be around the mouth, not the chest", p.centerY in 0.36f..0.43f)
-        assertEquals(0.12f, p.width, 0.001f)
-        assertTrue(p.openHeight > p.closedHeight)
-        assertTrue(p.openHeight <= 0.03f)
+    fun bothOriginalPortraitsPlaceTheOverlayOnTheMouthNotTheChest() {
+        for (gender in AvatarGender.values()) {
+            val p = AvatarLipSyncPolicy.placement(gender)
+            assertTrue("$gender mouth must be in the face region", p.centerY in 0.36f..0.43f)
+            assertTrue("$gender mouth width must stay compact", p.width in 0.09f..0.12f)
+            assertTrue("$gender mouth opening must stay subtle", p.openHeight in 0.015f..0.025f)
+            assertTrue(p.openHeight > p.closedHeight)
+        }
     }
 
     @Test
-    fun maleMouthPlacementRemainsUnchanged() {
-        val p = AvatarLipSyncPolicy.placement(AvatarGender.MALE)
-        assertEquals(0.51f, p.centerX, 0.001f)
-        assertEquals(0.59f, p.centerY, 0.001f)
-        assertEquals(0.15f, p.width, 0.001f)
-        assertTrue(p.openHeight > p.closedHeight)
+    fun maleAndFemalePortraitsHaveIndependentMouthCalibration() {
+        val female = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
+        val male = AvatarLipSyncPolicy.placement(AvatarGender.MALE)
+        assertEquals(0.386f, female.centerY, 0.001f)
+        assertEquals(0.402f, male.centerY, 0.001f)
+        assertEquals(0.505f, female.centerX, 0.001f)
+        assertEquals(0.505f, male.centerX, 0.001f)
     }
 
     @Test
     fun fitMappingAccountsForLetterboxingOnWideCanvas() {
-        val point = AvatarLipSyncPolicy.mapToFit(
-            normalizedX = 0.5f, normalizedY = 0.5f,
-            canvasWidth = 300f, canvasHeight = 200f,
-            sourceWidth = 100f, sourceHeight = 100f
-        )
+        val point = AvatarLipSyncPolicy.mapToFit(0.5f, 0.5f, 300f, 200f, 100f, 100f)
         assertEquals(150f, point.first, 0.001f)
         assertEquals(100f, point.second, 0.001f)
     }
 
     @Test
     fun fitMappingUsesRenderedImageBoundsOnTallCanvas() {
-        val point = AvatarLipSyncPolicy.mapToFit(
-            normalizedX = 1f, normalizedY = 0.5f,
-            canvasWidth = 200f, canvasHeight = 300f,
-            sourceWidth = 100f, sourceHeight = 100f
-        )
+        val point = AvatarLipSyncPolicy.mapToFit(1f, 0.5f, 200f, 300f, 100f, 100f)
         assertEquals(200f, point.first, 0.001f)
         assertEquals(150f, point.second, 0.001f)
     }
