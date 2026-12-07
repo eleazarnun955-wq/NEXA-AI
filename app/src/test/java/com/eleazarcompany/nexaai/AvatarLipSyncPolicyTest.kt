@@ -22,11 +22,11 @@ class AvatarLipSyncPolicyTest {
     @Test
     fun femaleMouthPlacementIsOnTheFaceAndSizedForLips() {
         val p = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
-        assertEquals(0.51f, p.centerX, 0.001f)
+        assertEquals(0.505f, p.centerX, 0.001f)
         assertTrue("Female lip overlay must be around the mouth, not the chest", p.centerY in 0.36f..0.43f)
-        assertTrue(p.width in 0.12f..0.16f)
+        assertEquals(0.12f, p.width, 0.001f)
         assertTrue(p.openHeight > p.closedHeight)
-        assertTrue(p.openHeight <= 0.04f)
+        assertTrue(p.openHeight <= 0.03f)
     }
 
     @Test
