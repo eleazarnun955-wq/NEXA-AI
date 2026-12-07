@@ -156,7 +156,7 @@ internal fun AvatarPortrait(
                         val openness = mouthOpen.coerceIn(0f, 1f)
                         val mouthWidth = mouth.width * sourceWidth * fitScale
                         val mouthHeight = (mouth.closedHeight + (mouth.openHeight - mouth.closedHeight) * openness) * sourceHeight * fitScale
-                        // User calibration v157: keep the 2x mouth overlay and tilt it 3x in the opposite direction.
+                        // User calibration v158: preserve the 2x mouth overlay and tilt it 3x in the opposite direction (-18°).
                         if (openness > 0.07f) {
                             val outerWidth = mouthWidth * 2f * (0.88f + 0.12f * openness)
                             val outerHeight = mouthHeight * 2f
