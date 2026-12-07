@@ -90,3 +90,4 @@ class AvatarLipSyncPolicyTest {
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange(""))
     }
 }
+}
