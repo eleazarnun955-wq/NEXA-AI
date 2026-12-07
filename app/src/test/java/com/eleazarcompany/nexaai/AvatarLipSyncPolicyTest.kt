@@ -6,7 +6,7 @@ import org.junit.Test
 
 class AvatarLipSyncPolicyTest {
     @Test
-    fun v157MouthTiltIsOppositeAndThreeTimesStrongerThanPreviousSixDegrees() {
+    fun v158MouthTiltIsOppositeAndThreeTimesStrongerThanPreviousSixDegrees() {
         assertEquals(-18f, AvatarLipSyncPolicy.mouthTiltDegrees, 0.001f)
     }
 
