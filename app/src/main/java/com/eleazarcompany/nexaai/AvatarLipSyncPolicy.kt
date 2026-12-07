@@ -9,7 +9,7 @@ internal data class LipPlacement(
 )
 
 internal object AvatarLipSyncPolicy {
-    /** Maps source-image normalized coordinates into a centered ContentScale.Fit image rectangle. */
+    /** Maps source-image normalized coordinates into the centered ContentScale.Fit image rectangle. */
     fun mapToFit(
         normalizedX: Float,
         normalizedY: Float,
@@ -26,11 +26,13 @@ internal object AvatarLipSyncPolicy {
         val renderedHeight = sourceHeight * scale
         val offsetX = (canvasWidth - renderedWidth) / 2f
         val offsetY = (canvasHeight - renderedHeight) / 2f
-        return Pair(offsetX + normalizedX.coerceIn(0f, 1f) * renderedWidth,
-            offsetY + normalizedY.coerceIn(0f, 1f) * renderedHeight)
+        return Pair(
+            offsetX + normalizedX.coerceIn(0f, 1f) * renderedWidth,
+            offsetY + normalizedY.coerceIn(0f, 1f) * renderedHeight
+        )
     }
 
-    /** Estimates normalized loudness from Android TTS PCM16 little-endian audio chunks. */
+    /** RMS-derived normalized loudness from Android TTS PCM16 little-endian chunks. */
     fun audioAmplitude(audio: ByteArray): Float {
         if (audio.size < 2) return 0f
         var sumSquares = 0.0
@@ -47,7 +49,7 @@ internal object AvatarLipSyncPolicy {
         return kotlin.math.sqrt((rms / 10500f).coerceIn(0f, 1f))
     }
 
-    /** Smooths frame-to-frame loudness so the mouth follows speech without harsh jitter. */
+    /** Smooths frame-to-frame loudness to avoid harsh mouth jitter. */
     fun smoothAmplitude(previous: Float, target: Float): Float {
         val from = previous.coerceIn(0f, 1f)
         val to = target.coerceIn(0f, 1f)
@@ -55,11 +57,11 @@ internal object AvatarLipSyncPolicy {
         return from + (to - from) * factor
     }
 
+    /** Coordinates are measured against the actual 480x717 original portrait assets. */
     fun placement(gender: AvatarGender): LipPlacement = when (gender) {
-        // Calibrated to the original female portrait: lips sit just below the nose,
-        // centered on the visible lips of the original 480x717 portrait; keep the overlay confined to the mouth, never the chest.
-        AvatarGender.FEMALE -> LipPlacement(0.505f, 0.39f, 0.12f, 0.0025f, 0.026f)
-        // Keep the male portrait calibration unchanged in this targeted female fix.
-        AvatarGender.MALE -> LipPlacement(0.51f, 0.59f, 0.15f, 0.010f, 0.065f)
+        // Female original: visible lip center is approximately y=0.386 of source portrait.
+        AvatarGender.FEMALE -> LipPlacement(0.505f, 0.386f, 0.105f, 0.0015f, 0.020f)
+        // Male original: visible lip center is approximately y=0.402; prior 0.59 value landed on the chest.
+        AvatarGender.MALE -> LipPlacement(0.505f, 0.402f, 0.105f, 0.0015f, 0.020f)
     }
 }
