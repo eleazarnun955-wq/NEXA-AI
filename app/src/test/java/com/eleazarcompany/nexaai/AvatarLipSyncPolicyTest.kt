@@ -89,3 +89,4 @@ class AvatarLipSyncPolicyTest {
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange("shh"))
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange(""))
     }
+}
