@@ -1,0 +1,5 @@
+NEXA AI v157
+applicationId=com.eleazarcompany.nexaai.v157
+versionCode=157
+versionName=1.0.0-v157
+Build: independent install alongside v156.
