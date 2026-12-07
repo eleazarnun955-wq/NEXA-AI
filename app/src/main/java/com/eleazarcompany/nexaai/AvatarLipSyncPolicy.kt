@@ -11,7 +11,7 @@ internal data class LipPlacement(
 )
 
 internal object AvatarLipSyncPolicy {
-    /** v158: preserve the requested opposite-direction triple tilt (-18° versus the prior +6°). */
+    /** v159: preserve the requested opposite-direction triple tilt (-18° versus the prior +6°). */
     const val mouthTiltDegrees: Float = -18f
 
     /** Maps source-image normalized coordinates into the centered ContentScale.Fit image rectangle. */
