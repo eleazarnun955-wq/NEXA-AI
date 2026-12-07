@@ -370,3 +370,16 @@ Identidad Android independiente: `com.eleazarcompany.nexaai.v150` (versionCode 1
 - Acepta únicamente respuestas HTTP satisfactorias que anuncien explícitamente `ST: roku:ecp`, una ubicación HTTP en el puerto ECP esperado y una dirección local.
 - Añade pruebas JVM para respuestas Roku válidas, encabezados sin distinción de mayúsculas y anuncios ajenos, incompletos o con destinos no permitidos.
 - Conserva la conexión y los comandos ECP de v149; la prueba física con el televisor sigue siendo necesaria.
+
+
+## NEXA AI v156 — calibración de labios y paquete independiente
+
+Identidad Android independiente: `com.eleazarcompany.nexaai.v156` (versionCode 156, versionName `1.0.0-v156`).
+
+- Recalibra la boca sobre los retratos originales de mujer y hombre usando las proporciones reales de las imágenes 480 × 717.
+- Corrige un error importante en la calibración masculina: la coordenada anterior `0.59` caía en el pecho; ahora el centro se ubica en la región de la boca.
+- Reduce el tamaño y la apertura máxima del contorno para evitar el óvalo oscuro exagerado.
+- Conserva los retratos originales y el seguimiento de amplitud de voz con suavizado.
+- Añade pruebas JVM para verificar que ambas coordenadas quedan en la región facial, además del mapeo ContentScale.Fit y la amplitud de audio.
+
+La compilación automatizada debe ejecutar las pruebas y verificar el identificador y versión del APK. La sincronización visual final aún requiere prueba física en Android; no se declara terminada hasta confirmar el movimiento sobre los labios en pantalla.
