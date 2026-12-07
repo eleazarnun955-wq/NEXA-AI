@@ -6,6 +6,11 @@ import org.junit.Test
 
 class AvatarLipSyncPolicyTest {
     @Test
+    fun v157MouthTiltIsOppositeAndThreeTimesStrongerThanPreviousSixDegrees() {
+        assertEquals(-18f, AvatarLipSyncPolicy.mouthTiltDegrees, 0.001f)
+    }
+
+    @Test
     fun amplitudeSmoothingMovesTowardTargetWithoutOvershooting() {
         val opening = AvatarLipSyncPolicy.smoothAmplitude(0.2f, 1f)
         assertTrue(opening > 0.2f && opening < 1f)
