@@ -42,4 +42,23 @@ class AvatarFaceMeshPolicyTest {
         assertTrue(blink[upperLidIndex] > open[upperLidIndex])
         assertTrue(blink.indices.all { blink[it].isFinite() })
     }
+    @Test fun mouthWarpStaysSubtleAndDoesNotShearTheWholeHead() {
+        val closed = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 0f, 0f)
+        val speaking = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 1f, 0f, AvatarViseme.A)
+        var maximumDisplacement = 0f
+        var i = 0
+        while (i < closed.size) {
+            val dx = speaking[i] - closed[i]
+            val dy = speaking[i + 1] - closed[i + 1]
+            maximumDisplacement = maxOf(maximumDisplacement, kotlin.math.hypot(dx, dy))
+            i += 2
+        }
+        assertTrue("lip movement must remain subtle, not create an oval", maximumDisplacement < 4f)
+        val foreheadRow = (0.10f * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt()
+        val centerColumn = (0.50f * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
+        val foreheadIndex = (foreheadRow * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + centerColumn) * 2
+        assertEquals(closed[foreheadIndex], speaking[foreheadIndex], 0.001f)
+        assertEquals(closed[foreheadIndex + 1], speaking[foreheadIndex + 1], 0.001f)
+    }
+
 }
