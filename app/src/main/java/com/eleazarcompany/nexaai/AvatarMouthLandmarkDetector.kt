@@ -64,7 +64,11 @@ internal object AvatarMouthLandmarkDetector {
         val widthPx = hypot(dx, dy)
         if (widthPx < imageWidth * 0.015f || widthPx > imageWidth * 0.45f) return null
         val centerX = (leftX + rightX) / 2f
-        val centerY = ((leftY + rightY) / 2f + bottomY) / 2f
+        // Mouth corners define the lip center more reliably than the lower-lip landmark.
+        // The old 50/50 average pulled the overlay downward; v161 weights the corners 70% and
+        // applies a tiny upward calibration while retaining the detected mouth tilt.
+        val cornerCenterY = (leftY + rightY) / 2f
+        val centerY = cornerCenterY * 0.70f + bottomY * 0.30f - imageHeight * 0.003f
         if (centerX !in 0f..imageWidth || centerY !in 0f..imageHeight) return null
         val tilt = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat().coerceIn(-35f, 35f)
         val width = (widthPx / imageWidth).coerceIn(0.025f, 0.30f)
