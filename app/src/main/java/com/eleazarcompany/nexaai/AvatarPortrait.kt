@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -70,6 +72,11 @@ internal fun AvatarPortrait(
 
     // The portrait itself stays still; only the small status indicator may pulse.
     val motion = rememberInfiniteTransition(label = "nexa-avatar-status")
+    val headMotion = motion.animateFloat(
+        initialValue = -1f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(animation = tween(900), repeatMode = RepeatMode.Reverse),
+        label = "speaking-head-motion"
+    ).value
     val statusPulse = motion.animateFloat(
         initialValue = 0.38f,
         targetValue = 1f,
@@ -132,7 +139,9 @@ internal fun AvatarPortrait(
                 )
             }
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    translationY = if (visual.motionState == AvatarMotionState.SPEAKING) headMotion * 1.15f else 0f
+                },
                 contentAlignment = Alignment.Center
             ) {
                 if (portraitId != 0) {
