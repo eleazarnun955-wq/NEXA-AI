@@ -19,7 +19,7 @@ internal object CasaCommandRouter {
                 }
                 val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" }
                 if (lines.isEmpty()) {
-                    "No encontré Roku ni servicios mDNS compatibles en esta búsqueda. Esto no significa que la red esté vacía: muchos equipos no anuncian servicios. Para ver todos los clientes Wi-Fi se necesita consultar el router."
+                    "No encontré dispositivos anunciados ni entidades integradas en esta búsqueda. Esto no significa que la red esté vacía; el inventario completo de clientes Wi-Fi depende del router."
                 } else {
                     "Esto es lo que NEXA detectó anunciándose en la red local:\\n" + lines.joinToString("\\n") +
                         "\\nImportante: mDNS/SSDP detecta servicios anunciados, no todos los equipos conectados. El inventario completo depende del router."
