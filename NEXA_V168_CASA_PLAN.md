@@ -1,6 +1,6 @@
 # NEXA AI v168 — Casa inteligente y control de red
 
-Esta rama parte exactamente de la versión v167 y conserva el trabajo anterior. La identidad Android de v168 es independiente: `com.eleazarcompany.nexaai.v168`, versionCode `168`, versionName `1.0.0-v168`.
+Esta rama parte exactamente de la versión v167 y conserva el trabajo anterior. La identidad Android de v168 es independiente: `com.eleazarcompany.nexaai.v168`, versionCode `168` (verificado en la configuración Android; compilación v168 en curso), versionName `1.0.0-v168`.
 
 ## Funciones heredadas que ya existen en el código
 - Roku ECP: descubrimiento local, consulta de identidad, lanzamiento de aplicaciones y controles compatibles.
