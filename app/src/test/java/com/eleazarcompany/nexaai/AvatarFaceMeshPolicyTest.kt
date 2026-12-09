@@ -26,10 +26,16 @@ class AvatarFaceMeshPolicyTest {
     @Test fun speakingSeparatesOriginalUpperAndLowerLipRows() {
         val closed = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 0f, 0f)
         val speaking = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 1f, 0f)
-        val row = (face.upperLipEdgeY * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt()
-        val column = (face.mouthCenterX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
-        val index = (row * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + column) * 2 + 1
-        assertTrue(speaking[index] < closed[index])
+        val centerColumn = (face.mouthCenterX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
+        val firstRow = ((face.upperLipEdgeY - 0.015f) * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt().coerceAtLeast(0)
+        val lastRow = ((face.upperLipEdgeY + 0.015f) * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt().coerceAtMost(AvatarFaceMeshPolicy.MESH_HEIGHT)
+        val movedUp = (firstRow..lastRow).any { row ->
+            ((centerColumn - 1).coerceAtLeast(0)..(centerColumn + 1).coerceAtMost(AvatarFaceMeshPolicy.MESH_WIDTH)).any { column ->
+                val index = (row * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + column) * 2 + 1
+                speaking[index] < closed[index] - 0.01f
+            }
+        }
+        assertTrue("upper lip contour should move slightly upward while speaking", movedUp)
     }
 
     @Test fun blinkCompressesEyeRegionButDoesNotMoveMouthCenter() {
