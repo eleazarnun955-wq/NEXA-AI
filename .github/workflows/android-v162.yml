@@ -5,7 +5,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v162-auto-lip-landmarks]
+    branches: [nexa-v162-natural-facial-animation]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v162' versionCode='160' versionName='1.0.0-v162'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v162' versionCode='162' versionName='1.0.0-v162'"
           echo "$BADGING" | grep -F "application-label:'NEXA AI v162 - ANIMACIÓN FACIAL NATURAL'"
           sha256sum "$APK"
           ls -lh "$APK"
