@@ -1,6 +1,6 @@
 package com.eleazarcompany.nexaai
 
-internal enum class AvatarViseme { REST, CLOSED, A, E, I, O, U }
+internal enum class AvatarViseme { REST, CLOSED, FV, L, W, A, E, I, O, U }
 
 internal data class LipPlacement(
     val centerX: Float,
@@ -53,6 +53,33 @@ internal object AvatarLipSyncPolicy {
             'u' -> AvatarViseme.U
             else -> AvatarViseme.REST
         }
+    }
+
+
+    /** Expanded Spanish articulation classes, collapsed to avoid one-frame consonant flicker. */
+    fun visemeSequenceForTextRange(text: String): List<AvatarViseme> {
+        val normalized = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\\\p{Mn}+"), "")
+        val frames = normalized.mapNotNull { ch ->
+            when (ch) {
+                'a' -> AvatarViseme.A
+                'e' -> AvatarViseme.E
+                'i' -> AvatarViseme.I
+                'o' -> AvatarViseme.O
+                'u' -> AvatarViseme.U
+                'b', 'm', 'p' -> AvatarViseme.CLOSED
+                'f', 'v' -> AvatarViseme.FV
+                'w' -> AvatarViseme.W
+                'l', 't', 'd', 'n', 'r', 's', 'c', 'g', 'j', 'x', 'z', 'y', 'h', 'q' -> AvatarViseme.L
+                else -> null
+            }
+        }
+        val compact = frames.fold(mutableListOf<AvatarViseme>()) { acc, frame ->
+            if (acc.lastOrNull() != frame) acc += frame
+            acc
+        }
+        if (compact.isNotEmpty() && compact.last() != AvatarViseme.REST) compact += AvatarViseme.REST
+        return compact
     }
 
     /** RMS-derived normalized loudness from Android TTS PCM16 little-endian chunks. */
