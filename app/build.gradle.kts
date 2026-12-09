@@ -14,7 +14,7 @@ android {
         applicationId = "com.eleazarcompany.nexaai.v168"
         minSdk = 26
         targetSdk = 35
-        versionCode = 167
+        versionCode = 168
         versionName = "1.0.0-v168"
     }
 
