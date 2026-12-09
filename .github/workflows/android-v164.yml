@@ -33,7 +33,7 @@ jobs:
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
           echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v164' versionCode='164' versionName='1.0.0-v164'"
-          echo "$BADGING" | grep -F "application-label:'NEXA AI v164 - VOZ Y BOCA NATURAL'"
+          echo "$BADGING" | grep -F "application-label:'NEXA AI v164 - BOCA NATURAL SIN ÓVALO'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
