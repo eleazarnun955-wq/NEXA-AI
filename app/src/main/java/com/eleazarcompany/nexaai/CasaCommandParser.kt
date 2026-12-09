@@ -91,7 +91,8 @@ internal object CasaCommandParser {
 
         val brightness = Regex("(\\d{1,3})\\s*(?:por ciento|%)").find(q)?.groupValues?.get(1)?.toIntOrNull()
         if (brightness != null && listOf("luz", "luces", "foco", "focos", "intensidad").any(q::contains)) {
-            return CasaIntent.SetLightBrightness(extractTarget(q, emptyList()), brightness.coerceIn(0, 100))
+            val target = extractSmartTarget(q, "light").takeUnless { it in setOf("todos", "todas") }
+            return CasaIntent.SetLightBrightness(target, brightness.coerceIn(0, 100))
         }
         return CasaIntent.Unknown(input)
     }
@@ -99,14 +100,15 @@ internal object CasaCommandParser {
     private fun extractSmartTarget(q: String, domain: String): String {
         var value = q
         listOf("enciende", "prende", "activa", "encender", "prender", "apaga", "apagar", "desactiva", "desactivar",
-            "las", "los", "la", "el", "luz", "luces", "foco", "focos", "lampara", "lamparas",
-            "enchufe", "enchufes", "contacto", "contactos", "inteligente", "inteligentes",
-            "aire", "acondicionado", "clima", "mini", "split", "nexa", "hey", "yiya", "por favor"
+            "baja", "sube", "ajusta", "ajustar", "pon", "ponme", "las", "los", "la", "el", "luz", "luces",
+            "foco", "focos", "lampara", "lamparas", "enchufe", "enchufes", "contacto", "contactos",
+            "inteligente", "inteligentes", "aire", "acondicionado", "clima", "mini", "split",
+            "intensidad", "brillo", "porcentaje", "por", "ciento", "al", "de", "del", "nexa", "hey", "yiya", "favor"
         ).forEach { word -> value = value.replace(Regex("\\b" + Regex.escape(word) + "\\b"), " ") }
-        value = value.replace(Regex("\\s+"), " ").trim()
+        value = value.replace(Regex("\\b\\d+(?:[.,]\\d+)?\\b"), " ")
+            .replace(Regex("\\s+"), " ").trim()
         return value.ifBlank { "todos" }
     }
-
     private fun parseDurationMillis(q: String): Long? {
         val match = Regex("(\\d+)\\s*(segundos?|minutos?|horas?|dias?)").find(q) ?: return null
         val amount = match.groupValues[1].toLongOrNull() ?: return null
