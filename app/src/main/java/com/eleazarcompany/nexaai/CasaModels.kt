@@ -35,6 +35,8 @@ internal sealed interface CasaIntent {
     data class SetDevicePower(val targetName: String, val enabled: Boolean) : CasaIntent
     data class ControlTv(val targetName: String, val action: CasaTvAction) : CasaIntent
     data class SetLightBrightness(val targetName: String?, val percent: Int) : CasaIntent
+    data class SetSmartHomePower(val targetName: String, val domain: String, val enabled: Boolean) : CasaIntent
+    data class SetClimateTemperature(val targetName: String?, val celsius: Double) : CasaIntent
     data class BlockInternet(val targetName: String, val durationMillis: Long?) : CasaIntent
     data class RestoreInternet(val targetName: String) : CasaIntent
     data class Unknown(val originalText: String) : CasaIntent
