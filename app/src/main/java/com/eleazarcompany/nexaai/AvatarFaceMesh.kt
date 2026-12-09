@@ -176,6 +176,6 @@ internal object AvatarFaceMeshPolicy {
     private fun gaussian(distance: Float, sigma: Float): Float {
         val safeSigma = sigma.coerceAtLeast(0.001f)
         val scaled = distance / safeSigma
-        return kotlin.math.exp(-0.5f * scaled * scaled)
+        return kotlin.math.exp((-0.5f * scaled * scaled).toDouble()).toFloat()
     }
 }
