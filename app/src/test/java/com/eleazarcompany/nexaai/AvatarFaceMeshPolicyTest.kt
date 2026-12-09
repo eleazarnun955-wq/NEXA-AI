@@ -35,9 +35,14 @@ class AvatarFaceMeshPolicyTest {
     @Test fun blinkCompressesEyeRegionButDoesNotMoveMouthCenter() {
         val open = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 0f, 0f)
         val blink = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 0f, 1f)
-        val eyeRow = (face.leftEye!!.centerY * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt()
-        val eyeColumn = (face.leftEye.centerX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
-        val eyeIndex = (eyeRow * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + eyeColumn) * 2 + 1
-        assertEquals(open[eyeIndex], blink[eyeIndex], 0.001f)
+        val eye = face.leftEye!!
+        val upperLidRow = ((eye.centerY - eye.height * 0.45f) * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt()
+        val eyeColumn = (eye.centerX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
+        val upperLidIndex = (upperLidRow * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + eyeColumn) * 2 + 1
+        assertTrue(blink[upperLidIndex] > open[upperLidIndex])
+        val mouthRow = (face.upperLipEdgeY * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt()
+        val mouthColumn = (face.mouthCenterX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
+        val mouthIndex = (mouthRow * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + mouthColumn) * 2 + 1
+        assertEquals(open[mouthIndex], blink[mouthIndex], 0.001f)
     }
 }
