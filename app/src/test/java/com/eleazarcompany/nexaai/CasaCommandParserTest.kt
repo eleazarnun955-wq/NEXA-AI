@@ -36,8 +36,13 @@ class CasaCommandParserTest {
     }
 
     @Test fun recognizesLightPowerAndBrightness() {
-        assertEquals(CasaIntent.SetDevicePower("todos", false), CasaCommandParser.parse("apaga todos los focos"))
+        assertEquals(CasaIntent.SetSmartHomePower("todos", "light", false), CasaCommandParser.parse("apaga todos los focos"))
         assertEquals(CasaIntent.SetLightBrightness(null, 30), CasaCommandParser.parse("baja la intensidad de las luces al 30 por ciento"))
+    }
+
+    @Test fun recognizesSmartHomePlugAndClimateCommands() {
+        assertEquals(CasaIntent.SetSmartHomePower("todos", "switch", true), CasaCommandParser.parse("enciende todos los enchufes"))
+        assertEquals(CasaIntent.SetClimateTemperature(null, 23.0), CasaCommandParser.parse("pon el aire a 23 grados"))
     }
 
     @Test fun doesNotInventAnIntentForUnclearRequests() {
