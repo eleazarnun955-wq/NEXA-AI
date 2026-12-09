@@ -91,4 +91,20 @@ class AvatarLipSyncPolicyTest {
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange("shh"))
         assertEquals(AvatarViseme.REST, AvatarLipSyncPolicy.visemeForTextRange(""))
     }
+    @Test
+    fun spanishVisemeSequenceModelsConsonantsAndReturnsToRest() {
+        val sequence = AvatarLipSyncPolicy.visemeSequenceForTextRange("FAVOR")
+        assertTrue(sequence.contains(AvatarViseme.FV))
+        assertTrue(sequence.contains(AvatarViseme.A))
+        assertTrue(sequence.contains(AvatarViseme.O))
+        assertEquals(AvatarViseme.REST, sequence.last())
+    }
+
+    @Test
+    fun spanishVisemeSequenceClosesLipsForBilabialSounds() {
+        val sequence = AvatarLipSyncPolicy.visemeSequenceForTextRange("mamá")
+        assertTrue(sequence.contains(AvatarViseme.CLOSED))
+        assertTrue(sequence.contains(AvatarViseme.A))
+    }
+
 }
