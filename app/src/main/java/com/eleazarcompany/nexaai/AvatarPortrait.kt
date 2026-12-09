@@ -8,7 +8,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,14 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -83,13 +77,8 @@ internal fun AvatarPortrait(
         ),
         label = "avatar-live-status-pulse"
     ).value
-    val fallbackMouth = AvatarLipSyncPolicy.placement(visual.gender)
-    var detectedMouth by remember(portraitId) { mutableStateOf<DetectedLipPlacement?>(null) }
     var detectedFace by remember(portraitId) { mutableStateOf<AvatarFaceLandmarks?>(null) }
     LaunchedEffect(portraitId) {
-        detectedMouth = if (portraitId != 0) {
-            withContext(Dispatchers.IO) { AvatarMouthLandmarkDetector.detect(context, portraitId) }
-        } else null
         detectedFace = if (portraitId != 0) {
             withContext(Dispatchers.IO) { AvatarFaceMeshDetector.detect(context, portraitId) }
         } else null
@@ -181,71 +170,6 @@ internal fun AvatarPortrait(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit
                     )
-                }
-                // v159: draw a compact lip contour with vowel-specific visemes, driven by TTS word ranges and PCM loudness.
-                if (portraitPainter != null && detectedFace == null) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val intrinsic = portraitPainter.intrinsicSize
-                        val sourceWidth = if (intrinsic.width.isFinite() && intrinsic.width > 0f) intrinsic.width else 96f
-                        val sourceHeight = if (intrinsic.height.isFinite() && intrinsic.height > 0f) intrinsic.height else 96f
-                        val center = AvatarLipSyncPolicy.mapToFit(
-                            mouth.centerX, mouth.centerY, size.width, size.height, sourceWidth, sourceHeight
-                        )
-                        val fitScale = minOf(size.width / sourceWidth, size.height / sourceHeight)
-                        val openness = mouthOpen.coerceIn(0f, 1f)
-                        val viseme = mouthViseme
-                        val widthFactor = when (viseme) {
-                            AvatarViseme.I, AvatarViseme.E -> 0.92f
-                            AvatarViseme.O -> 0.72f
-                            AvatarViseme.U -> 0.58f
-                            else -> 1f
-                        }
-                        val heightFactor = when (viseme) {
-                            AvatarViseme.A -> 1.25f
-                            AvatarViseme.E -> 0.68f
-                            AvatarViseme.I -> 0.42f
-                            AvatarViseme.O -> 1.02f
-                            AvatarViseme.U -> 0.78f
-                            else -> 0.12f
-                        }
-                        val mouthWidth = mouth.width * sourceWidth * fitScale * widthFactor
-                        val mouthHeight = (sourceHeight * fitScale * (0.0045f + 0.017f * openness) * heightFactor)
-                            .coerceAtLeast(1.5f * fitScale)
-                        val cx = center.first
-                        val cy = center.second
-                        val left = cx - mouthWidth / 2f
-                        val right = cx + mouthWidth / 2f
-                        val pivot = androidx.compose.ui.geometry.Offset(cx, cy)
-                        rotate(degrees = mouthTilt, pivot = pivot) {
-                            if (viseme == AvatarViseme.REST || viseme == AvatarViseme.CLOSED || openness < 0.08f) {
-                                val closed = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(left, cy)
-                                    cubicTo(left + mouthWidth * 0.22f, cy - mouthHeight * 0.22f, cx - mouthWidth * 0.12f, cy - mouthHeight * 0.10f, cx, cy)
-                                    cubicTo(cx + mouthWidth * 0.12f, cy - mouthHeight * 0.10f, right - mouthWidth * 0.22f, cy - mouthHeight * 0.22f, right, cy)
-                                }
-                                drawPath(closed, Color(0xFF92505B), style = Stroke(width = (1.4f * fitScale).coerceAtLeast(1f)))
-                            } else {
-                                val lipContour = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(left, cy)
-                                    cubicTo(left + mouthWidth * 0.18f, cy - mouthHeight * 0.95f, cx - mouthWidth * 0.18f, cy - mouthHeight * 0.92f, cx, cy - mouthHeight * 0.50f)
-                                    cubicTo(cx + mouthWidth * 0.18f, cy - mouthHeight * 0.92f, right - mouthWidth * 0.18f, cy - mouthHeight * 0.95f, right, cy)
-                                    cubicTo(right - mouthWidth * 0.18f, cy + mouthHeight * 0.92f, cx + mouthWidth * 0.18f, cy + mouthHeight * 0.90f, cx, cy + mouthHeight * 0.50f)
-                                    cubicTo(cx - mouthWidth * 0.18f, cy + mouthHeight * 0.90f, left + mouthWidth * 0.18f, cy + mouthHeight * 0.92f, left, cy)
-                                    close()
-                                }
-                                drawPath(lipContour, Color(0xFF985260))
-                                val cavity = androidx.compose.ui.graphics.Path().apply {
-                                    moveTo(left + mouthWidth * 0.13f, cy)
-                                    cubicTo(left + mouthWidth * 0.28f, cy - mouthHeight * 0.58f, cx - mouthWidth * 0.18f, cy - mouthHeight * 0.52f, cx, cy - mouthHeight * 0.30f)
-                                    cubicTo(cx + mouthWidth * 0.18f, cy - mouthHeight * 0.52f, right - mouthWidth * 0.28f, cy - mouthHeight * 0.58f, right - mouthWidth * 0.13f, cy)
-                                    cubicTo(right - mouthWidth * 0.28f, cy + mouthHeight * 0.52f, cx + mouthWidth * 0.18f, cy + mouthHeight * 0.52f, cx, cy + mouthHeight * 0.30f)
-                                    cubicTo(cx - mouthWidth * 0.18f, cy + mouthHeight * 0.52f, left + mouthWidth * 0.28f, cy + mouthHeight * 0.52f, left + mouthWidth * 0.13f, cy)
-                                    close()
-                                }
-                                drawPath(cavity, Color(0xFF241018))
-                            }
-                        }
-                    }
                 }
             }
             Surface(
