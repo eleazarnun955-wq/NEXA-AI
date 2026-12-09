@@ -59,7 +59,7 @@ internal object AvatarLipSyncPolicy {
     /** Expanded Spanish articulation classes, collapsed to avoid one-frame consonant flicker. */
     fun visemeSequenceForTextRange(text: String): List<AvatarViseme> {
         val normalized = java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\\\p{Mn}+"), "")
+            .replace(Regex("\\p{Mn}+"), "")
         val frames = normalized.mapNotNull { ch ->
             when (ch) {
                 'a' -> AvatarViseme.A
