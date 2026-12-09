@@ -28,7 +28,7 @@ internal object CasaCommandParser {
             val domain = when {
                 listOf("luz", "luces", "foco", "focos", "lampara", "lamparas").any(q::contains) -> "light"
                 listOf("enchufe", "enchufes", "contacto inteligente", "contactos inteligentes").any(q::contains) -> "switch"
-                listOf("aire acondicionado", "clima", "mini split", "minisplit").any(q::contains) -> "climate"
+                listOf("aire", "aire acondicionado", "clima", "mini split", "minisplit").any(q::contains) -> "climate"
                 else -> null
             }
             if (domain != null) {
