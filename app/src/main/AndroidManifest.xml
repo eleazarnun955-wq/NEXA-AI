@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v160 - SINCRONIZACIÓN LABIAL AUTOMÁTICA"
+        android:label="NEXA AI v162 - ANIMACIÓN FACIAL NATURAL"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
