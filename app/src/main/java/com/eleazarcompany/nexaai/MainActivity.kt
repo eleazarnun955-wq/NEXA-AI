@@ -634,6 +634,8 @@ fun NexaApp() {
         }
     }
     DisposableEffect(speech) {
+        val visemeHandler = Handler(Looper.getMainLooper())
+        var sequenceGeneration = 0
         speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) {
                 Handler(Looper.getMainLooper()).post { avatarSpeaking = true; avatarMouthOpen = 0f; avatarMouthViseme = AvatarViseme.REST }
@@ -642,22 +644,32 @@ fun NexaApp() {
                 val safeStart = start.coerceIn(0, avatarSpeechText.length)
                 val safeEnd = end.coerceIn(0, avatarSpeechText.length)
                 val spokenRange = if (safeEnd >= safeStart) avatarSpeechText.substring(safeStart, safeEnd) else ""
-                val viseme = AvatarLipSyncPolicy.visemeForTextRange(spokenRange)
-                Handler(Looper.getMainLooper()).post { avatarMouthViseme = viseme; avatarMouthOpen = maxOf(avatarMouthOpen, 0.42f) }
+                val sequence = AvatarLipSyncPolicy.visemeSequenceForTextRange(spokenRange)
+                val generation = ++sequenceGeneration
+                Handler(Looper.getMainLooper()).post { avatarMouthOpen = maxOf(avatarMouthOpen, 0.38f) }
+                sequence.forEachIndexed { index, viseme ->
+                    visemeHandler.postDelayed({
+                        if (generation == sequenceGeneration && avatarSpeaking) avatarMouthViseme = viseme
+                    }, index * 72L)
+                }
             }
             override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) {
                 val level = AvatarLipSyncPolicy.audioAmplitude(audio ?: return)
                 Handler(Looper.getMainLooper()).post { avatarMouthOpen = AvatarLipSyncPolicy.smoothAmplitude(avatarMouthOpen, level) }
             }
             override fun onDone(utteranceId: String?) {
+                sequenceGeneration++
+                visemeHandler.removeCallbacksAndMessages(null)
                 Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f; avatarMouthViseme = AvatarViseme.REST }
             }
             @Deprecated("Deprecated in Java")
             override fun onError(utteranceId: String?) {
-                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f }
+                sequenceGeneration++
+                visemeHandler.removeCallbacksAndMessages(null)
+                Handler(Looper.getMainLooper()).post { avatarSpeaking = false; avatarMouthOpen = 0f; avatarMouthViseme = AvatarViseme.REST }
             }
         })
-        onDispose { speech.stop(); speech.shutdown() }
+        onDispose { sequenceGeneration++; visemeHandler.removeCallbacksAndMessages(null); speech.stop(); speech.shutdown() }
     }
 
     val localAi = remember(context) { LocalAiManager.shared(context).also { it.retain() } }
