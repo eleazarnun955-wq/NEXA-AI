@@ -1043,13 +1043,18 @@ fun NexaApp() {
                                     onClick = {
                                         casaWorking = true
                                         coroutineScope.launch {
-                                            casaEntities = CasaHomeAssistantClient.listEntities(context)
-                                            casaStatus = if (casaEntities.isEmpty()) "No se encontraron entidades compatibles. Comprueba Home Assistant y vuelve a intentar."
-                                                else "Encontré ${casaEntities.size} dispositivos o entidades compatibles."
+                                            val roku = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
+                                            val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
+                                            val integrated = runCatching { CasaHomeAssistantClient.listEntities(context) }.getOrDefault(emptyList())
+                                            casaEntities = roku.map { "Roku: ${it.displayName} · ${it.host}" } +
+                                                services.map { "${it.category}: ${it.name}${it.host?.let { host -> " · $host" } ?: ""}" } +
+                                                integrated.map { "Home Assistant: $it" }
+                                            casaStatus = if (casaEntities.isEmpty()) "No se detectaron servicios anunciados ni entidades integradas. Esto no confirma que el Wi-Fi esté vacío."
+                                                else "NEXA detectó ${casaEntities.size} servicios o entidades. No es un inventario completo del router."
                                             casaWorking = false
                                         }
                                     }
-                                ) { Text("Buscar dispositivos") }
+                                ) { Text("Buscar en la red") }
                             }
                             Text(casaStatus, style = MaterialTheme.typography.bodySmall)
                             if (casaEntities.isNotEmpty()) {
