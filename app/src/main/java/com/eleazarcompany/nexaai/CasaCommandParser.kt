@@ -14,6 +14,33 @@ internal object CasaCommandParser {
                 "que aparatos estan conectados", "que esta conectado a mi wifi", "que esta conectado en mi wifi", "muestra que esta conectado", "muestrame que esta conectado", "muestra dispositivos wifi", "muestrame dispositivos wifi", "que equipos hay en la red", "lista equipos wifi").any(q::contains)
         ) return CasaIntent.ListDevices
 
+        val temperature = Regex("(?:pon|ajusta|configura|establece)\\s+(?:el\\s+)?(?:aire|clima|temperatura)(?:\\s+de\\s+[^0-9]+)?\\s+(?:a\\s+)?(\\d{2}(?:[.,]\\d)?)\\s*(?:grados?|°?c)?").find(q)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+        if (temperature != null && listOf("aire", "clima", "temperatura", "ac").any(q::contains)) {
+            val target = Regex("(?:de|del)\\s+(?:la\\s+)?(.+?)\\s+(?:a\\s+)?\\d").find(q)?.groupValues?.get(1)
+            return CasaIntent.SetClimateTemperature(target, temperature.coerceIn(16.0, 30.0))
+        }
+        val powerVerb = when {
+            listOf("apaga", "apagar", "desactiva", "desactivar").any { containsPhrase(q, it) } -> false
+            listOf("enciende", "prende", "activa", "encender", "prender").any { containsPhrase(q, it) } -> true
+            else -> null
+        }
+        if (powerVerb != null) {
+            val domain = when {
+                listOf("luz", "luces", "foco", "focos", "lampara", "lamparas").any(q::contains) -> "light"
+                listOf("enchufe", "enchufes", "contacto inteligente", "contactos inteligentes").any(q::contains) -> "switch"
+                listOf("aire acondicionado", "clima", "mini split", "minisplit").any(q::contains) -> "climate"
+                else -> null
+            }
+            if (domain != null) {
+                val target = extractSmartTarget(q, domain)
+                return CasaIntent.SetSmartHomePower(target, domain, powerVerb)
+            }
+        }
+        val temperatureOnly = Regex("(?:temperatura|aire|clima).{0,20}?(\\d{2}(?:[.,]\\d)?)\\s*(?:grados?|°?c)").find(q)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+        if (temperatureOnly != null) {
+            return CasaIntent.SetClimateTemperature(null, temperatureOnly.coerceIn(16.0, 30.0))
+        }
+
         val app = when {
             "netflix" in q -> "Netflix"
             "youtube" in q -> "YouTube"
@@ -67,6 +94,17 @@ internal object CasaCommandParser {
             return CasaIntent.SetLightBrightness(extractTarget(q, emptyList()), brightness.coerceIn(0, 100))
         }
         return CasaIntent.Unknown(input)
+    }
+
+    private fun extractSmartTarget(q: String, domain: String): String {
+        var value = q
+        listOf("enciende", "prende", "activa", "encender", "prender", "apaga", "apagar", "desactiva", "desactivar",
+            "las", "los", "la", "el", "luz", "luces", "foco", "focos", "lampara", "lamparas",
+            "enchufe", "enchufes", "contacto", "contactos", "inteligente", "inteligentes",
+            "aire", "acondicionado", "clima", "mini", "split", "nexa", "hey", "yiya", "por favor"
+        ).forEach { word -> value = value.replace(Regex("\\b" + Regex.escape(word) + "\\b"), " ") }
+        value = value.replace(Regex("\\s+"), " ").trim()
+        return value.ifBlank { "todos" }
     }
 
     private fun parseDurationMillis(q: String): Long? {
