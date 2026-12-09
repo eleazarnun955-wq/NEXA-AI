@@ -1,5 +1,8 @@
 package com.eleazarcompany.nexaai
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -26,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
@@ -81,10 +85,20 @@ internal fun AvatarPortrait(
     ).value
     val fallbackMouth = AvatarLipSyncPolicy.placement(visual.gender)
     var detectedMouth by remember(portraitId) { mutableStateOf<DetectedLipPlacement?>(null) }
+    var detectedFace by remember(portraitId) { mutableStateOf<AvatarFaceLandmarks?>(null) }
     LaunchedEffect(portraitId) {
         detectedMouth = if (portraitId != 0) {
             withContext(Dispatchers.IO) { AvatarMouthLandmarkDetector.detect(context, portraitId) }
         } else null
+        detectedFace = if (portraitId != 0) {
+            withContext(Dispatchers.IO) { AvatarFaceMeshDetector.detect(context, portraitId) }
+        } else null
+    }
+    val portraitBitmap = remember(portraitId) {
+        if (portraitId != 0) runCatching { BitmapFactory.decodeResource(resources, portraitId) }.getOrNull() else null
+    }
+    DisposableEffect(portraitBitmap) {
+        onDispose { if (portraitBitmap != null && !portraitBitmap.isRecycled) portraitBitmap.recycle() }
     }
     val mouth = detectedMouth?.placement ?: fallbackMouth
     val mouthTilt = detectedMouth?.tiltDegrees ?: AvatarLipSyncPolicy.mouthTiltDegrees
@@ -133,12 +147,22 @@ internal fun AvatarPortrait(
                 contentAlignment = Alignment.Center
             ) {
                 if (portraitId != 0) {
-                    Image(
-                        painter = portraitPainter!!,
-                        contentDescription = "Retrato ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit
-                    )
+                    if (portraitBitmap != null && detectedFace != null) {
+                        AvatarNaturalFaceImage(
+                            bitmap = portraitBitmap,
+                            face = detectedFace!!,
+                            mouthOpen = mouthOpen,
+                            mouthViseme = mouthViseme,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Image(
+                            painter = portraitPainter!!,
+                            contentDescription = "Retrato ${visual.gender.key} de NEXA; identidad ${visual.identityKey}; estado ${visual.motionState.name.lowercase()}",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 } else {
                     Text(
                         text = fallback,
@@ -159,7 +183,7 @@ internal fun AvatarPortrait(
                     )
                 }
                 // v159: draw a compact lip contour with vowel-specific visemes, driven by TTS word ranges and PCM loudness.
-                if (portraitPainter != null) {
+                if (portraitPainter != null && detectedFace == null) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val intrinsic = portraitPainter.intrinsicSize
                         val sourceWidth = if (intrinsic.width.isFinite() && intrinsic.width > 0f) intrinsic.width else 96f
