@@ -2,7 +2,6 @@ package com.eleazarcompany.nexaai
 
 import android.graphics.Bitmap
 import android.graphics.Paint
-import android.graphics.RectF
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
@@ -87,12 +86,25 @@ internal fun AvatarNaturalFaceImage(
                 val cx = face.mouthCenterX * bitmap.width
                 val upper = face.upperLipEdgeY * bitmap.height
                 val lower = face.lowerLipEdgeY * bitmap.height
-                val gap = bitmap.height * (0.004f + 0.030f * opening)
-                val halfWidth = face.mouthWidth * bitmap.width * 0.29f
-                canvas.drawOval(
-                    RectF(cx - halfWidth, upper - gap * 0.42f, cx + halfWidth, lower + gap * 0.48f),
-                    cavityPaint
-                )
+                val gap = bitmap.height * (0.003f + 0.024f * opening)
+                val halfWidth = face.mouthWidth * bitmap.width * 0.25f
+                // A tapered, lip-following oral cavity avoids the detached black-oval look.
+                // Its upper and lower curves track the detected lip edges and narrow at the corners.
+                val left = cx - halfWidth
+                val right = cx + halfWidth
+                val top = upper - gap * 0.30f
+                val bottom = lower + gap * 0.42f
+                val cavity = android.graphics.Path().apply {
+                    moveTo(left, (top + bottom) * 0.5f)
+                    cubicTo(left + halfWidth * 0.48f, top - gap * 0.08f,
+                        right - halfWidth * 0.48f, top - gap * 0.08f,
+                        right, (top + bottom) * 0.5f)
+                    cubicTo(right - halfWidth * 0.48f, bottom + gap * 0.08f,
+                        left + halfWidth * 0.48f, bottom + gap * 0.08f,
+                        left, (top + bottom) * 0.5f)
+                    close()
+                }
+                canvas.drawPath(cavity, cavityPaint)
             }
             canvas.restoreToCount(checkpoint)
         }
