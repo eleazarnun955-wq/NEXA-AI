@@ -124,7 +124,8 @@ internal object AvatarFaceMeshPolicy {
         imageHeight: Int,
         face: AvatarFaceLandmarks,
         mouthOpen: Float,
-        blink: Float
+        blink: Float,
+        viseme: AvatarViseme = AvatarViseme.REST
     ): FloatArray {
         val vertices = FloatArray((MESH_WIDTH + 1) * (MESH_HEIGHT + 1) * 2)
         val opening = mouthOpen.coerceIn(0f, 1f)
@@ -145,15 +146,42 @@ internal object AvatarFaceMeshPolicy {
                 val mouthX = gaussian(x - cx, mouthWidthPx * 0.42f)
                 val upperWeight = mouthX * gaussian(y - upperY, imageHeight * 0.012f)
                 val lowerWeight = mouthX * gaussian(y - lowerY, imageHeight * 0.014f)
-                // Pull the real upper and lower lip pixels apart to form the speaking shape.
+                // Pull original lip pixels apart, then reshape width for rounded vs. spread vowels.
                 dy -= openingPx * 0.46f * upperWeight
                 dy += openingPx * 0.50f * lowerWeight
+                val halfMouth = mouthWidthPx * 0.5f
+                val shapeScale = when (viseme) {
+                    AvatarViseme.O, AvatarViseme.U, AvatarViseme.W -> -0.075f
+                    AvatarViseme.E, AvatarViseme.I, AvatarViseme.L, AvatarViseme.FV -> 0.055f
+                    else -> 0f
+                }
+                dx += (x - cx) * shapeScale * mouthX * opening
+                // A tiny lift at the corners gives E/I and conversational speech a living expression.
+                val cornerDistance = kotlin.math.abs(x - cx)
+                val cornerWeight = gaussian(cornerDistance - halfMouth * 0.82f, mouthWidthPx * 0.12f)
+                val smile = if (viseme == AvatarViseme.E || viseme == AvatarViseme.I) 0.012f else 0.004f
+                dy -= imageHeight * smile * opening * cornerWeight * mouthX
                 // A small lower-face stretch gives the jaw a connected, less sticker-like motion.
                 val jawProgress = ((y - lowerY) / (jawBottom - lowerY)).coerceIn(0f, 1f)
                 val faceCenter = (face.faceLeft + face.faceRight) * imageWidth / 2f
                 val faceHalfWidth = ((face.faceRight - face.faceLeft) * imageWidth * 0.44f).coerceAtLeast(1f)
                 val jawWeight = gaussian(x - faceCenter, faceHalfWidth) * jawProgress
                 dy += openingPx * 0.12f * jawWeight
+                // Stabilize a slightly tilted source head by gently leveling the eye line.
+                val leftEye = face.leftEye
+                val rightEye = face.rightEye
+                if (leftEye != null && rightEye != null) {
+                    val eyeDx = (rightEye.centerX - leftEye.centerX) * imageWidth
+                    val eyeDy = (rightEye.centerY - leftEye.centerY) * imageHeight
+                    if (kotlin.math.abs(eyeDx) > 1f) {
+                        val correction = (-kotlin.math.atan2(eyeDy, eyeDx) * 0.70f).coerceIn(-0.07f, 0.07f)
+                        val pivotX = (leftEye.centerX + rightEye.centerX) * imageWidth * 0.5f
+                        val pivotY = (leftEye.centerY + rightEye.centerY) * imageHeight * 0.5f + imageHeight * 0.10f
+                        val headWeight = gaussian(x - pivotX, faceHalfWidth * 0.88f) * gaussian(y - pivotY, imageHeight * 0.24f)
+                        dx += -(y - pivotY) * correction * headWeight
+                        dy += (x - pivotX) * correction * headWeight
+                    }
+                }
                 // Compress each eye contour vertically during a natural blink.
                 face.leftEye?.let { dy += eyeCompression(x, y, it, imageWidth, imageHeight, blinkAmount) }
                 face.rightEye?.let { dy += eyeCompression(x, y, it, imageWidth, imageHeight, blinkAmount) }
