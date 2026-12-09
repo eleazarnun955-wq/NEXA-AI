@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v164 - BOCA NATURAL SIN ÓVALO"
+        android:label="NEXA AI v166 - LABIOS NATURALES"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
