@@ -61,7 +61,7 @@ internal fun AvatarNaturalFaceImage(
             AvatarViseme.REST -> 0.35f
         }
         val opening = (mouthOpen * vowelFactor).coerceIn(0f, 1f)
-        val vertices = AvatarFaceMeshPolicy.warpedVertices(bitmap.width, bitmap.height, face, opening, blink)
+        val vertices = AvatarFaceMeshPolicy.warpedVertices(bitmap.width, bitmap.height, face, opening, blink, mouthViseme)
 
         drawIntoCanvas { composeCanvas ->
             val canvas = composeCanvas.nativeCanvas
