@@ -28,18 +28,18 @@ class AvatarFaceMeshPolicyTest {
         val speaking = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 1f, 0f)
         val centerX = face.mouthCenterX * 480f
         val upperY = face.upperLipEdgeY * 717f
-        var movedUp = false
+        var greatestUpwardMovement = 0f
         for (row in 0..AvatarFaceMeshPolicy.MESH_HEIGHT) {
             for (column in 0..AvatarFaceMeshPolicy.MESH_WIDTH) {
                 val x = 480f * column / AvatarFaceMeshPolicy.MESH_WIDTH
                 val y = 717f * row / AvatarFaceMeshPolicy.MESH_HEIGHT
-                if (kotlin.math.abs(x - centerX) <= 18f && kotlin.math.abs(y - upperY) <= 18f) {
+                if (kotlin.math.abs(x - centerX) <= 24f && kotlin.math.abs(y - upperY) <= 24f) {
                     val index = (row * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + column) * 2 + 1
-                    if (speaking[index] < closed[index] - 0.001f) movedUp = true
+                    greatestUpwardMovement = maxOf(greatestUpwardMovement, closed[index] - speaking[index])
                 }
             }
         }
-        assertTrue("upper lip contour should move slightly upward while speaking", movedUp)
+        assertTrue("upper lip contour should move slightly upward while speaking; movement=$greatestUpwardMovement", greatestUpwardMovement > 0.1f)
     }
 
     @Test fun blinkCompressesEyeRegionButDoesNotMoveMouthCenter() {
