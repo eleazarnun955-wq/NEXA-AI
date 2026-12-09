@@ -559,7 +559,7 @@ fun NexaApp() {
     var showCasaSettings by remember { mutableStateOf(false) }
     var casaUrl by remember { mutableStateOf(CasaHomeAssistantSettings.load(context)?.baseUrl.orEmpty()) }
     var casaToken by remember { mutableStateOf(CasaHomeAssistantSettings.load(context)?.token.orEmpty()) }
-    var casaStatus by remember { mutableStateOf("Control local de casa sin configurar.") }
+    var casaStatus by remember { mutableStateOf(if (CasaHomeAssistantSettings.load(context) != null) "Home Assistant configurado. Pulsa Buscar en la red para detectar tus dispositivos." else "Control local de casa sin configurar.") }
     var casaEntities by remember { mutableStateOf<List<String>>(emptyList()) }
     var casaWorking by remember { mutableStateOf(false) }
     // Open directly in the immersive avatar view; the user can reveal chat with “Mostrar conversación”.
