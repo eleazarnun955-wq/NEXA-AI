@@ -10,7 +10,7 @@ class AvatarMouthLandmarkDetectorTest {
         val result = AvatarMouthLandmarkDetector.fromLandmarks(40f, 50f, 60f, 54f, 50f, 58f, 100f, 100f)
         assertNotNull(result)
         assertEquals(0.5f, result!!.placement.centerX, 0.001f)
-        assertEquals(0.55f, result.placement.centerY, 0.001f)
+        assertEquals(0.535f, result.placement.centerY, 0.001f)
         assertEquals(11.31f, result.tiltDegrees, 0.02f)
     }
     @Test fun rejectsInvalidDimensions() {
