@@ -625,12 +625,17 @@ fun NexaApp() {
                 languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
                 speech.setLanguage(Locale("es"))
             }
-            val wanted = if (selectedGender == "Hombre") "male" else "female"
+            val gender = AvatarGender.fromPreference(selectedGender)
             val matching = speech.voices?.firstOrNull { voice ->
-                voice.locale.language == "es" &&
-                    voice.name.contains(wanted, ignoreCase = true)
+                voice.locale.language == "es" && AvatarVoicePolicy.matchesVoiceName(voice.name, gender)
             }
-            if (matching != null) speech.voice = matching
+            if (matching != null) {
+                speech.voice = matching
+                speech.setPitch(1.0f)
+            } else {
+                // Many Android Spanish engines omit gender from Voice.name; use a stable pitch fallback.
+                speech.setPitch(AvatarVoicePolicy.fallbackPitch(gender))
+            }
         }
     }
     DisposableEffect(speech) {
