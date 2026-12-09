@@ -58,6 +58,9 @@ internal fun AvatarNaturalFaceImage(
             AvatarViseme.O -> 0.98f
             AvatarViseme.U -> 0.68f
             AvatarViseme.CLOSED -> 0.08f
+            AvatarViseme.FV -> 0.34f
+            AvatarViseme.L -> 0.42f
+            AvatarViseme.W -> 0.68f
             AvatarViseme.REST -> 0.35f
         }
         val opening = (mouthOpen * vowelFactor).coerceIn(0f, 1f)
