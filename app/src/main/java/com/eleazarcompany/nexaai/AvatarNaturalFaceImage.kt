@@ -16,9 +16,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntSize
 
 /**
- * Warps the avatar's own bitmap pixels using detected lip, jaw and eye contours.
- * No replacement lip artwork is drawn. A small inner-mouth shadow only fills the
- * gap exposed when the original upper/lower lip pixels move apart.
+ * Warps only the original avatar bitmap pixels using detected lip, jaw and eye contours.
+ * No synthetic mouth, dark cavity, oval, or replacement lip artwork is painted.
  */
 @Composable
 internal fun AvatarNaturalFaceImage(
@@ -46,9 +45,6 @@ internal fun AvatarNaturalFaceImage(
     )
     val bitmapPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    }
-    val cavityPaint = remember {
-        Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.argb(220, 30, 12, 20) }
     }
 
     Canvas(modifier = modifier) {
@@ -82,30 +78,6 @@ internal fun AvatarNaturalFaceImage(
                 0,
                 bitmapPaint
             )
-            if (opening > 0.10f) {
-                val cx = face.mouthCenterX * bitmap.width
-                val upper = face.upperLipEdgeY * bitmap.height
-                val lower = face.lowerLipEdgeY * bitmap.height
-                val gap = bitmap.height * (0.003f + 0.024f * opening)
-                val halfWidth = face.mouthWidth * bitmap.width * 0.25f
-                // A tapered, lip-following oral cavity avoids the detached black-oval look.
-                // Its upper and lower curves track the detected lip edges and narrow at the corners.
-                val left = cx - halfWidth
-                val right = cx + halfWidth
-                val top = upper - gap * 0.30f
-                val bottom = lower + gap * 0.42f
-                val cavity = android.graphics.Path().apply {
-                    moveTo(left, (top + bottom) * 0.5f)
-                    cubicTo(left + halfWidth * 0.48f, top - gap * 0.08f,
-                        right - halfWidth * 0.48f, top - gap * 0.08f,
-                        right, (top + bottom) * 0.5f)
-                    cubicTo(right - halfWidth * 0.48f, bottom + gap * 0.08f,
-                        left + halfWidth * 0.48f, bottom + gap * 0.08f,
-                        left, (top + bottom) * 0.5f)
-                    close()
-                }
-                canvas.drawPath(cavity, cavityPaint)
-            }
             canvas.restoreToCount(checkpoint)
         }
     }
