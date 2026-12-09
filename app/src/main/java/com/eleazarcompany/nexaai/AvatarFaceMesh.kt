@@ -116,8 +116,8 @@ internal object AvatarFaceMeshDetector {
 
 /** Pure geometry used by the on-device bitmap mesh; original lip pixels are deformed, not redrawn. */
 internal object AvatarFaceMeshPolicy {
-    const val MESH_WIDTH = 64
-    const val MESH_HEIGHT = 96
+    const val MESH_WIDTH = 96
+    const val MESH_HEIGHT = 144
 
     fun warpedVertices(
         imageWidth: Int,
@@ -134,7 +134,9 @@ internal object AvatarFaceMeshPolicy {
         val upperY = face.upperLipEdgeY * imageHeight
         val lowerY = face.lowerLipEdgeY * imageHeight
         val mouthWidthPx = (face.mouthWidth * imageWidth).coerceAtLeast(1f)
-        val openingPx = imageHeight * (0.004f + 0.030f * opening)
+        // Keep deformation proportional to the detected mouth, never to the whole portrait.
+        // The previous 3%-of-image opening separated the lips by ~22 px and produced a dark oval.
+        val openingPx = minOf(mouthWidthPx * 0.12f, imageHeight * 0.010f) * opening
         val jawBottom = (face.chinY * imageHeight).coerceAtLeast(lowerY + 1f)
         var index = 0
         for (row in 0..MESH_HEIGHT) {
@@ -144,11 +146,12 @@ internal object AvatarFaceMeshPolicy {
                 var dx = 0f
                 var dy = 0f
                 val mouthX = gaussian(x - cx, mouthWidthPx * 0.42f)
-                val upperWeight = mouthX * gaussian(y - upperY, imageHeight * 0.012f)
-                val lowerWeight = mouthX * gaussian(y - lowerY, imageHeight * 0.014f)
-                // Pull original lip pixels apart, then reshape width for rounded vs. spread vowels.
-                dy -= openingPx * 0.46f * upperWeight
-                dy += openingPx * 0.50f * lowerWeight
+                val upperWeight = mouthX * gaussian(y - upperY, imageHeight * 0.008f)
+                val lowerWeight = mouthX * gaussian(y - lowerY, imageHeight * 0.009f)
+                // Move only the original upper/lower lip contours by a few pixels.
+                // No dark cavity, oval, mask, or replacement mouth is painted.
+                dy -= openingPx * 0.34f * upperWeight
+                dy += openingPx * 0.38f * lowerWeight
                 val halfMouth = mouthWidthPx * 0.5f
                 val shapeScale = when (viseme) {
                     AvatarViseme.O, AvatarViseme.U, AvatarViseme.W -> -0.075f
@@ -161,27 +164,12 @@ internal object AvatarFaceMeshPolicy {
                 val cornerWeight = gaussian(cornerDistance - halfMouth * 0.82f, mouthWidthPx * 0.12f)
                 val smile = if (viseme == AvatarViseme.E || viseme == AvatarViseme.I) 0.012f else 0.004f
                 dy -= imageHeight * smile * opening * cornerWeight * mouthX
-                // A small lower-face stretch gives the jaw a connected, less sticker-like motion.
-                val jawProgress = ((y - lowerY) / (jawBottom - lowerY)).coerceIn(0f, 1f)
-                val faceCenter = (face.faceLeft + face.faceRight) * imageWidth / 2f
-                val faceHalfWidth = ((face.faceRight - face.faceLeft) * imageWidth * 0.44f).coerceAtLeast(1f)
-                val jawWeight = gaussian(x - faceCenter, faceHalfWidth) * jawProgress
-                dy += openingPx * 0.12f * jawWeight
-                // Stabilize a slightly tilted source head by gently leveling the eye line.
-                val leftEye = face.leftEye
-                val rightEye = face.rightEye
-                if (leftEye != null && rightEye != null) {
-                    val eyeDx = (rightEye.centerX - leftEye.centerX) * imageWidth
-                    val eyeDy = (rightEye.centerY - leftEye.centerY) * imageHeight
-                    if (kotlin.math.abs(eyeDx) > 1f) {
-                        val correction = (-kotlin.math.atan2(eyeDy, eyeDx) * 0.70f).coerceIn(-0.07f, 0.07f)
-                        val pivotX = (leftEye.centerX + rightEye.centerX) * imageWidth * 0.5f
-                        val pivotY = (leftEye.centerY + rightEye.centerY) * imageHeight * 0.5f + imageHeight * 0.10f
-                        val headWeight = gaussian(x - pivotX, faceHalfWidth * 0.88f) * gaussian(y - pivotY, imageHeight * 0.24f)
-                        dx += -(y - pivotY) * correction * headWeight
-                        dy += (x - pivotX) * correction * headWeight
-                    }
-                }
+                // A restrained jaw cue stays directly below the mouth; it cannot stretch the cheeks/chin.
+                val jawX = gaussian(x - cx, mouthWidthPx * 0.72f)
+                val jawY = gaussian(y - (lowerY + imageHeight * 0.026f), imageHeight * 0.030f)
+                dy += openingPx * 0.16f * jawX * jawY
+                // Do not rotate or shear the source head: preserve the original upright portrait.
+                // Eye contours are animated independently below, so the face itself remains stable.
                 // Compress each eye contour vertically during a natural blink.
                 face.leftEye?.let { dy += eyeCompression(x, y, it, imageWidth, imageHeight, blinkAmount) }
                 face.rightEye?.let { dy += eyeCompression(x, y, it, imageWidth, imageHeight, blinkAmount) }
