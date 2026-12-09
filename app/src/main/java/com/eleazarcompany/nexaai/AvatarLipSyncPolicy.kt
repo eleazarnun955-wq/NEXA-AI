@@ -82,9 +82,9 @@ internal object AvatarLipSyncPolicy {
 
     /** Coordinates are measured against the actual 480x717 original portrait assets. */
     fun placement(gender: AvatarGender): LipPlacement = when (gender) {
-        // Female original: visible lip center is approximately y=0.386 of source portrait.
-        AvatarGender.FEMALE -> LipPlacement(0.505f, 0.386f, 0.105f, 0.0015f, 0.020f)
-        // Male original: visible lip center is approximately y=0.402; prior 0.59 value landed on the chest.
-        AvatarGender.MALE -> LipPlacement(0.505f, 0.402f, 0.105f, 0.0015f, 0.020f)
+        // Female original: v161 raises the fallback lip center slightly after physical alignment feedback.
+        AvatarGender.FEMALE -> LipPlacement(0.505f, 0.382f, 0.105f, 0.0015f, 0.020f)
+        // Male original: v161 raises the fallback lip center slightly after physical alignment feedback.
+        AvatarGender.MALE -> LipPlacement(0.505f, 0.398f, 0.105f, 0.0015f, 0.020f)
     }
 }
