@@ -91,8 +91,6 @@ internal fun AvatarPortrait(
     DisposableEffect(portraitBitmap) {
         onDispose { if (portraitBitmap != null && !portraitBitmap.isRecycled) portraitBitmap.recycle() }
     }
-    val mouth = detectedMouth?.placement ?: fallbackMouth
-    val mouthTilt = detectedMouth?.tiltDegrees ?: AvatarLipSyncPolicy.mouthTiltDegrees
     val portraitPainter = if (portraitId != 0) painterResource(id = portraitId) else null
     val statusLabel = when (visual.motionState) {
         AvatarMotionState.IDLE -> "En espera"
