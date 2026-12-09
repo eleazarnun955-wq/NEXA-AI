@@ -11,12 +11,13 @@ internal object CasaCommandRouter {
                 val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
                 val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
                 val rokuLines = devices.map { "• Roku: ${it.displayName} (${it.host})" }
+                val homeAssistantLines = runCatching { CasaHomeAssistantClient.listEntities(context) }.getOrDefault(emptyList())
                 val serviceLines = services.map { service ->
                     "• ${service.category}: ${service.name}" +
                         (service.host?.let { " ($it)" } ?: "") +
                         (service.port?.let { ":$it" } ?: "")
                 }
-                val lines = rokuLines + serviceLines
+                val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" }
                 if (lines.isEmpty()) {
                     "No encontré Roku ni servicios mDNS compatibles en esta búsqueda. Esto no significa que la red esté vacía: muchos equipos no anuncian servicios. Para ver todos los clientes Wi-Fi se necesita consultar el router."
                 } else {
@@ -51,7 +52,11 @@ internal object CasaCommandRouter {
                 RokuEcpClient.controlTv(device, intent.action)
             }
             is CasaIntent.SetLightBrightness ->
-                "Entendí que quieres ajustar ${intent.targetName ?: "la luz"} al ${intent.percent}%. Falta enlazar el controlador compatible de iluminación."
+                CasaHomeAssistantClient.setBrightness(context, intent.targetName, intent.percent)
+            is CasaIntent.SetSmartHomePower ->
+                CasaHomeAssistantClient.setPower(context, intent.domain, intent.targetName, intent.enabled)
+            is CasaIntent.SetClimateTemperature ->
+                CasaHomeAssistantClient.setTemperature(context, intent.targetName, intent.celsius)
             is CasaIntent.BlockInternet ->
                 "Entendí que quieres bloquear Internet para ${intent.targetName}${intent.durationMillis?.let { " durante ${formatDuration(it)}" } ?: ""}. Falta integrar la API de administración de tu router; no he aplicado ningún bloqueo."
             is CasaIntent.RestoreInternet ->
