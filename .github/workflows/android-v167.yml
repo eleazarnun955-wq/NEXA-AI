@@ -1,11 +1,11 @@
-name: Build NEXA AI v167 - LABIOS NATURALES
+name: Build NEXA AI v167 - CASA INTELIGENTE
 concurrency:
   group: nexa-v167-build-${{ github.ref }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v167-natural-lips]
+    branches: [nexa-v167-casa-smart-home]
 jobs:
   build:
     runs-on: ubuntu-24.04
