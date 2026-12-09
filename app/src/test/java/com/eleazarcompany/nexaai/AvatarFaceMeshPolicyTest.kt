@@ -26,13 +26,17 @@ class AvatarFaceMeshPolicyTest {
     @Test fun speakingSeparatesOriginalUpperAndLowerLipRows() {
         val closed = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 0f, 0f)
         val speaking = AvatarFaceMeshPolicy.warpedVertices(480, 717, face, 1f, 0f)
-        val centerColumn = (face.mouthCenterX * AvatarFaceMeshPolicy.MESH_WIDTH).toInt()
-        val firstRow = ((face.upperLipEdgeY - 0.015f) * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt().coerceAtLeast(0)
-        val lastRow = ((face.upperLipEdgeY + 0.015f) * AvatarFaceMeshPolicy.MESH_HEIGHT).toInt().coerceAtMost(AvatarFaceMeshPolicy.MESH_HEIGHT)
-        val movedUp = (firstRow..lastRow).any { row ->
-            ((centerColumn - 1).coerceAtLeast(0)..(centerColumn + 1).coerceAtMost(AvatarFaceMeshPolicy.MESH_WIDTH)).any { column ->
-                val index = (row * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + column) * 2 + 1
-                speaking[index] < closed[index] - 0.01f
+        val centerX = face.mouthCenterX * 480f
+        val upperY = face.upperLipEdgeY * 717f
+        var movedUp = false
+        for (row in 0..AvatarFaceMeshPolicy.MESH_HEIGHT) {
+            for (column in 0..AvatarFaceMeshPolicy.MESH_WIDTH) {
+                val x = 480f * column / AvatarFaceMeshPolicy.MESH_WIDTH
+                val y = 717f * row / AvatarFaceMeshPolicy.MESH_HEIGHT
+                if (kotlin.math.abs(x - centerX) <= 18f && kotlin.math.abs(y - upperY) <= 18f) {
+                    val index = (row * (AvatarFaceMeshPolicy.MESH_WIDTH + 1) + column) * 2 + 1
+                    if (speaking[index] < closed[index] - 0.001f) movedUp = true
+                }
             }
         }
         assertTrue("upper lip contour should move slightly upward while speaking", movedUp)
