@@ -39,8 +39,8 @@ class AvatarLipSyncPolicyTest {
     fun maleAndFemalePortraitsHaveIndependentMouthCalibration() {
         val female = AvatarLipSyncPolicy.placement(AvatarGender.FEMALE)
         val male = AvatarLipSyncPolicy.placement(AvatarGender.MALE)
-        assertEquals(0.386f, female.centerY, 0.001f)
-        assertEquals(0.402f, male.centerY, 0.001f)
+        assertEquals(0.382f, female.centerY, 0.001f)
+        assertEquals(0.398f, male.centerY, 0.001f)
         assertEquals(0.505f, female.centerX, 0.001f)
         assertEquals(0.505f, male.centerX, 0.001f)
     }
