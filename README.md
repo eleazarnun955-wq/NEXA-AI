@@ -2,6 +2,19 @@
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
 
+## v160 — sincronización labial automática por puntos faciales
+
+- Paquete Android independiente: `com.eleazarcompany.nexaai.v160`
+- `versionCode`: `160`
+- `versionName`: `1.0.0-v160`
+- Rama: `nexa-v160-auto-lip-landmarks`
+- Base: rama v159; v159 permanece intacta.
+- ML Kit Face Detection con modelo incluido: detecta MOUTH_LEFT, MOUTH_RIGHT y MOUTH_BOTTOM en cada retrato, calcula centro, ancho e inclinación y adapta la animación.
+- Si no encuentra puntos fiables, conserva la calibración v159 como respaldo.
+- No modifica ni deforma las imágenes originales.
+- La comprobación visual en el teléfono sigue siendo necesaria.
+
+
 ## v155 — sincronización labial natural
 
 - Paquete Android independiente: `com.eleazarcompany.nexaai.v155`
