@@ -136,8 +136,7 @@ internal object AvatarFaceMeshPolicy {
         val mouthWidthPx = (face.mouthWidth * imageWidth).coerceAtLeast(1f)
         // Keep deformation proportional to the detected mouth, never to the whole portrait.
         // The previous 3%-of-image opening separated the lips by ~22 px and produced a dark oval.
-        val openingPx = minOf(mouthWidthPx * 0.12f, imageHeight * 0.010f) * opening
-        val jawBottom = (face.chinY * imageHeight).coerceAtLeast(lowerY + 1f)
+        val openingPx = minOf(mouthWidthPx * 0.10f, imageHeight * 0.008f) * opening
         var index = 0
         for (row in 0..MESH_HEIGHT) {
             val y = imageHeight * row / MESH_HEIGHT.toFloat()
@@ -162,8 +161,9 @@ internal object AvatarFaceMeshPolicy {
                 // A tiny lift at the corners gives E/I and conversational speech a living expression.
                 val cornerDistance = kotlin.math.abs(x - cx)
                 val cornerWeight = gaussian(cornerDistance - halfMouth * 0.82f, mouthWidthPx * 0.12f)
-                val smile = if (viseme == AvatarViseme.E || viseme == AvatarViseme.I) 0.012f else 0.004f
-                dy -= imageHeight * smile * opening * cornerWeight * mouthX
+                val smile = if (viseme == AvatarViseme.E || viseme == AvatarViseme.I) 0.008f else 0.002f
+                val cornerYWeight = gaussian(y - (upperY + lowerY) * 0.5f, imageHeight * 0.012f)
+                dy -= imageHeight * smile * opening * cornerWeight * mouthX * cornerYWeight
                 // A restrained jaw cue stays directly below the mouth; it cannot stretch the cheeks/chin.
                 val jawX = gaussian(x - cx, mouthWidthPx * 0.72f)
                 val jawY = gaussian(y - (lowerY + imageHeight * 0.026f), imageHeight * 0.030f)
