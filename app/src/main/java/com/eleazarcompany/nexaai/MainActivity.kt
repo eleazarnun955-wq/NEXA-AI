@@ -556,6 +556,12 @@ fun NexaApp() {
     var showGenderSetup by remember { mutableStateOf(!prefs.getBoolean("profileSetupComplete", false)) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var immersiveMenuExpanded by remember { mutableStateOf(false) }
+    var showCasaSettings by remember { mutableStateOf(false) }
+    var casaUrl by remember { mutableStateOf(CasaHomeAssistantSettings.load(context)?.baseUrl.orEmpty()) }
+    var casaToken by remember { mutableStateOf(CasaHomeAssistantSettings.load(context)?.token.orEmpty()) }
+    var casaStatus by remember { mutableStateOf("Control local de casa sin configurar.") }
+    var casaEntities by remember { mutableStateOf<List<String>>(emptyList()) }
+    var casaWorking by remember { mutableStateOf(false) }
     // Open directly in the immersive avatar view; the user can reveal chat with “Mostrar conversación”.
     var showConversationPanel by remember { mutableStateOf(false) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
@@ -890,6 +896,15 @@ fun NexaApp() {
                                 onClick = { immersiveMenuExpanded = false; showClearHistoryDialog = true }
                             )
                             DropdownMenuItem(
+                                text = { Text("Casa inteligente · Roku, luces y clima") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    showCasaSettings = true
+                                    casaUrl = CasaHomeAssistantSettings.load(context)?.baseUrl.orEmpty()
+                                    casaToken = CasaHomeAssistantSettings.load(context)?.token.orEmpty()
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Cambiar nombre o avatar") },
                                 onClick = {
                                     immersiveMenuExpanded = false
@@ -977,6 +992,91 @@ fun NexaApp() {
                     },
                     dismissButton = {
                         TextButton(onClick = { showClearHistoryDialog = false }) { Text("Cancelar") }
+                    }
+                )
+            }
+            if (showCasaSettings) {
+                AlertDialog(
+                    onDismissRequest = { if (!casaWorking) showCasaSettings = false },
+                    title = { Text("NEXA CASA · Control inteligente") },
+                    text = {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text("Conecta Home Assistant para controlar luces, enchufes y aire acondicionado. La dirección y el token se guardan cifrados en este teléfono.")
+                            OutlinedTextField(
+                                value = casaUrl,
+                                onValueChange = { casaUrl = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Dirección local de Home Assistant") },
+                                placeholder = { Text("http://homeassistant.local:8123") },
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = casaToken,
+                                onValueChange = { casaToken = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Token de acceso de larga duración") },
+                                placeholder = { Text("Pega aquí tu token") },
+                                singleLine = true,
+                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(
+                                    enabled = !casaWorking && casaUrl.isNotBlank() && casaToken.isNotBlank(),
+                                    onClick = {
+                                        runCatching { CasaHomeAssistantSettings.save(context, casaUrl, casaToken) }
+                                            .onSuccess {
+                                                casaStatus = "Configuración guardada cifrada. Probando conexión…"
+                                                casaWorking = true
+                                                coroutineScope.launch {
+                                                    casaStatus = CasaHomeAssistantClient.testConnection(context)
+                                                    casaWorking = false
+                                                }
+                                            }
+                                            .onFailure { casaStatus = it.message ?: "No se pudo guardar la configuración." }
+                                    }
+                                ) { Text("Guardar y probar") }
+                                TextButton(
+                                    enabled = !casaWorking,
+                                    onClick = {
+                                        casaWorking = true
+                                        coroutineScope.launch {
+                                            casaEntities = CasaHomeAssistantClient.listEntities(context)
+                                            casaStatus = if (casaEntities.isEmpty()) "No se encontraron entidades compatibles. Comprueba Home Assistant y vuelve a intentar."
+                                                else "Encontré ${casaEntities.size} dispositivos o entidades compatibles."
+                                            casaWorking = false
+                                        }
+                                    }
+                                ) { Text("Buscar dispositivos") }
+                            }
+                            Text(casaStatus, style = MaterialTheme.typography.bodySmall)
+                            if (casaEntities.isNotEmpty()) {
+                                Text("Dispositivos integrados", style = MaterialTheme.typography.titleSmall)
+                                casaEntities.take(40).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                                if (casaEntities.size > 40) Text("Se muestran los primeros 40.", style = MaterialTheme.typography.labelSmall)
+                            }
+                            Text(
+                                "Ejemplos: «enciende las luces», «apaga el enchufe de la sala», «pon el aire a 23 grados», «ajusta las luces al 40%». Para el inventario completo de Wi-Fi se necesita la lista de clientes del router.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showCasaSettings = false }) { Text("Cerrar") }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            enabled = !casaWorking,
+                            onClick = {
+                                CasaHomeAssistantSettings.clear(context)
+                                casaUrl = ""
+                                casaToken = ""
+                                casaEntities = emptyList()
+                                casaStatus = "Integración de Home Assistant desconectada."
+                            }
+                        ) { Text("Desconectar") }
                     }
                 )
             }
