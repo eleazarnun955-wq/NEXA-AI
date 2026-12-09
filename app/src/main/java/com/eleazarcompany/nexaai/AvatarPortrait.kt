@@ -22,6 +22,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,7 +79,15 @@ internal fun AvatarPortrait(
         ),
         label = "avatar-live-status-pulse"
     ).value
-    val mouth = AvatarLipSyncPolicy.placement(visual.gender)
+    val fallbackMouth = AvatarLipSyncPolicy.placement(visual.gender)
+    var detectedMouth by remember(portraitId) { mutableStateOf<DetectedLipPlacement?>(null) }
+    LaunchedEffect(portraitId) {
+        detectedMouth = if (portraitId != 0) {
+            withContext(Dispatchers.IO) { AvatarMouthLandmarkDetector.detect(context, portraitId) }
+        } else null
+    }
+    val mouth = detectedMouth?.placement ?: fallbackMouth
+    val mouthTilt = detectedMouth?.tiltDegrees ?: AvatarLipSyncPolicy.mouthTiltDegrees
     val portraitPainter = if (portraitId != 0) painterResource(id = portraitId) else null
     val statusLabel = when (visual.motionState) {
         AvatarMotionState.IDLE -> "En espera"
@@ -178,7 +192,7 @@ internal fun AvatarPortrait(
                         val left = cx - mouthWidth / 2f
                         val right = cx + mouthWidth / 2f
                         val pivot = androidx.compose.ui.geometry.Offset(cx, cy)
-                        rotate(degrees = AvatarLipSyncPolicy.mouthTiltDegrees, pivot = pivot) {
+                        rotate(degrees = mouthTilt, pivot = pivot) {
                             if (viseme == AvatarViseme.REST || viseme == AvatarViseme.CLOSED || openness < 0.08f) {
                                 val closed = androidx.compose.ui.graphics.Path().apply {
                                     moveTo(left, cy)
