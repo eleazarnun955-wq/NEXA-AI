@@ -6,6 +6,7 @@ import android.content.Context
 internal object CasaCommandRouter {
     suspend fun reply(context: Context, command: String): String? {
         return when (val intent = CasaCommandParser.parse(command)) {
+            CasaIntent.OpenRouterAdmin -> CasaRouterLocal.openAdmin(context)
             is CasaIntent.Unknown -> null
             CasaIntent.ListDevices -> {
                 val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
