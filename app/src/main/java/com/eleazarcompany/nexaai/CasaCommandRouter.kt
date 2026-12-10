@@ -18,13 +18,18 @@ internal object CasaCommandRouter {
                         (service.host?.let { " ($it)" } ?: "") +
                         (service.port?.let { ":$it" } ?: "")
                 }
-                val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" }
                 val gatewayInfo = runCatching { CasaRouterLocal.inspect(context) }.getOrNull()
+                val lanHosts = runCatching { CasaLanScanner.scan(context) }.getOrDefault(emptyList())
+                    .filter { it.address != gatewayInfo?.address }
+                val lanLines = lanHosts.map { host ->
+                    "• Equipo que respondió: ${host.address} (puertos TCP: ${host.openPorts.joinToString(", ")})"
+                }
+                val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" } + lanLines
                 val gatewayLine = gatewayInfo?.let {
                     "\nPuerta de enlace de tu Wi-Fi: ${it.address}" +
                         (it.adminUrl?.let { url -> "\nPanel web detectado: $url" } ?: "\nNo detecté una interfaz web en los puertos habituales.")
                 }.orEmpty()
-                val inventoryNote = "\nImportante: esta búsqueda encuentra Roku y servicios que se anuncian; no representa todos los celulares conectados. Para ver el inventario completo, revisa la lista de clientes DHCP/WLAN del módem."
+                val inventoryNote = "\nEl escaneo TCP es de solo lectura y muestra únicamente equipos que respondieron en puertos comunes; puede omitir celulares y otros aparatos. Para el inventario completo, revisa la lista de clientes DHCP/WLAN del módem."
                 if (lines.isEmpty()) {
                     "No encontré dispositivos anunciados ni entidades integradas en esta búsqueda. Eso no significa que la red esté vacía.$gatewayLine$inventoryNote"
                 } else {
