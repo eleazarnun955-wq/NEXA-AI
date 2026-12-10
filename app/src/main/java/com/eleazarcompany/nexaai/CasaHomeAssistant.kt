@@ -150,7 +150,6 @@ internal object CasaHomeAssistantClient {
     private fun findEntities(config: CasaHomeAssistantConfig, domain: String, target: String): List<String> {
         val (code, body) = request(config, "/api/states", "GET")
         if (code !in 200..299) return emptyList()
-        val wanted = normalize(target)
         val ids = mutableListOf<Pair<String, String>>()
         runCatching {
             val array = JSONArray(body)
@@ -162,9 +161,7 @@ internal object CasaHomeAssistantClient {
                 ids += id to friendly
             }
         }
-        if (wanted.isBlank() || wanted in setOf("todos", "todas", "todo", "toda")) return ids.map { it.first }
-        return ids.filter { (id, name) -> normalize(id).contains(wanted) || normalize(name).contains(wanted) }
-            .map { it.first }
+        return selectEntityIds(ids, target)
     }
 
     private fun postService(config: CasaHomeAssistantConfig, domain: String, service: String, payload: JSONObject): Int =
@@ -194,4 +191,17 @@ internal object CasaHomeAssistantClient {
     private fun normalize(value: String): String = java.text.Normalizer.normalize(
         value.lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD
     ).replace(Regex("\\p{Mn}+"), "").replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
+}
+
+
+/** Select all only for an explicit all-target; otherwise require one exact normalized match. */
+internal fun selectEntityIds(entities: List<Pair<String, String>>, target: String): List<String> {
+    val wanted = normalize(target)
+    if (wanted.isBlank() || wanted in setOf("todos", "todas", "todo", "toda", "todos los", "todas las")) {
+        return entities.map { it.first }
+    }
+    val matches = entities.filter { (id, name) ->
+        normalize(id) == wanted || (name.isNotBlank() && normalize(name) == wanted)
+    }
+    return matches.map { it.first }.distinct().takeIf { it.size == 1 }.orEmpty()
 }
