@@ -1,11 +1,11 @@
-name: Build NEXA AI v172 - BLOQUEO SEGURO
+name: Build NEXA AI v172 - ESCANEA MI WI-FI
 concurrency:
   group: nexa-v172-build-${{ github.ref }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v172-bloqueo-seguro-router]
+    branches: [nexa-v172-escanea-wifi]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,7 +32,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v172' versionCode='171' versionName='1.0.0-v172'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v172' versionCode='172' versionName='1.0.0-v172'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
