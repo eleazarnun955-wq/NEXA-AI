@@ -11,25 +11,22 @@ internal object CasaCommandRouter {
             CasaIntent.ListDevices -> {
                 val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
                 val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
-                val rokuLines = devices.map { "• Roku: ${it.displayName} (${it.host})" }
                 val homeAssistantLines = runCatching { CasaHomeAssistantClient.listEntities(context) }.getOrDefault(emptyList())
-                val serviceLines = services.map { service ->
-                    "• ${service.category}: ${service.name}" +
-                        (service.host?.let { " ($it)" } ?: "") +
-                        (service.port?.let { ":$it" } ?: "")
-                }
                 val gatewayInfo = runCatching { CasaRouterLocal.inspect(context) }.getOrNull()
                 val lanHosts = runCatching { CasaLanScanner.scan(context) }.getOrDefault(emptyList())
                     .filter { it.address != gatewayInfo?.address }
-                val lanLines = lanHosts.map { host ->
-                    "• Equipo que respondió: ${host.address} (puertos TCP: ${host.openPorts.joinToString(", ")})"
+                val inventory = CasaDeviceInventory.combine(devices, services, lanHosts)
+                val deviceLines = inventory.map { device ->
+                    "• ${device.name}" +
+                        (device.address?.let { " — $it" } ?: "") +
+                        if (device.details.isNotEmpty()) "\n  " + device.details.distinct().joinToString(" · ") else ""
                 }
-                val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" } + lanLines
+                val lines = deviceLines + homeAssistantLines.map { "• Home Assistant: $it" }
                 val gatewayLine = gatewayInfo?.let {
                     "\nPuerta de enlace de tu Wi-Fi: ${it.address}" +
                         (it.adminUrl?.let { url -> "\nPanel web detectado: $url" } ?: "\nNo detecté una interfaz web en los puertos habituales.")
                 }.orEmpty()
-                val inventoryNote = "\nEl escaneo TCP es de solo lectura y muestra únicamente equipos que respondieron en puertos comunes; puede omitir celulares y otros aparatos. Para el inventario completo, revisa la lista de clientes DHCP/WLAN del módem."
+                val inventoryNote = "\nEl inventario combina Roku, servicios anunciados por los equipos y respuestas TCP. Puede omitir celulares y aparatos que no anuncian servicios o bloquean sondeos. Android puede ocultar las MAC por privacidad; consulta la lista DHCP/WLAN del módem para confirmar nombre y MAC antes de bloquear."
                 if (lines.isEmpty()) {
                     "No encontré dispositivos anunciados ni entidades integradas en esta búsqueda. Eso no significa que la red esté vacía.$gatewayLine$inventoryNote"
                 } else {
