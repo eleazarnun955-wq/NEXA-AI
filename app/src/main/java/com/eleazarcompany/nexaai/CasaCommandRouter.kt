@@ -69,10 +69,14 @@ internal object CasaCommandRouter {
                 CasaHomeAssistantClient.setPower(context, intent.domain, intent.targetName, intent.enabled)
             is CasaIntent.SetClimateTemperature ->
                 CasaHomeAssistantClient.setTemperature(context, intent.targetName, intent.celsius)
-            is CasaIntent.BlockInternet ->
-                "Entendí que quieres bloquear Internet para ${intent.targetName}${intent.durationMillis?.let { " durante ${formatDuration(it)}" } ?: ""}. Falta integrar la API de administración de tu router; no he aplicado ningún bloqueo."
-            is CasaIntent.RestoreInternet ->
-                "Entendí que quieres restaurar Internet para ${intent.targetName}. Falta integrar la API de administración de tu router; no he cambiado la conexión."
+            is CasaIntent.BlockInternet -> {
+                val opened = CasaRouterLocal.openAdmin(context)
+                "Solicitud de bloqueo para «${intent.targetName}»${intent.durationMillis?.let { " durante ${formatDuration(it)}" } ?: ""}. $opened\n\nEn el panel del ZTE ZXHN F679L, busca la sección WLAN / Control de acceso o Lista negra (el nombre puede variar según el firmware). Identifica el equipo por su dirección MAC y agrega únicamente ese equipo a la lista de bloqueo. No uses Lista blanca ni cambies el modo global.\n\nIMPORTANTE: no bloquees el celular desde el que estás administrando el módem; podrías perder el acceso. NEXA no ha aplicado el bloqueo automáticamente."
+            }
+            is CasaIntent.RestoreInternet -> {
+                val opened = CasaRouterLocal.openAdmin(context)
+                "Solicitud para desbloquear «${intent.targetName}». $opened\n\nEn el ZTE, entra a WLAN / Control de acceso o Lista negra, localiza la dirección MAC exacta del equipo y elimina solo esa regla de bloqueo. No cambies a Lista blanca ni borres reglas de otros dispositivos. NEXA no ha modificado la configuración automáticamente."
+            }
         }
     }
 
