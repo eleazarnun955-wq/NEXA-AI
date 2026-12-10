@@ -38,3 +38,13 @@ NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplic
 - El botón ECP `VolumeMute` es una alternancia, no una orden absoluta de silenciar o quitar silencio.
 - Mientras NEXA no pueda consultar un estado fiable, no envía ese botón para evitar invertir accidentalmente el estado de audio.
 - El volumen arriba/abajo y play/pause conservan sus teclas ECP directas y se informan según el código HTTP recibido.
+
+
+## v171 — bloqueo/desbloqueo guiado y seguro del ZTE ZXHN F679L
+
+- Se agregan rutas de voz para solicitudes de bloquear y desbloquear un dispositivo. NEXA abre el panel local detectado del router y presenta instrucciones guiadas para localizar la regla WLAN/Control de acceso o lista negra.
+- El flujo es deliberadamente asistido: no se envían cambios HTTP no documentados ni se adivinan endpoints, credenciales o parámetros del firmware Megacable.
+- Para bloquear, el usuario debe verificar la dirección MAC exacta y añadir únicamente esa regla a la lista de bloqueo. Para desbloquear, debe retirar únicamente esa regla. No cambiar a lista blanca ni modificar el modo global.
+- Advertencia visible: no bloquear el teléfono desde el que se administra el módem, para evitar perder el acceso.
+- La ruta guiada no afirma que el bloqueo se haya aplicado; la confirmación depende del usuario en el panel del router.
+- La referencia pública disponible muestra el procedimiento de bloqueo para ZXHN F679L Megacable; el nombre exacto de los menús puede variar según la versión de firmware. La integración automática queda pendiente de una interfaz/API confirmada para el firmware del operador.
