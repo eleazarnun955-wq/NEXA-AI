@@ -196,12 +196,17 @@ internal object CasaHomeAssistantClient {
 
 /** Select all only for an explicit all-target; otherwise require one exact normalized match. */
 internal fun selectEntityIds(entities: List<Pair<String, String>>, target: String): List<String> {
-    val wanted = normalize(target)
+    val wanted = normalizeEntityTarget(target)
     if (wanted.isBlank() || wanted in setOf("todos", "todas", "todo", "toda", "todos los", "todas las")) {
         return entities.map { it.first }
     }
     val matches = entities.filter { (id, name) ->
-        normalize(id) == wanted || (name.isNotBlank() && normalize(name) == wanted)
+        normalizeEntityTarget(id) == wanted || (name.isNotBlank() && normalizeEntityTarget(name) == wanted)
     }
     return matches.map { it.first }.distinct().takeIf { it.size == 1 }.orEmpty()
 }
+
+private fun normalizeEntityTarget(value: String): String = java.text.Normalizer.normalize(
+    value.lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD
+).replace(Regex("\\p{Mn}+"), "").replace(Regex("[^a-z0-9 ]"), " ")
+    .replace(Regex("\\s+"), " ").trim()
