@@ -8,6 +8,7 @@ internal object CasaCommandParser {
     fun parse(input: String): CasaIntent {
         val q = normalize(input)
         if (q.isBlank()) return CasaIntent.Unknown(input)
+        if (listOf("abre la configuracion del modem", "abre configuracion del modem", "abre el panel del modem", "abre el modem", "entra al router", "abre el router", "configuracion del router", "panel del router", "administrar mi wifi").any(q::contains)) return CasaIntent.OpenRouterAdmin
         if (listOf("muestra los dispositivos", "muestrame los dispositivos", "que dispositivos estan conectados",
                 "cuales dispositivos estan conectados", "muestra los celulares conectados", "muestra celulares conectados",
                 "muestrame los celulares conectados", "lista los dispositivos conectados",
