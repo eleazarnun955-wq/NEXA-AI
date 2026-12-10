@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v171 - BLOQUEO SEGURO"
+        android:label="NEXA AI v172 - INVENTARIO DE RED"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
