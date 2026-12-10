@@ -15,6 +15,7 @@ class CasaCommandParserTest {
         assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("NEXA, qué aparatos están conectados"))
         assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("Yiya, muéstrame qué está conectado en mi Wi-Fi"))
         assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("qué equipos hay en la red"))
+        assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("NEXA, escanea mi Wi-Fi"))
     }
 
     @Test fun recognizesStreamingAppLaunchAndTitleSearch() {
