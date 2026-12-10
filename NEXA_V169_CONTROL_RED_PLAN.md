@@ -16,9 +16,12 @@ Parte de `nexa-v168-casa-integracion`; no modifica la rama ni el APK v168. Conse
 ## Hallazgo técnico
 El descubrimiento mDNS actual enumera servicios anunciados (por ejemplo Cast, AirPlay, impresoras y Matter); no es un inventario de todos los clientes Wi-Fi. Los manuales públicos de ZTE GPON muestran que las funciones y menús de administración varían por modelo/firmware. TR-069 es gestión del operador mediante ACS y no debe confundirse con una API local para bloquear clientes.
 
-## Implementación y seguridad
-- Próximo paso de código: detectar la puerta de enlace local y comprobar, sin modificar ajustes, qué interfaz de administración responde en la LAN.
-- Obtener clientes conectados solo mediante una interfaz/endpoint del router que se identifique y valide para el firmware exacto.
+## Implementación v169 y seguridad
+- Añadido `CasaRouterLocal`: detecta la puerta de enlace IPv4 predeterminada del teléfono y comprueba únicamente los puertos web habituales 80, 443, 8080 y 8443 con conexiones TCP de solo lectura.
+- Añadidos los comandos de voz «abre la configuración del módem» y «entra al router», además de los controles «Detectar módem» y «Abrir panel del módem» en NEXA CASA.
+- El acceso abre el navegador del teléfono; no inicia sesión, no intenta adivinar credenciales y no cambia parámetros del router.
+- Esta detección confirma únicamente la puerta de enlace y una posible interfaz web. No identifica por sí sola el firmware ni demuestra que exista API de inventario o bloqueo de clientes.
+- Próxima fase: obtener clientes conectados solo mediante una interfaz/endpoint del router que se identifique y valide para el firmware exacto.
 - No adivinar credenciales, no alterar TR-069, WAN, Wi-Fi ni firewall.
 - No bloquear el teléfono que ejecuta NEXA, el router ni infraestructura.
 - El bloqueo/restauración exige confirmación, persistencia de vencimiento y prueba primero con un dispositivo secundario.
