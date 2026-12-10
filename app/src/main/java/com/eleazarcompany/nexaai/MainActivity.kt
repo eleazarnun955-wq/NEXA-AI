@@ -1055,6 +1055,28 @@ fun NexaApp() {
                                         }
                                     }
                                 ) { Text("Buscar en la red") }
+                                TextButton(
+                                    enabled = !casaWorking,
+                                    onClick = {
+                                        casaWorking = true
+                                        coroutineScope.launch {
+                                            casaStatus = runCatching { CasaRouterLocal.status(context) }
+                                                .getOrElse { "No pude revisar el módem: ${it.localizedMessage ?: "error de red"}" }
+                                            casaWorking = false
+                                        }
+                                    }
+                                ) { Text("Detectar módem") }
+                                TextButton(
+                                    enabled = !casaWorking,
+                                    onClick = {
+                                        casaWorking = true
+                                        coroutineScope.launch {
+                                            casaStatus = runCatching { CasaRouterLocal.openAdmin(context) }
+                                                .getOrElse { "No pude abrir el panel del módem: ${it.localizedMessage ?: "error"}" }
+                                            casaWorking = false
+                                        }
+                                    }
+                                ) { Text("Abrir panel del módem") }
                             }
                             Text(casaStatus, style = MaterialTheme.typography.bodySmall)
                             if (casaEntities.isNotEmpty()) {
