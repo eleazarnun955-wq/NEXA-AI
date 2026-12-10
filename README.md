@@ -396,3 +396,8 @@ Identidad Android independiente: `com.eleazarcompany.nexaai.v156` (versionCode 1
 - Añade pruebas JVM para verificar que ambas coordenadas quedan en la región facial, además del mapeo ContentScale.Fit y la amplitud de audio.
 
 La compilación automatizada debe ejecutar las pruebas y verificar el identificador y versión del APK. La sincronización visual final aún requiere prueba física en Android; no se declara terminada hasta confirmar el movimiento sobre los labios en pantalla.
+
+
+## NEXA AI v172 — Escanea mi Wi-Fi
+
+The v172 branch adds a read-only, bounded local-network scan entry in the three-dot menu. It reports IP addresses and responsive common TCP ports only; it is not a complete router client inventory and does not block or unblock devices. Router administration remains a separate authenticated capability.
