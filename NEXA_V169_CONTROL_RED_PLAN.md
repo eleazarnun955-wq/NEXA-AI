@@ -7,6 +7,12 @@ Etiqueta visible: `NEXA AI v169 - CONTROL DE RED`.
 ## Base preservada
 Parte de `nexa-v168-casa-integracion`; no modifica la rama ni el APK v168. Conserva Roku ECP, Home Assistant opcional, descubrimiento mDNS/DNS-SD, avatares y funciones existentes.
 
+## Perfil confirmado del módem del usuario
+- Modelo confirmado: ZTE ZXHN F679L (Megacable).
+- Es un GPON ONT AC1200 de doble banda Wi-Fi 5, con cuatro puertos Gigabit Ethernet y gestión TR-069 según la ficha oficial de ZTE.
+- TR-069 confirma gestión por ACS del operador; no demuestra que exista una API local disponible para NEXA.
+- No se encontró documentación pública verificable del firmware específico de Megacable para este F679L que confirme rutas/endpoints de inventario o bloqueo. No reutilizar endpoints de F670/F680 ni credenciales de otros proveedores.
+
 ## Hallazgo técnico
 El descubrimiento mDNS actual enumera servicios anunciados (por ejemplo Cast, AirPlay, impresoras y Matter); no es un inventario de todos los clientes Wi-Fi. Los manuales públicos de ZTE GPON muestran que las funciones y menús de administración varían por modelo/firmware. TR-069 es gestión del operador mediante ACS y no debe confundirse con una API local para bloquear clientes.
 
