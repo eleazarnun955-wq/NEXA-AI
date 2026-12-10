@@ -12,7 +12,7 @@ internal object CasaCommandParser {
         if (listOf("muestra los dispositivos", "muestrame los dispositivos", "que dispositivos estan conectados",
                 "cuales dispositivos estan conectados", "muestra los celulares conectados", "muestra celulares conectados",
                 "muestrame los celulares conectados", "lista los dispositivos conectados",
-                "que aparatos estan conectados", "que esta conectado a mi wifi", "que esta conectado a mi wi fi", "que esta conectado en mi wifi", "que esta conectado en mi wi fi", "muestra que esta conectado", "muestrame que esta conectado", "muestra dispositivos wifi", "muestrame dispositivos wifi", "que equipos hay en la red", "lista equipos wifi", "escanea mi wifi", "escanea mi wi fi", "escanea la red", "busca equipos en mi red", "busca dispositivos en mi wifi").any(q::contains)
+                "que aparatos estan conectados", "que esta conectado a mi wifi", "que esta conectado a mi wi fi", "que esta conectado a mi wi-fi", "que esta conectado en mi wifi", "que esta conectado en mi wi fi", "muestra que esta conectado", "muestrame que esta conectado", "muestra dispositivos wifi", "muestrame dispositivos wifi", "que equipos hay en la red", "lista equipos wifi", "escanea mi wifi", "escanea mi wi fi", "escanea mi wi-fi", "escanea la red", "busca equipos en mi red", "busca dispositivos en mi wifi").any(q::contains)
         ) return CasaIntent.ListDevices
 
         val temperature = Regex("(?:pon|ajusta|configura|establece)\\s+(?:el\\s+)?(?:aire|clima|temperatura)(?:\\s+de\\s+[^0-9]+)?\\s+(?:a\\s+)?(\\d{2}(?:[.,]\\d)?)\\s*(?:grados?|°?c)?").find(q)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
