@@ -11,11 +11,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v168"
+        applicationId = "com.eleazarcompany.nexaai.v169"
         minSdk = 26
         targetSdk = 35
-        versionCode = 168
-        versionName = "1.0.0-v168"
+        versionCode = 169
+        versionName = "1.0.0-v169"
     }
 
     compileOptions {
@@ -41,7 +41,6 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.3.1")
     implementation("androidx.compose.material:material-icons-extended:1.7.6")
     implementation("androidx.navigation:navigation-compose:2.8.5")
-    // Bundled on-device face model; avatar landmark detection works offline.
     implementation("com.google.mlkit:face-detection:16.1.7")
     debugImplementation("androidx.compose.ui:ui-tooling:1.7.6")
 }
