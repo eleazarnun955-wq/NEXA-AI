@@ -48,3 +48,11 @@ NEXA CASA es una rama funcional dentro del mismo asistente, no una segunda aplic
 - Advertencia visible: no bloquear el teléfono desde el que se administra el módem, para evitar perder el acceso.
 - La ruta guiada no afirma que el bloqueo se haya aplicado; la confirmación depende del usuario en el panel del router.
 - La referencia pública disponible muestra el procedimiento de bloqueo para ZXHN F679L Megacable; el nombre exacto de los menús puede variar según la versión de firmware. La integración automática queda pendiente de una interfaz/API confirmada para el firmware del operador.
+
+
+## v172 — inventario local consolidado
+
+- Consolida por dirección IP los hallazgos de Roku ECP, DNS-SD/mDNS y sondeo TCP de solo lectura, evitando repetir el mismo equipo en varias líneas.
+- Muestra nombre anunciado, IP y tipo de servicio/puertos detectados cuando están disponibles.
+- No inventa nombres ni direcciones MAC. Android limita el acceso general a MAC; para confirmar MAC y el inventario completo se debe consultar la tabla DHCP/WLAN del ZTE.
+- El escaneo sigue acotado y de solo lectura. El bloqueo de v171 permanece guiado y exige que el usuario confirme la MAC en el panel del router.
