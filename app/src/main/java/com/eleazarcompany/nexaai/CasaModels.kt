@@ -29,6 +29,7 @@ internal enum class CasaTvAction { VOLUME_UP, VOLUME_DOWN, MUTE, UNMUTE, PLAY, P
 internal data class CasaAccessBlockRequest(val deviceId: String, val durationMillis: Long? = null)
 
 internal sealed interface CasaIntent {
+    data object OpenRouterAdmin : CasaIntent
     data object ListDevices : CasaIntent
     data class OpenStreamingApp(val appName: String, val targetName: String? = null) : CasaIntent
     data class SearchAndPlay(val title: String, val appName: String = "Netflix", val targetName: String? = null) : CasaIntent
