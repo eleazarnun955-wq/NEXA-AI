@@ -55,7 +55,8 @@ internal object CasaLanScanner {
     internal fun candidateAddresses(linkAddress: LinkAddress): List<String> {
         val ip = linkAddress.address as? Inet4Address ?: return emptyList()
         val host = ipv4ToLong(ip.hostAddress ?: return emptyList())
-        val prefix = linkAddress.prefixLength\n        if (prefix !in 1..30) return emptyList()
+        val prefix = linkAddress.prefixLength
+        if (prefix !in 1..30) return emptyList()
         val mask = (0xffffffffL shl (32 - prefix)) and 0xffffffffL
         val network = host and mask
         val broadcast = network or (mask xor 0xffffffffL)
