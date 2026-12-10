@@ -5,6 +5,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CasaCommandParserTest {
+    @Test fun recognizesLocalModemAdminRequests() {
+        assertEquals(CasaIntent.OpenRouterAdmin, CasaCommandParser.parse("NEXA, abre la configuración del módem"))
+        assertEquals(CasaIntent.OpenRouterAdmin, CasaCommandParser.parse("entra al router"))
+    }
+
     @Test fun recognizesDeviceInventoryRequests() {
         assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("Hey Yiya, muéstrame los celulares conectados"))
         assertEquals(CasaIntent.ListDevices, CasaCommandParser.parse("NEXA, qué aparatos están conectados"))
