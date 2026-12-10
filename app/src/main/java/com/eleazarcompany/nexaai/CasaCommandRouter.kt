@@ -21,14 +21,14 @@ internal object CasaCommandRouter {
                 val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" }
                 val gatewayInfo = runCatching { CasaRouterLocal.inspect(context) }.getOrNull()
                 val gatewayLine = gatewayInfo?.let {
-                    "\\nPuerta de enlace de tu Wi-Fi: ${it.address}" +
-                        (it.adminUrl?.let { url -> "\\nPanel web detectado: $url" } ?: "\\nNo detecté una interfaz web en los puertos habituales.")
+                    "\nPuerta de enlace de tu Wi-Fi: ${it.address}" +
+                        (it.adminUrl?.let { url -> "\nPanel web detectado: $url" } ?: "\nNo detecté una interfaz web en los puertos habituales.")
                 }.orEmpty()
-                val inventoryNote = "\\nImportante: esta búsqueda encuentra Roku y servicios que se anuncian; no representa todos los celulares conectados. Para ver el inventario completo, revisa la lista de clientes DHCP/WLAN del módem."
+                val inventoryNote = "\nImportante: esta búsqueda encuentra Roku y servicios que se anuncian; no representa todos los celulares conectados. Para ver el inventario completo, revisa la lista de clientes DHCP/WLAN del módem."
                 if (lines.isEmpty()) {
                     "No encontré dispositivos anunciados ni entidades integradas en esta búsqueda. Eso no significa que la red esté vacía.$gatewayLine$inventoryNote"
                 } else {
-                    "Esto es lo que NEXA detectó anunciándose en la red local:\\n" + lines.joinToString("\\n") +
+                    "Esto es lo que NEXA detectó anunciándose en la red local:\n" + lines.joinToString("\n") +
                         gatewayLine + inventoryNote
                 }
             }
