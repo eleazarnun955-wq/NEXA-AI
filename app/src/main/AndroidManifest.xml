@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v168 - CASA INTELIGENTE"
+        android:label="NEXA AI v169 - CONTROL DE RED"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
