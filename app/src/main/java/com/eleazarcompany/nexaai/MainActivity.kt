@@ -905,6 +905,28 @@ fun NexaApp() {
                                 }
                             )
                             DropdownMenuItem(
+                                text = { Text("Escanea mi Wi-Fi · dispositivos detectados") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    showCasaSettings = true
+                                    casaUrl = CasaHomeAssistantSettings.load(context)?.baseUrl.orEmpty()
+                                    casaToken = CasaHomeAssistantSettings.load(context)?.token.orEmpty()
+                                    casaStatus = "Escaneando la red local…"
+                                    casaWorking = true
+                                    coroutineScope.launch {
+                                        val hosts = runCatching { CasaLanScanner.scan(context) }.getOrDefault(emptyList())
+                                        casaEntities = hosts.map { host ->
+                                            "Equipo ${host.address} · puertos ${host.openPorts.joinToString(", ")}"
+                                        }
+                                        casaStatus = if (hosts.isEmpty())
+                                            "No encontré equipos que respondieran en los puertos revisados. Esto no significa que no haya celulares conectados: muchos no responden a sondeos."
+                                        else
+                                            "NEXA detectó ${hosts.size} equipos que respondieron. El escaneo es parcial y no obtiene nombres ni direcciones MAC."
+                                        casaWorking = false
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Cambiar nombre o avatar") },
                                 onClick = {
                                     immersiveMenuExpanded = false
@@ -1043,6 +1065,23 @@ fun NexaApp() {
                                     onClick = {
                                         casaWorking = true
                                         coroutineScope.launch {
+                                            val hosts = runCatching { CasaLanScanner.scan(context) }.getOrDefault(emptyList())
+                                            casaEntities = hosts.map { host ->
+                                                "Equipo ${host.address} · puertos ${host.openPorts.joinToString(", ")}"
+                                            }
+                                            casaStatus = if (hosts.isEmpty())
+                                                "No encontré equipos que respondieran en los puertos revisados. Los celulares pueden estar conectados y no responder."
+                                            else
+                                                "NEXA detectó ${hosts.size} equipos. Escaneo parcial: no obtiene nombres ni MAC."
+                                            casaWorking = false
+                                        }
+                                    }
+                                ) { Text("Escanear dispositivos Wi-Fi") }
+                                TextButton(
+                                    enabled = !casaWorking,
+                                    onClick = {
+                                        casaWorking = true
+                                        coroutineScope.launch {
                                             val roku = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
                                             val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
                                             val integrated = runCatching { CasaHomeAssistantClient.listEntities(context) }.getOrDefault(emptyList())
@@ -1080,12 +1119,12 @@ fun NexaApp() {
                             }
                             Text(casaStatus, style = MaterialTheme.typography.bodySmall)
                             if (casaEntities.isNotEmpty()) {
-                                Text("Dispositivos integrados", style = MaterialTheme.typography.titleSmall)
+                                Text("Dispositivos detectados en la red", style = MaterialTheme.typography.titleSmall)
                                 casaEntities.take(40).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                                 if (casaEntities.size > 40) Text("Se muestran los primeros 40.", style = MaterialTheme.typography.labelSmall)
                             }
                             Text(
-                                "Ejemplos: «enciende las luces», «apaga el enchufe de la sala», «pon el aire a 23 grados», «ajusta las luces al 40%». Para el inventario completo de Wi-Fi se necesita la lista de clientes del router.",
+                                "El escaneo local solo muestra equipos que responden a puertos de red comunes; puede omitir celulares. Para ver todos los clientes y bloquear o desbloquear uno, el módem debe permitir acceso autenticado a su panel. NEXA no simula bloqueos ni desconecta equipos sin autorización.",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
