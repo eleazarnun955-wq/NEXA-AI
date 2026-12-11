@@ -130,7 +130,7 @@ internal object CasaBridgeClient {
     ): String = withContext(Dispatchers.IO) {
         val config = CasaBridgeSettings.load(context)
             ?: return@withContext "Primero conecta el puente NEXA CASA de Windows."
-        if (!ip.matches(Regex("""(?:\\d{1,3}\\.){3}\\d{1,3}""")))
+        if (!ip.matches(Regex("""(?:\d{1,3}\.){3}\d{1,3}""")))
             return@withContext "La dirección IP del televisor no es válida."
         if (value.any { !it.isLetterOrDigit() })
             return@withContext "La orden contiene caracteres no permitidos."
