@@ -58,7 +58,7 @@ internal object NitroManualKnowledge {
                                 .trim()
                                 .ifBlank { entry.name.substringAfterLast('/') }
                             val breadcrumb = document.select(".breadcrumbs").text()
-                            val main = document.selectFirst("div.main") ?: document.body() ?: continue
+                            val main = document.selectFirst("div.main") ?: document.body() ?: return@forEachIndexed
                             main.select("script,style,nav,footer,.breadcrumbs").remove()
                             val imageNotes = main.select("img[alt]").eachAttr("alt").joinToString(" ")
                             val extractedBody = (main.text() + " " + imageNotes)
