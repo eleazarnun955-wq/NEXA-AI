@@ -572,6 +572,11 @@ fun NexaApp() {
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
     var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice", false)) }
     var responseMode by remember { mutableStateOf(prefs.getString("responseMode", "BOTH") ?: "BOTH") }
+    var personalityMode by remember { mutableStateOf(prefs.getString("personalityMode", "EDUCADO") ?: "EDUCADO") }
+    var personalityModeDraft by remember { mutableStateOf(personalityMode) }
+    var customPersonality by remember { mutableStateOf(prefs.getString("customPersonality", "") ?: "") }
+    var customPersonalityDraft by remember { mutableStateOf(customPersonality) }
+    var showPersonalityDialog by remember { mutableStateOf(false) }
     var showUserMessages by remember { mutableStateOf(prefs.getBoolean("showUserMessages", true)) }
     var wakeListening by remember { mutableStateOf(prefs.getBoolean("wakeListening", false)) }
     var wakeStatus by remember { mutableStateOf(if (wakeListening) "Comprobando escucha…" else "Escucha apagada") }
@@ -784,6 +789,7 @@ fun NexaApp() {
             keyboardController?.hide()
             focusManager.clearFocus()
             showConversationPanel = false
+            val resolvedPersonalityMode = ResponsePersonalityPolicy.resolve(personalityMode, question)
             val casaReply = try { CasaCommandRouter.reply(context, question) } catch (error: Exception) { "No pude comunicarme con los dispositivos de casa: ${error.localizedMessage ?: "error de red"}." }
             busy = false
             val deviceActionReply = casaReply ?: AndroidActionRouter.execute(context, question)
@@ -815,8 +821,9 @@ fun NexaApp() {
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
             val medicalSafetyReply = MedicalSafetyTriage.reply(question)
-            val instantReply = medicalSafetyReply ?: deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
+            val instantReplyRaw = medicalSafetyReply ?: deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
                 knowledgeReply.takeIf { !aiReady }
+            val instantReply = instantReplyRaw?.let { ResponsePersonalityPolicy.apply(it, resolvedPersonalityMode) }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
                 if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = instantReply; speech.speak(instantReply, TextToSpeech.QUEUE_FLUSH, null, "nexa-instant-reply") }
@@ -852,20 +859,23 @@ fun NexaApp() {
                     evidenceSection = evidenceSection,
                     personalMemorySection = personalMemorySection,
                     taughtKnowledgeSection = taughtKnowledgeSection,
-                    personaInstruction = "${avatarRole.instruction} Estilo de voz y trato: ${avatarRole.voiceStyle}."
+                    personaInstruction = "${avatarRole.instruction} Estilo de voz y trato: ${avatarRole.voiceStyle}. ${ResponsePersonalityPolicy.promptInstruction(resolvedPersonalityMode, customPersonality)}"
                 )
                 localAi.send(
                     modelPrompt,
-                    update = { liveResponse = if (LocalAnswerSanitizer.isInternalFailure(it)) "" else it },
+                    update = { liveResponse = if (LocalAnswerSanitizer.isInternalFailure(it)) "" else ResponsePersonalityPolicy.apply(it, resolvedPersonalityMode) },
                     complete = { answer ->
-                        val clean = LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply.orEmpty())
+                        val clean = ResponsePersonalityPolicy.apply(
+                            LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply.orEmpty()),
+                            resolvedPersonalityMode
+                        )
                         messages = messages + "$assistantDisplayName: $clean"
                         busy = false
                         liveResponse = ""
                         if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = clean; speech.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "nexa-model-reply") }
                     },
                     failed = { error ->
-                        val reply = LocalAnswerSanitizer.friendlyFailure(error)
+                        val reply = ResponsePersonalityPolicy.apply(LocalAnswerSanitizer.friendlyFailure(error), resolvedPersonalityMode)
                         messages = messages + "$assistantDisplayName: $reply"
                         busy = false
                         liveResponse = ""
@@ -873,7 +883,10 @@ fun NexaApp() {
                     }
                 )
             } else {
-                val fallback = "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional»."
+                val fallback = ResponsePersonalityPolicy.apply(
+                    "Para responder preguntas abiertas y conversar contigo necesito que instales primero el cerebro local. Pulsa «Instalar cerebro conversacional».",
+                    resolvedPersonalityMode
+                )
                 messages = messages + "$assistantDisplayName: $fallback"
                 if (ResponseModePolicy.shouldSpeak(responseMode, voiceEnabled) && speechReady) { avatarSpeechText = fallback; speech.speak(fallback, TextToSpeech.QUEUE_FLUSH, null, "nexa-local-fallback") }
             }
@@ -882,6 +895,58 @@ fun NexaApp() {
     }
 
     MaterialTheme {
+        if (showPersonalityDialog) {
+            AlertDialog(
+                onDismissRequest = { showPersonalityDialog = false },
+                title = { Text("Personalidad de NEXA") },
+                text = {
+                    Column(
+                        modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text("Elige cómo quieres que NEXA se exprese. Su conocimiento y sus funciones permanecen iguales.")
+                        ResponsePersonalityPolicy.modes.forEach { (key, label) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = personalityModeDraft == key,
+                                    onClick = { personalityModeDraft = key }
+                                )
+                                Text(label)
+                            }
+                        }
+                        if (personalityModeDraft == "CUSTOM") {
+                            OutlinedTextField(
+                                value = customPersonalityDraft,
+                                onValueChange = { customPersonalityDraft = it.take(400) },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Describe la personalidad") },
+                                placeholder = { Text("Ej. como un amigo bromista, directo y muy paciente…") },
+                                minLines = 3,
+                                maxLines = 5
+                            )
+                            Text("Máximo 400 caracteres. Se aplicará al estilo, no cambiará las respuestas ni las acciones.", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        personalityMode = personalityModeDraft
+                        customPersonality = customPersonalityDraft.trim()
+                        prefs.edit()
+                            .putString("personalityMode", personalityMode)
+                            .putString("customPersonality", customPersonality)
+                            .apply()
+                        showPersonalityDialog = false
+                    }) { Text("Guardar modo") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showPersonalityDialog = false }) { Text("Cancelar") }
+                }
+            )
+        }
         Scaffold(
             topBar = {
                 Row(
@@ -944,6 +1009,15 @@ fun NexaApp() {
                                 "Cómo responde NEXA",
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                 style = MaterialTheme.typography.labelLarge
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Modo de respuesta · ${ResponsePersonalityPolicy.label(personalityMode)}") },
+                                onClick = {
+                                    immersiveMenuExpanded = false
+                                    personalityModeDraft = personalityMode
+                                    customPersonalityDraft = customPersonality
+                                    showPersonalityDialog = true
+                                }
                             )
                             DropdownMenuItem(
                                 text = { Text(if (responseMode == "VOICE") "✓ Solo hablar" else "Solo hablar") },
