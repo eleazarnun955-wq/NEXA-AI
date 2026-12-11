@@ -5,6 +5,8 @@ on:
     branches: [nexa-v173-home-assistant-laptop-preflight]
     paths:
       - 'tools/Check-NexaHomeAssistantHost.ps1'
+      - 'NEXA-HOME-ASSISTANT-CHECK.bat'
+      - 'docs/NEXA-HOME-ASSISTANT-CHECK-README.md'
       - '.github/workflows/home-assistant-preflight.yml'
 jobs:
   validate:
