@@ -1,3 +1,20 @@
+## v175 — personalidades y modo Camaleón
+
+- Paquete Android independiente: `com.eleazarcompany.nexaai.v175`
+- `versionCode`: `175`
+- `versionName`: `1.0.0-v175`
+- Rama: `nexa-v175-personality-modes`
+- Base: `nexa-v174-windows-bridge`; v174 permanece intacta.
+- Añade modos Cholo, Grosero, Educado, Intelectual, Sabio, Divertido, Profesional, Personalizado y Camaleón en el menú de tres puntos.
+- Camaleón adapta el registro a señales lingüísticas del mensaje actual; no intenta inferir identidad ni atributos personales.
+- El estilo se aplica tanto a respuestas instantáneas de herramientas/conocimiento como al prompt del cerebro local y a la salida de voz.
+- El modo y la personalidad personalizada se guardan localmente en el perfil de NEXA.
+- La personalidad no altera el contenido factual, las listas de dispositivos, las cifras, los resultados de acciones ni las advertencias de seguridad.
+- Se agregan pruebas unitarias para selección de modo, detección Camaleón y preservación del contenido.
+- La compilación y la verificación del APK se ejecutan mediante GitHub Actions; la prueba física en el teléfono sigue siendo necesaria.
+
+---
+
 # NEXA AI (ELEAZAR COMPANY)
 
 **Inteligencia sin fronteras. Un universo de conocimiento.**
