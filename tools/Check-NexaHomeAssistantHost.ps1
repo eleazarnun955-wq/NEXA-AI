@@ -52,13 +52,13 @@ foreach ($port in @(8787, 8123)) {
     }
     if ($listeners.Count -gt 0) {
         $owners = ($listeners | ForEach-Object { "PID $($_.OwningProcess)" }) -join ", "
-        Write-Host "Puerto \${port}: EN USO ($owners)"
+        Write-Host ("Puerto " + $port + ": EN USO (" + $owners + ")")
     } else {
         $netstatMatch = netstat -ano 2>$null | Select-String -Pattern "^\s*TCP\s+\S+:$port\s+\S+\s+LISTENING\s+(\d+)"
         if ($netstatMatch) {
-            Write-Host "Puerto \${port}: EN USO (netstat)"
+            Write-Host ("Puerto " + $port + ": EN USO (netstat)")
         } else {
-            Write-Host "Puerto \${port}: sin escucha detectada"
+            Write-Host ("Puerto " + $port + ": sin escucha detectada")
         }
     }
 }
