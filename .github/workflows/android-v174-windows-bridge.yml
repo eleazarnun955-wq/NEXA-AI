@@ -1,11 +1,11 @@
 name: Build NEXA AI v174 - PUENTE WINDOWS
 concurrency:
-  group: nexa-v174-casa-lan-build-${{ github.ref }}
+  group: nexa-v174-windows-bridge-build-${{ github.ref }}
   cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v174-casa-lan-direct]
+    branches: [nexa-v174-windows-bridge]
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -32,13 +32,13 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -x "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v174' versionCode='173' versionName='1.0.0-v174'"
-          echo "$BADGING" | grep -F "application-label:'NEXA AI v174 - CASA LAN'"
+          echo "$BADGING" | grep -F "package: name='com.eleazarcompany.nexaai.v174' versionCode='174' versionName='1.0.0-v174'"
+          echo "$BADGING" | grep -F "application-label:'NEXA AI v174 - PUENTE WINDOWS'"
           sha256sum "$APK"
           ls -lh "$APK"
       - uses: actions/upload-artifact@v4
         with:
-          name: NEXA-AI-v174-CASA-LAN.apk
+          name: NEXA-AI-v174-PUENTE-WINDOWS.apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
