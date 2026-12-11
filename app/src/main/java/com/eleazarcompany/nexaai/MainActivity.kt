@@ -1041,6 +1041,7 @@ fun NexaApp() {
                                 placeholder = { Text("http://192.168.1.5:8766") },
                                 singleLine = true
                             )
+                            Text("En Windows abre C:\\Program Files\\NEXA CASA\\nexa-casa.ini y copia el valor que aparece después de token=. La laptop y el teléfono deben estar conectados a la misma Wi-Fi.", style = MaterialTheme.typography.bodySmall)
                             OutlinedTextField(
                                 value = bridgeToken,
                                 onValueChange = { bridgeToken = it },
