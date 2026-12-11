@@ -42,8 +42,7 @@ var
   Token, F: String;
 begin
   if CurStep = ssPostInstall then begin
-    Token := GetMD5String(CreateGuidString + CreateGuidString + GetDateTimeString('yyyymmddhhnnss', '-', ':'));
-    Token := Token + GetMD5String(CreateGuidString + CreateGuidString);
+    Token := CreateGuidString + CreateGuidString;
     F := ExpandConstant('{app}\nexa-casa.ini');
     SaveStringToFile(F, 'token=' + Token + #13#10, False);
   end;
