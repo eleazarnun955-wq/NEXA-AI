@@ -545,7 +545,13 @@ fun NexaApp() {
                 knowledgeStatus = "Integrando el manual en el cerebro local…"
                 coroutineScope.launch {
                     runCatching {
-                        withContext(Dispatchers.IO) { NitroManualKnowledge.import(context, uri) }
+                        withContext(Dispatchers.IO) {
+                            NitroManualKnowledge.import(context, uri) { current, total ->
+                                Handler(Looper.getMainLooper()).post {
+                                    knowledgeStatus = "Integrando manual en el cerebro local: $current de $total páginas…"
+                                }
+                            }
+                        }
                     }.onSuccess { count ->
                         knowledgeStatus = "Cerebro local ampliado: $count páginas del manual Dodge Nitro integradas. NEXA las buscará automáticamente al responder preguntas relacionadas."
                     }.onFailure { error ->
