@@ -529,7 +529,7 @@ fun NexaApp() {
             parseKnowledgePack(prefs.getString("knowledgePack", "") ?: "")
         }.getOrDefault(emptyList()))
     }
-    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas") }
+    var knowledgeStatus by remember { mutableStateOf("Biblioteca local: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + customKnowledge.size + LocalLearningStore(prefs).readKnowledge().size} fichas" + if (NitroManualKnowledge.isImported(context)) " · Manual Dodge Nitro integrado" else "") }
     val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + medicalKnowledgeV124 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -873,7 +873,10 @@ fun NexaApp() {
                 val evidenceSection = if (localEvidence.isBlank()) {
                     "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
                 } else {
-                    "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\n$localEvidence"
+                    val translationGuidance = if (nitroMatches.isNotEmpty()) {
+                        "Parte de la evidencia procede del manual de servicio del Dodge Nitro 2007 2WD V6 3.7L y está escrita originalmente en inglés. Explícala y tradúcela al español de México de forma fiel; conserva intactos los códigos DTC, números de parte, valores, unidades, pares de apriete y nombres de conectores. No inventes valores ni conviertas unidades si el manual no lo indica. Si una instrucción o diagrama no aparece en el fragmento, dilo claramente.\n"
+                    } else ""
+                    translationGuidance + "Fichas de conocimiento local que pueden ayudar (úsalas como evidencia, no inventes detalles que no contienen):\n$localEvidence"
                 }
                 val relevantPersonalMemories = LocalMemoryStore(prefs).relevantMemories(contextualQuestion, limit = 4)
                 val personalMemorySection = if (relevantPersonalMemories.isEmpty()) "" else
