@@ -44,6 +44,8 @@ class CasaCommandParserTest {
     @Test fun recognizesLightPowerAndBrightness() {
         assertEquals(CasaIntent.SetSmartHomePower("todos", "light", false), CasaCommandParser.parse("apaga todos los focos"))
         assertEquals(CasaIntent.SetLightBrightness(null, 30), CasaCommandParser.parse("baja la intensidad de las luces al 30 por ciento"))
+        assertEquals(CasaIntent.SetSmartHomePower("todos", "light", true), CasaCommandParser.parse("enciende todas las luces"))
+        assertEquals(CasaIntent.SetSmartHomePower("sala", "light", false), CasaCommandParser.parse("apaga las luces de la sala"))
     }
 
     @Test fun recognizesSmartHomePlugAndClimateCommands() {
