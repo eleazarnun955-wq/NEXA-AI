@@ -20,7 +20,7 @@ jobs:
           gradle-version: 8.13
       - name: Run all existing JVM unit tests
         run: gradle --no-daemon testDebugUnitTest
-      - name: Confirm this is a documentation-only preflight, not an APK release
+      - name: Confirm v172 identity is unchanged and no v173 APK is released
         shell: bash
         run: |
           set -euo pipefail
