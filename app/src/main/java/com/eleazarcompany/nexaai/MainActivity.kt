@@ -864,7 +864,7 @@ fun NexaApp() {
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
-            val medicalSafetyReply = MedicalSafetyTriage.reply(question)
+            val medicalSafetyReply = if (detectedDomain == DomainContextRouter.Domain.MEDICAL) MedicalSafetyTriage.reply(question) else null
             val manualTranslationUnavailable = if (nitroMatches.isNotEmpty()) {
                 if (!aiReady) "Encontré la información correspondiente en el manual del Dodge Nitro dentro de mi cerebro local. Para traducirla y explicártela fielmente en español necesito que esté instalado y cargado el modelo conversacional local."
                 else "Encontré información del manual local, pero no pude traducirla correctamente en este intento. Inténtalo de nuevo."
