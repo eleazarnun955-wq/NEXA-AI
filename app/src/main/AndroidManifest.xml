@@ -15,7 +15,7 @@
         </intent>
     </queries>
     <application
-        android:label="NEXA AI v175 - PERSONALIDADES"
+        android:label="NEXA AI v176 - PERSONALIDADES"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="true"
         android:usesCleartextTraffic="true">
