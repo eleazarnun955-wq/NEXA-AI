@@ -41,14 +41,26 @@ internal object CasaCommandRouter {
             }
             is CasaIntent.OpenStreamingApp -> {
                 val device = selectRoku(context, intent.targetName)
-                    ?: return "No pude identificar un Roku único para esa orden. Si tienes varios, indica cuál televisor quieres controlar."
-                RokuEcpClient.launchApp(device, intent.appName)
+                if (device != null) RokuEcpClient.launchApp(device, intent.appName)
+                else {
+                    val bridge = selectBridgeRoku(context, intent.targetName)
+                        ?: return "No pude identificar un Roku único ni desde el teléfono ni desde la laptop."
+                    val app = bridgeAppName(intent.appName)
+                        ?: return "El puente Windows todavía no tiene un comando configurado para esa aplicación."
+                    CasaBridgeClient.rokuLaunch(context, bridge.ip, app)
+                }
             }
             is CasaIntent.SearchAndPlay -> {
                 val device = selectRoku(context, intent.targetName)
-                    ?: return "No pude identificar un Roku único para esa orden. Indica cuál televisor quieres controlar."
-                val opened = RokuEcpClient.launchApp(device, intent.appName)
-                if (opened.startsWith("Abrí ")) "$opened Ahora busca «${intent.title}» dentro de la aplicación; la búsqueda y reproducción automáticas dependen de lo que permita esa app."
+                val opened = if (device != null) RokuEcpClient.launchApp(device, intent.appName)
+                else {
+                    val bridge = selectBridgeRoku(context, intent.targetName)
+                        ?: return "No pude identificar un Roku único ni desde el teléfono ni desde la laptop."
+                    val app = bridgeAppName(intent.appName)
+                        ?: return "El puente Windows todavía no tiene un comando configurado para esa aplicación."
+                    CasaBridgeClient.rokuLaunch(context, bridge.ip, app)
+                }
+                if (opened.startsWith("Abrí ") || opened.startsWith("Solicité abrir ")) "$opened Ahora busca «${intent.title}» dentro de la aplicación; la búsqueda y reproducción automáticas dependen de lo que permita esa app."
                 else opened
             }
             is CasaIntent.SetDevicePower -> {
@@ -62,8 +74,18 @@ internal object CasaCommandRouter {
             }
             is CasaIntent.ControlTv -> {
                 val device = selectRoku(context, intent.targetName)
-                    ?: return "No pude identificar un televisor Roku único para controlar."
-                RokuEcpClient.controlTv(device, intent.action)
+                if (device != null) RokuEcpClient.controlTv(device, intent.action)
+                else {
+                    val bridge = selectBridgeRoku(context, intent.targetName)
+                        ?: return "No pude identificar un televisor Roku único ni desde el teléfono ni desde la laptop."
+                    val key = when (intent.action) {
+                        CasaTvAction.VOLUME_UP -> "VolumeUp"
+                        CasaTvAction.VOLUME_DOWN -> "VolumeDown"
+                        CasaTvAction.MUTE, CasaTvAction.UNMUTE -> "VolumeMute"
+                        CasaTvAction.PLAY, CasaTvAction.PAUSE -> "Play"
+                    }
+                    CasaBridgeClient.rokuKeypress(context, bridge.ip, key)
+                }
             }
             is CasaIntent.SetLightBrightness ->
                 CasaHomeAssistantClient.setBrightness(context, intent.targetName, intent.percent)
@@ -85,6 +107,29 @@ internal object CasaCommandRouter {
     private suspend fun selectRoku(context: Context, target: String?): RokuDevice? {
         val devices = runCatching { RokuEcpClient.discover(context) }.getOrDefault(emptyList())
         return selectUniqueRoku(devices, target)
+    }
+
+    private suspend fun selectBridgeRoku(context: Context, target: String?): CasaBridgeDevice? {
+        val devices = runCatching { CasaBridgeClient.listDevices(context) }
+            .getOrDefault(emptyList()).filter { it.type.equals("roku", ignoreCase = true) }
+        val requested = target?.trim()?.lowercase().orEmpty()
+        val matches = if (requested.isBlank() || requested in listOf("roku", "tv", "television", "televisor", "hisense")) {
+            devices
+        } else {
+            devices.filter { it.ip.contains(requested) || it.server.contains(requested, ignoreCase = true) }
+        }
+        return matches.singleOrNull()
+    }
+
+    private fun bridgeAppName(value: String): String? = when (
+        value.lowercase().replace(" ", "").replace("+", "plus")
+    ) {
+        "netflix" -> "Netflix"
+        "youtube" -> "YouTube"
+        "primevideo" -> "PrimeVideo"
+        "disneyplus" -> "DisneyPlus"
+        "hulu" -> "Hulu"
+        else -> null
     }
 
     internal fun selectUniqueRoku(devices: List<RokuDevice>, target: String?): RokuDevice? {
