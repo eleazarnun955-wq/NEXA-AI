@@ -31,4 +31,29 @@ class DomainContextRouterTest {
             DomainContextRouter.classify("Cuéntame algo interesante")
         )
     }
+
+    @Test fun generalQuestionsDoNotRetrieveMedicalOrSexualHealthCards() {
+        assertEquals(false, DomainContextRouter.isCompatible(DomainContextRouter.Domain.GENERAL, "Salud y bienestar"))
+        assertEquals(false, DomainContextRouter.isCompatible(DomainContextRouter.Domain.GENERAL, "Sexualidad y salud sexual"))
+        assertEquals(true, DomainContextRouter.isCompatible(DomainContextRouter.Domain.GENERAL, "Ciencia"))
+        assertEquals(true, DomainContextRouter.isCompatible(DomainContextRouter.Domain.GENERAL, "Historia y sociedad"))
+    }
+
+    @Test fun explicitSexualHealthQuestionIsMedical() {
+        assertEquals(
+            DomainContextRouter.Domain.MEDICAL,
+            DomainContextRouter.classify("¿Qué es la respuesta sexual humana?")
+        )
+    }
+
+    @Test fun urgentMedicalTriageOnlyRunsForMedicalDomain() {
+        assertEquals(
+            DomainContextRouter.Domain.MEDICAL,
+            DomainContextRouter.classify("Tengo dolor de pecho y me falta el aire")
+        )
+        assertEquals(
+            DomainContextRouter.Domain.GENERAL,
+            DomainContextRouter.classify("Cuéntame algo interesante sobre la historia")
+        )
+    }
 }
