@@ -67,10 +67,7 @@ Write-Host ""
 Write-Host "=== EVALUACIÓN PRELIMINAR ===" -ForegroundColor Cyan
 $blockers = [System.Collections.Generic.List[string]]::new()
 $warnings = [System.Collections.Generic.List[string]]::new()
-if ($osArch -match "32") {
-    $blockers.Add("Windows anfitrión de 32 bits no admite el despliegue oficial recomendado de Home Assistant OS en VM.")
-    Write-Host "NO COMPATIBLE PARA LA VM OFICIAL: Windows es de 32 bits. No se intentará instalar ni cambiar el sistema." -ForegroundColor Red
-} elseif ($cpuArch -lt 64) {
+if ($cpuArch -lt 64) {
     $blockers.Add("La CPU no informa soporte de 64 bits.")
     Write-Host "NO COMPATIBLE PARA LA VM OFICIAL: la CPU no informa soporte de 64 bits." -ForegroundColor Red
 } else {
@@ -84,7 +81,7 @@ if ($memoryTotalGB -lt 8) {
 }
 if ($virtFirmware -ne $true -or $vmExtensions -ne $true) {
     $blockers.Add("La virtualización de hardware no aparece habilitada o disponible.")
-    Write-Host "BLOQUEO: la virtualización aparece deshabilitada o no disponible en firmware." -ForegroundColor Red
+    Write-Host "BLOQUEO: el procesador o el firmware no ofrece virtualización de hardware utilizable (VT-x/VM extensions). No se instalará ninguna VM." -ForegroundColor Red
 }
 if ($blockers.Count -gt 0) {
     Write-Host ("RESULTADO: BLOQUEADO. " + ($blockers -join " ")) -ForegroundColor Red
