@@ -856,8 +856,12 @@ fun NexaApp() {
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
             // becomes grounded context for reasoning instead of a rigid template answer.
             val medicalSafetyReply = MedicalSafetyTriage.reply(question)
+            val manualTranslationUnavailable = if (nitroMatches.isNotEmpty()) {
+                if (!aiReady) "Encontré la información correspondiente en el manual del Dodge Nitro dentro de mi cerebro local. Para traducirla y explicártela fielmente en español necesito que esté instalado y cargado el modelo conversacional local."
+                else "Encontré información del manual local, pero no pude traducirla correctamente en este intento. Inténtalo de nuevo."
+            } else null
             val instantReplyRaw = medicalSafetyReply ?: deviceActionReply ?: learningReply ?: memoryReply ?: mathReply ?: greetingReply ?: capabilityReply ?:
-                knowledgeReply.takeIf { !aiReady }
+                manualTranslationUnavailable?.takeIf { !aiReady } ?: knowledgeReply.takeIf { !aiReady && nitroMatches.isEmpty() }
             val instantReply = instantReplyRaw?.let { ResponsePersonalityPolicy.apply(it, resolvedPersonalityMode) }
             if (instantReply != null) {
                 messages = messages + "$assistantDisplayName: $instantReply"
@@ -904,7 +908,7 @@ fun NexaApp() {
                     update = { liveResponse = if (LocalAnswerSanitizer.isInternalFailure(it)) "" else ResponsePersonalityPolicy.apply(it, resolvedPersonalityMode) },
                     complete = { answer ->
                         val clean = ResponsePersonalityPolicy.apply(
-                            LocalAnswerSanitizer.answerOrFallback(answer, knowledgeReply.orEmpty()),
+                            LocalAnswerSanitizer.answerOrFallback(answer, if (nitroMatches.isNotEmpty()) "Encontré información en el manual local del Dodge Nitro, pero no pude procesarla en este intento. Vuelve a preguntarme y lo intentaré otra vez." else knowledgeReply.orEmpty()),
                             resolvedPersonalityMode
                         )
                         messages = messages + "$assistantDisplayName: $clean"
