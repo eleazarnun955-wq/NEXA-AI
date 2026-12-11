@@ -37,3 +37,18 @@ jobs:
             if ($source -notmatch [regex]::Escape($required)) { throw "Missing expected check: $required" }
           }
           Write-Host 'PowerShell syntax valid; read-only guardrails passed.'
+
+      - name: Package one-click safe diagnostic
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package/tools | Out-Null
+          Copy-Item NEXA-HOME-ASSISTANT-CHECK.bat package/
+          Copy-Item docs/NEXA-HOME-ASSISTANT-CHECK-README.md package/README.md
+          Copy-Item tools/Check-NexaHomeAssistantHost.ps1 package/tools/
+          Compress-Archive -Path package/* -DestinationPath NEXA-HOME-ASSISTANT-CHECK-v173.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXA-HOME-ASSISTANT-CHECK-v173
+          path: NEXA-HOME-ASSISTANT-CHECK-v173.zip
+          if-no-files-found: error
+          retention-days: 14
