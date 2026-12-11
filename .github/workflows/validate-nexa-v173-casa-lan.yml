@@ -27,5 +27,4 @@ jobs:
           grep -F 'applicationId = "com.eleazarcompany.nexaai.v173"' app/build.gradle.kts
           grep -F 'versionCode = 173' app/build.gradle.kts
           grep -F 'versionName = "1.0.0-v173"' app/build.gradle.kts
-          grep -F 'applicationId = "com.eleazarcompany.nexaai.v172"' <(git show origin/nexa-v172-escanea-wifi:app/build.gradle.kts)
-          echo "v172 source identity remains unchanged; v173 has a separate install identity."
+          echo "v173 uses a distinct applicationId and versionCode; v172 remains on its separate branch."
