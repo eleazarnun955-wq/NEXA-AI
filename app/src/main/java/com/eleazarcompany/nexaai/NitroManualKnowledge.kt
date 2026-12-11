@@ -20,7 +20,7 @@ internal object NitroManualKnowledge {
     private const val DATABASE_NAME = "nexa_manual_knowledge.db"
     private const val TABLE = "nitro_manual"
 
-    fun import(context: Context, uri: Uri): Int {
+    fun import(context: Context, uri: Uri, progress: (Int, Int) -> Unit = { _, _ -> }): Int {
         val archive = File(context.cacheDir, "nexa_nitro_manual_import.zip")
         val stagingDb = File(context.filesDir, "nexa_manual_staging.db")
         val finalDb = File(context.filesDir, DATABASE_NAME)
@@ -41,11 +41,13 @@ internal object NitroManualKnowledge {
                 db.beginTransaction()
                 try {
                     ZipFile(archive).use { zip ->
-                        val entries = zip.entries()
-                        while (entries.hasMoreElements()) {
-                            val entry = entries.nextElement()
+                        val pageEntries = zip.entries().asSequence()
+                            .filter { !it.isDirectory && it.name.lowercase(Locale.ROOT).endsWith(".html") && "/pages/" in it.name.lowercase(Locale.ROOT) }
+                            .toList()
+                        val totalPages = pageEntries.size
+                        pageEntries.forEachIndexed { pageIndex, entry ->
                             val path = entry.name.lowercase(Locale.ROOT)
-                            if (entry.isDirectory || !path.endsWith(".html") || "/pages/" !in path) continue
+                            if (entry.isDirectory || !path.endsWith(".html") || "/pages/" !in path) return@forEachIndexed
 
                             val document = zip.getInputStream(entry).use { page ->
                                 Jsoup.parse(page, "UTF-8", "")
@@ -79,6 +81,9 @@ internal object NitroManualKnowledge {
                             }
                             db.insertOrThrow(TABLE, null, values)
                             imported++
+                            if (pageIndex % 100 == 0 || pageIndex == totalPages - 1) {
+                                progress(pageIndex + 1, totalPages)
+                            }
                         }
                     }
                     db.setTransactionSuccessful()
