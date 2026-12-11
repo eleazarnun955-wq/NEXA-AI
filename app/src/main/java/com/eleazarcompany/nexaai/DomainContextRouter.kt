@@ -42,7 +42,8 @@ internal object DomainContextRouter {
         if (has(
             "glucosa", "diabetes", "presion arterial", "sintoma", "dolor", "fiebre",
             "medicamento", "medicina", "enfermedad", "diagnostico medico", "sangrado",
-            "embarazo", "corazon", "respirar", "insulina", "doctor", "medico", "salud"
+            "embarazo", "corazon", "respirar", "insulina", "doctor", "medico", "salud",
+            "sexual", "sexualidad", "sexo", "anticoncepcion", "vih", "its", "respuesta sexual"
         )) return Domain.MEDICAL
 
         if (has(
@@ -91,7 +92,10 @@ internal object DomainContextRouter {
                 a.contains("computacion") || a.contains("conocimiento general")
             Domain.ELECTRICAL -> a.contains("electric") || a.contains("electron")
             Domain.MATH -> a.contains("matemat") || a.contains("conocimiento general")
-            Domain.GENERAL -> true
+            // General questions must not retrieve medical/sexual-health cards merely because
+            // a common word overlaps. Health content is available only after explicit routing.
+            Domain.GENERAL -> !listOf("medicina", "salud", "sexual", "clinica", "clinico", "health")
+                .any(a::contains)
         }
     }
 }
