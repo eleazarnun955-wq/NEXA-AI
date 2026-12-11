@@ -103,7 +103,7 @@ internal object CasaCommandParser {
         listOf("enciende", "prende", "activa", "encender", "prender", "apaga", "apagar", "desactiva", "desactivar",
             "baja", "sube", "ajusta", "ajustar", "pon", "ponme", "las", "los", "la", "el", "luz", "luces",
             "foco", "focos", "lampara", "lamparas", "enchufe", "enchufes", "contacto", "contactos",
-            "inteligente", "inteligentes", "aire", "acondicionado", "clima", "mini", "split",
+            "inteligente", "inteligentes", "todas", "aire", "acondicionado", "clima", "mini", "split",
             "intensidad", "brillo", "porcentaje", "por", "ciento", "al", "de", "del", "nexa", "hey", "yiya", "favor"
         ).forEach { word -> value = value.replace(Regex("\\b" + Regex.escape(word) + "\\b"), " ") }
         value = value.replace(Regex("\\b\\d+(?:[.,]\\d+)?\\b"), " ")
