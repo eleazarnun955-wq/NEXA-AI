@@ -2,7 +2,7 @@ name: Validate NEXA laptop preflight
 on:
   workflow_dispatch:
   push:
-    branches: [nexa-v173-home-assistant-laptop-preflight]
+    branches: [nexa-v173-home-assistant-laptop-preflight, nexa-v173-fix-launcher-path]
     paths:
       - 'tools/Check-NexaHomeAssistantHost.ps1'
       - 'NEXA-HOME-ASSISTANT-CHECK.bat'
