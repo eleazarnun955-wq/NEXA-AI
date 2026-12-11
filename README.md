@@ -14,3 +14,12 @@
 
 ---
 
+
+
+## v179 — enrutamiento del cerebro universal
+
+- Basada en la rama v178, sin modificarla.
+- Identidad Android independiente: `com.eleazarcompany.nexaai.v179`, versionCode `179`, versionName `1.0.0-v179`.
+- Las preguntas generales ya no recuperan fichas de medicina o salud sexual por coincidencias de palabras.
+- La clasificación explícita de temas de salud mantiene disponibles las fichas médicas y el triaje urgente.
+- Las preguntas automotrices, DJ, tecnología, electricidad, matemáticas e historia conservan sus rutas.
