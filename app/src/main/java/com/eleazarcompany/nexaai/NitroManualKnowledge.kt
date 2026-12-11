@@ -63,7 +63,7 @@ internal object NitroManualKnowledge {
                                 .replace(Regex("\\s+"), " ")
                                 .trim()
                                 .take(12000)
-                            if (body.length < 80) continue
+                            if (body.length < 30) continue
 
                             val values = ContentValues().apply {
                                 put("title", title)
