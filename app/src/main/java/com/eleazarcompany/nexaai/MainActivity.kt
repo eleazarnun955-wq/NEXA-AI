@@ -11,6 +11,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -32,7 +33,9 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -530,21 +533,42 @@ fun NexaApp() {
     val allKnowledge = remember(customKnowledge, prefs.getString("nexa_verified_learning_v1", "[]")) { starterKnowledge + expertKnowledgeV73 + expertKnowledgeV74 + expertKnowledgeV77 + expertKnowledgeV78 + expertKnowledgeV80 + expertKnowledgeV81 + expertKnowledgeV85 + expertKnowledgeV86 + expertKnowledgeV121 + medicalKnowledgeV122 + medicalKnowledgeV123 + medicalKnowledgeV124 + customKnowledge + LocalLearningStore(prefs).readKnowledge() }
     val knowledgePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
-                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: error("No se pudo abrir el archivo")
-                val incoming = parseKnowledgePack(raw)
-                val merged = (customKnowledge + incoming)
-                    .distinctBy { normalize(it.area + "|" + it.title) }
-                    .take(5000)
-                customKnowledge = merged
-                val savedPack = JSONObject()
-                    .put("formatVersion", 1)
-                    .put("items", knowledgeArrayToJson(merged))
-                prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
-                knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
-            }.onFailure {
-                knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
+            val displayName = runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0).orEmpty() else ""
+                }.orEmpty()
+            }.getOrDefault("")
+            val mimeType = context.contentResolver.getType(uri).orEmpty()
+            val isZip = displayName.endsWith(".zip", ignoreCase = true) ||
+                mimeType.contains("zip", ignoreCase = true)
+            if (isZip) {
+                knowledgeStatus = "Integrando el manual en el cerebro local…"
+                coroutineScope.launch {
+                    runCatching {
+                        withContext(Dispatchers.IO) { NitroManualKnowledge.import(context, uri) }
+                    }.onSuccess { count ->
+                        knowledgeStatus = "Cerebro local ampliado: $count páginas del manual Dodge Nitro integradas. NEXA las buscará automáticamente al responder preguntas relacionadas."
+                    }.onFailure { error ->
+                        knowledgeStatus = "No se pudo integrar el manual: ${error.message ?: "archivo ZIP no válido"}"
+                    }
+                }
+            } else {
+                runCatching {
+                    val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("No se pudo abrir el archivo")
+                    val incoming = parseKnowledgePack(raw)
+                    val merged = (customKnowledge + incoming)
+                        .distinctBy { normalize(it.area + "|" + it.title) }
+                        .take(5000)
+                    customKnowledge = merged
+                    val savedPack = JSONObject()
+                        .put("formatVersion", 1)
+                        .put("items", knowledgeArrayToJson(merged))
+                    prefs.edit().putString("knowledgePack", savedPack.toString()).apply()
+                    knowledgeStatus = "Biblioteca ampliada: ${starterKnowledge.size + expertKnowledgeV73.size + expertKnowledgeV74.size + expertKnowledgeV77.size + expertKnowledgeV78.size + expertKnowledgeV80.size + expertKnowledgeV81.size + expertKnowledgeV85.size + expertKnowledgeV86.size + expertKnowledgeV121.size + medicalKnowledgeV122.size + medicalKnowledgeV123.size + medicalKnowledgeV124.size + merged.size + LocalLearningStore(prefs).readKnowledge().size} fichas locales."
+                }.onFailure {
+                    knowledgeStatus = "No se pudo importar el paquete: ${it.message ?: "formato inválido"}"
+                }
             }
         }
     }
@@ -812,10 +836,21 @@ fun NexaApp() {
                     findRelevantKnowledgeMatches("${questionPlan.subQuestions.first()} $part", knowledgeBase, limit = 2)
                 }
             }
-            val knowledgeMatches = partMatches.flatten()
+            // The vehicle manual is searched inside the same general brain pipeline,
+            // not through a separate specialty or user-selected response mode.
+            val nitroMatches = withContext(Dispatchers.IO) {
+                NitroManualKnowledge.search(context, contextualQuestion, limit = 4)
+            }
+            val integratedPartMatches = if (nitroMatches.isEmpty()) partMatches else
+                partMatches.mapIndexed { index, matches ->
+                    if (index == 0) (matches + nitroMatches).distinctBy { it.entry.title }
+                        .sortedByDescending { it.score } else matches
+                }
+            val knowledgeMatches = integratedPartMatches.flatten()
                 .distinctBy { it.entry.title }
-                .take(if (questionPlan.isMultiPart) 5 else 3)
-            val knowledgeReply = LocalMultiPartAnswerComposer.compose(questionPlan, partMatches)
+                .sortedByDescending { it.score }
+                .take(if (questionPlan.isMultiPart) 7 else 4)
+            val knowledgeReply = LocalMultiPartAnswerComposer.compose(questionPlan, integratedPartMatches)
                 ?: LocalCognitionEngine.compose(contextualQuestion, knowledgeMatches)
             val capabilityReply = quickCapabilityAnswer(question, allKnowledge)
             // Fast commands stay instant. When the local LLM is ready, retrieved knowledge
@@ -1412,7 +1447,7 @@ fun NexaApp() {
                     }
                 }
                 TextButton(
-                    onClick = { knowledgePicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
+                    onClick = { knowledgePicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream", "application/zip", "application/x-zip-compressed")) },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("🧠 Ampliar biblioteca local · ${allKnowledge.size} fichas") }
                 Text(knowledgeStatus, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
