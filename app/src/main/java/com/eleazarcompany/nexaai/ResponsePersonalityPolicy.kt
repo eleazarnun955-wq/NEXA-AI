@@ -133,7 +133,9 @@ internal object ResponsePersonalityPolicy {
             "El punto principal es: ", "Te doy el contexto: ", "En pocas palabras: ",
             "Desglosemos la respuesta: ", "Esto es lo que conviene saber: ",
             "Vamos al detalle: ", "Te acompaño con la explicación: ",
-            "Primero, lo esencial: "
+            "Primero, lo esencial: ", "Te lo presento de esta manera: ",
+            "La idea central es esta: ", "Revisemos los datos disponibles: ",
+            "Aquí tienes una explicación adaptada: "
         )
     )
 
