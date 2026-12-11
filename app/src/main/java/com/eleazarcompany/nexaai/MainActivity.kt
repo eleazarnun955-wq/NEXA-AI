@@ -828,17 +828,20 @@ fun NexaApp() {
             val previousConversation = messages
             val contextualQuestion = contextualizeQuestion(question, previousConversation)
             val questionPlan = LocalQuestionPlanner.create(contextualQuestion)
+            val detectedDomain = DomainContextRouter.classify(contextualQuestion)
             messages = messages + "Tú: $question"
             prompt = ""
             val mathReply = quickMathAnswer(question)
             val greetingReply = quickGreeting(question, assistantDisplayName)
-            val knowledgeBase = allKnowledge
+            // Keep retrieval inside the detected subject. This prevents medical
+            // fichas from leaking into automotive answers and vice versa.
+            val knowledgeBase = allKnowledge.filter { entry ->
+                DomainContextRouter.isCompatible(detectedDomain, entry.area)
+            }
             val partMatches = questionPlan.subQuestions.mapIndexed { index, part ->
                 if (index == 0) {
                     findRelevantKnowledgeMatches(contextualQuestion, knowledgeBase, limit = 3)
                 } else {
-                    // Carry the first clause's subject into fragments such as
-                    // "y cómo funciona", then retrieve evidence for that part separately.
                     findRelevantKnowledgeMatches("${questionPlan.subQuestions.first()} $part", knowledgeBase, limit = 2)
                 }
             }
@@ -879,7 +882,7 @@ fun NexaApp() {
                 val localEvidence = knowledgeMatches.take(if (questionPlan.isMultiPart) 5 else 3).joinToString("\n") { match ->
                     "• ${match.entry.title}: ${match.entry.body.take(700)}"
                 }.take(if (questionPlan.isMultiPart) 3500 else 2600)
-                val planningGuidance = questionPlan.toPromptSection()
+                val planningGuidance = questionPlan.toPromptSection() + "\n" + DomainContextRouter.promptSection(contextualQuestion)
                 val evidenceSection = if (localEvidence.isBlank()) {
                     "No encontré fichas locales suficientemente relacionadas; responde con tus conocimientos generales y reconoce cualquier incertidumbre."
                 } else {
