@@ -17,9 +17,9 @@ jobs:
           $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
           if (!(Test-Path $csc)) { throw " .NET Framework compiler not found: $csc" }
           New-Item -ItemType Directory -Force windows/build, dist | Out-Null
-          & $csc /nologo /target:winexe /platform:x86 /optimize+ /out:windows/build/NexaCasaBridge.exe /reference:System.dll /reference:System.Core.dll /reference:System.ServiceProcess.dll /reference:System.Web.Extensions.dll windows/NexaCasaBridge/Program.cs
+          & $csc /nologo /target:winexe /platform:x86 /optimize+ /out:.\\windows\\build\\NexaCasaBridge.exe /reference:System.dll /reference:System.Core.dll /reference:System.ServiceProcess.dll /reference:System.Web.Extensions.dll .\\windows\\NexaCasaBridge\\Program.cs
           if ($LASTEXITCODE -ne 0) { throw "C# compile failed: $LASTEXITCODE" }
-          Set-Content -Path windows/build/nexa-casa.ini -Value "token=GENERATED-DURING-INSTALL" -Encoding ASCII
+          Set-Content -Path .\\windows\\build\\nexa-casa.ini -Value "token=GENERATED-DURING-INSTALL" -Encoding ASCII
       - name: Install Inno Setup
         shell: powershell
         run: choco install innosetup --yes --no-progress
