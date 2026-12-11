@@ -20,10 +20,12 @@ jobs:
           gradle-version: 8.13
       - name: Run all existing JVM unit tests
         run: gradle --no-daemon testDebugUnitTest
-      - name: Confirm v172 identity is unchanged and no v173 APK is released
+      - name: Confirm v173 identity is isolated from v172
         shell: bash
         run: |
           set -euo pipefail
-          grep -F 'applicationId = "com.eleazarcompany.nexaai.v172"' app/build.gradle.kts
-          grep -F 'versionCode = 172' app/build.gradle.kts
-          echo "No v173 APK is produced by this validation workflow."
+          grep -F 'applicationId = "com.eleazarcompany.nexaai.v173"' app/build.gradle.kts
+          grep -F 'versionCode = 173' app/build.gradle.kts
+          grep -F 'versionName = "1.0.0-v173"' app/build.gradle.kts
+          grep -F 'applicationId = "com.eleazarcompany.nexaai.v172"' <(git show origin/nexa-v172-escanea-wifi:app/build.gradle.kts)
+          echo "v172 source identity remains unchanged; v173 has a separate install identity."
