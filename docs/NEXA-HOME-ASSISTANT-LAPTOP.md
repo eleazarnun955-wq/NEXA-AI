@@ -7,7 +7,7 @@ Preparar una instalación de Home Assistant que pueda convivir con Windows y con
 NEXA v172 ya incluye el cliente Android de Home Assistant: guarda la URL y el token cifrados con Android Keystore, prueba la conexión, consulta entidades y envía órdenes compatibles. La laptop anfitriona todavía no está instalada ni validada.
 
 ## Por qué primero se diagnostica
-La instalación oficial de Home Assistant OS en Windows requiere una máquina virtual compatible. La laptop reportada tiene Windows de 32 bits y 4 GB de RAM, y además ejecuta SEBAS PLAY. Esa combinación no ofrece margen seguro para desplegar la VM oficial sin validar primero la compatibilidad real. No se intentará forzar una instalación ni se cambiará Windows.
+La instalación oficial de Home Assistant OS en Windows requiere una máquina virtual compatible. La laptop reportada usa un Intel Pentium P6100, Windows de 32 bits y 4 GB de RAM, y además ejecuta SEBAS PLAY. El P6100 no ofrece Intel VT-x según las fichas técnicas consultadas; sin virtualización de hardware no puede arrancar la VM x86-64 que Home Assistant necesita. Además, 4 GB compartidos con Windows y SEBAS PLAY no dejan margen seguro para asignar los 2 GB y 2 vCPU mínimos de Home Assistant. El diagnóstico debe comprobar las extensiones reales de virtualización; la arquitectura de Windows por sí sola no se toma como prueba de incompatibilidad.
 
 ## Experiencia que debe tener el usuario
 El objetivo es una instalación automática de un solo inicio, no pedir al usuario que copie comandos ni configure servicios a mano:
@@ -27,11 +27,12 @@ El script `tools/Check-NexaHomeAssistantHost.ps1` es actualmente una herramienta
 - No abrir puertos del módem ni publicar Home Assistant en Internet.
 - No instalar controladores, hipervisores, servicios persistentes ni reglas de firewall sin mostrar primero el cambio y obtener aprobación.
 - Una app Android no puede instalar silenciosamente un servicio privilegiado en Windows por Wi-Fi; se requiere abrir el instalador en Windows y aceptar sus permisos una vez.
-- Con 4 GB de RAM y SEBAS PLAY en ejecución, no se intentará forzar una VM.
+- Si el procesador carece de VT-x/AMD-V o las extensiones no están habilitadas, no se intentará crear una VM.
+- Con 4 GB de RAM y SEBAS PLAY en ejecución, no se intentará forzar una VM; el equipo debe conservar recursos para Windows y el servidor multimedia.
 - Si el diagnóstico bloquea el equipo, se conserva la laptop intacta y se propone una arquitectura alternativa compatible; no se sustituye Windows ni se arriesga SEBAS PLAY.
 
 ## Diagnóstico de solo lectura
-El preflight consulta Windows, arquitectura de CPU, RAM, virtualización, espacio libre y escucha en los puertos 8787 y 8123. No instala ni modifica nada. La validación automatizada del repositorio comprueba la sintaxis PowerShell y reglas para impedir operaciones destructivas conocidas.
+El preflight consulta Windows, arquitectura de CPU, RAM, virtualización, espacio libre y escucha en los puertos 8787 y 8123. No instala ni modifica nada. La arquitectura de Windows se informa, pero el bloqueo decisivo de la VM es la disponibilidad real de virtualización de hardware y los recursos del equipo. La validación automatizada del repositorio comprueba la sintaxis PowerShell y reglas para impedir operaciones destructivas conocidas.
 
 ## Estado de esta rama
-La rama contiene el diagnóstico de solo lectura, la especificación de instalación automática y un flujo de CI que valida el script. Todavía no contiene un instalador Windows empaquetado, un agente residente ni una VM instalada; tampoco existe una APK v173 compilada. La prueba de CI del commit actual terminó correctamente. No se ha ejecutado nada en la laptop del usuario.
+La rama contiene el diagnóstico de solo lectura, la especificación de instalación automática y un flujo de CI que valida el script. Se corrigió una suposición: Windows de 32 bits no basta por sí solo para declarar incompatible el host; se debe comprobar VT-x/AMD-V. Para el Pentium P6100 reportado, las fuentes técnicas consultadas indican que no dispone de VT-x, por lo que se espera que el diagnóstico bloquee la VM. Todavía no contiene un instalador Windows empaquetado, un agente residente ni una VM instalada; tampoco existe una APK v173 compilada. No se ha ejecutado nada en la laptop del usuario.
