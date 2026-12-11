@@ -2,12 +2,12 @@
 
 ## Versión en desarrollo
 
-- Versión: **NEXA AI v175 — Personalidades**
-- Paquete: `com.eleazarcompany.nexaai.v175`
-- `versionCode`: `175`
-- `versionName`: `1.0.0-v175`
-- Rama: `nexa-v175-personality-modes`
-- Base conservada: `nexa-v174-windows-bridge`
+- Versión: **NEXA AI v176 — Frases ampliadas por personalidad**
+- Paquete: `com.eleazarcompany.nexaai.v176`
+- `versionCode`: `176`
+- `versionName`: `1.0.0-v176`
+- Rama: `nexa-v176-expanded-personality-phrases`
+- Base conservada: `nexa-v175-personality-modes`
 
 ## Regla de entrega
 
@@ -18,16 +18,14 @@
 5. Las pruebas automáticas no sustituyen la prueba física.
 6. No modificar ramas ni APK anteriores.
 
-## Mejoras v175
+## Mejoras v176
 
-- Modos Cholo, Grosero, Educado, Intelectual, Sabio, Divertido, Profesional, Personalizado y Camaleón.
-- Camaleón adapta el registro solo según señales del mensaje actual; no deduce identidad, edad ni características personales.
-- El estilo se integra con respuestas instantáneas, cerebro local, texto y voz.
-- Las preferencias quedan guardadas localmente.
-- El estilo no modifica datos, resultados de herramientas, listas, advertencias ni acciones.
-- Pruebas unitarias y flujo CI para compilar y validar el APK v175.
+- 20–24 frases rotativas para cada personalidad con estilo fijo.
+- Camaleón elige el banco de frases según el registro lingüístico observable.
+- El modo Grosero usa aperturas respetuosas para contextos urgentes o delicados.
+- Las frases se aplican a respuestas de herramientas, cerebro local y voz mediante la política compartida.
+- Se preservan literalmente los hechos, números, listas, advertencias y resultados de acciones.
 
-## Base v174 preservada
+## Base v175 preservada
 
-La rama `nexa-v174-windows-bridge` conserva la integración del puente Windows y los ajustes de Home Assistant. Esta rama v175 se creó a partir de ella y no modifica la rama v174.
-
+La rama `nexa-v175-personality-modes` conserva la primera integración de las nueve personalidades. Esta rama v176 se creó a partir de ella y no modifica v175.
