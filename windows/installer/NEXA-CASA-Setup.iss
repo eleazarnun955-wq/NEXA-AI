@@ -21,8 +21,6 @@ Source: "..\build\NexaCasaBridge.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\build\nexa-casa.ini"; DestDir: "{app}"; Flags: onlyifdoesntexist
 Source: "GenerateToken.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
-[Dirs]
-Name: "{app}"; Permissions: users-modify
 
 [Run]
 Filename: "{sys}\netsh.exe"; Parameters: "http add urlacl url=http://+:8766/ user=SYSTEM"; Flags: runhidden
