@@ -562,6 +562,11 @@ fun NexaApp() {
     var casaStatus by remember { mutableStateOf(if (CasaHomeAssistantSettings.load(context) != null) "Home Assistant configurado. Pulsa Buscar en la red para detectar tus dispositivos." else "Control local de casa sin configurar.") }
     var casaEntities by remember { mutableStateOf<List<String>>(emptyList()) }
     var casaWorking by remember { mutableStateOf(false) }
+    var bridgeUrl by remember { mutableStateOf(CasaBridgeSettings.load(context)?.baseUrl.orEmpty()) }
+    var bridgeToken by remember { mutableStateOf(CasaBridgeSettings.load(context)?.token.orEmpty()) }
+    var bridgeStatus by remember { mutableStateOf(if (CasaBridgeSettings.load(context) != null) "Puente Windows configurado." else "Puente Windows sin conectar.") }
+    var bridgeDevices by remember { mutableStateOf<List<CasaBridgeDevice>>(emptyList()) }
+    var bridgeWorking by remember { mutableStateOf(false) }
     // Open directly in the immersive avatar view; the user can reveal chat with “Mostrar conversación”.
     var showConversationPanel by remember { mutableStateOf(false) }
     val assistantDisplayName = assistantNickname.trim().ifBlank { assistantName.trim().ifBlank { "NEXA" } }
@@ -1026,7 +1031,61 @@ fun NexaApp() {
                             modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Conecta Home Assistant para controlar luces, enchufes y aire acondicionado. La dirección y el token se guardan cifrados en este teléfono.")
+                            Text("PUENTE WINDOWS NEXA CASA", style = MaterialTheme.typography.titleSmall)
+                            Text("Conecta la laptop donde instalaste NEXA CASA. El puente funciona en el puerto 8766; no modifica SEBAS PLAY (8787). La dirección y el token se guardan cifrados en este teléfono.")
+                            OutlinedTextField(
+                                value = bridgeUrl,
+                                onValueChange = { bridgeUrl = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Dirección de la laptop · puerto 8766") },
+                                placeholder = { Text("http://192.168.1.5:8766") },
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = bridgeToken,
+                                onValueChange = { bridgeToken = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text("Token de nexa-casa.ini") },
+                                placeholder = { Text("Pega el token generado en Windows") },
+                                singleLine = true,
+                                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(
+                                    enabled = !bridgeWorking && bridgeUrl.isNotBlank() && bridgeToken.length >= 24,
+                                    onClick = {
+                                        runCatching { CasaBridgeSettings.save(context, bridgeUrl, bridgeToken) }
+                                            .onSuccess {
+                                                bridgeWorking = true
+                                                bridgeStatus = "Guardado cifrado. Probando la laptop…"
+                                                coroutineScope.launch {
+                                                    bridgeStatus = CasaBridgeClient.testConnection(context)
+                                                    bridgeWorking = false
+                                                }
+                                            }
+                                            .onFailure { bridgeStatus = it.message ?: "No se pudo guardar el puente." }
+                                    }
+                                ) { Text("Conectar laptop") }
+                                TextButton(
+                                    enabled = !bridgeWorking,
+                                    onClick = {
+                                        bridgeWorking = true
+                                        coroutineScope.launch {
+                                            bridgeDevices = CasaBridgeClient.listDevices(context)
+                                            bridgeStatus = if (bridgeDevices.isEmpty())
+                                                "La laptop no devolvió dispositivos UPnP/SSDP. Comprueba que el servicio esté activo y que los equipos anuncien UPnP."
+                                            else "La laptop encontró " + bridgeDevices.size + " dispositivos UPnP/SSDP."
+                                            bridgeWorking = false
+                                        }
+                                    }
+                                ) { Text("Buscar desde laptop") }
+                            }
+                            Text(bridgeStatus, style = MaterialTheme.typography.bodySmall)
+                            bridgeDevices.take(20).forEach { Text("• " + it.displayLine(), style = MaterialTheme.typography.bodySmall) }
+                            if (bridgeDevices.size > 20) Text("Se muestran los primeros 20.", style = MaterialTheme.typography.labelSmall)
+                            HorizontalDivider()
+                            Text("HOME ASSISTANT", style = MaterialTheme.typography.titleSmall)
+                            Text("La conexión Home Assistant es independiente. Úsala si ya tienes una instancia compatible para luces, enchufes y clima.")
                             OutlinedTextField(
                                 value = casaUrl,
                                 onValueChange = { casaUrl = it },
@@ -1137,8 +1196,13 @@ fun NexaApp() {
                             enabled = !casaWorking,
                             onClick = {
                                 CasaHomeAssistantSettings.clear(context)
+                                CasaBridgeSettings.clear(context)
                                 casaUrl = ""
                                 casaToken = ""
+                                bridgeUrl = ""
+                                bridgeToken = ""
+                                bridgeDevices = emptyList()
+                                bridgeStatus = "Puente Windows y Home Assistant desconectados."
                                 casaEntities = emptyList()
                                 casaStatus = "Integración de Home Assistant desconectada."
                             }
