@@ -41,7 +41,7 @@ procedure CurStepChanged(CurStep: TSetupStep);
 var
   Token, F: String;
 begin
-  if CurStep = ssInstall then begin
+  if CurStep = ssPostInstall then begin
     Token := GetMD5String(CreateGuidString + CreateGuidString + GetDateTimeString('yyyymmddhhnnss', '-', ':'));
     Token := Token + GetMD5String(CreateGuidString + CreateGuidString);
     F := ExpandConstant('{app}\nexa-casa.ini');
