@@ -35,8 +35,18 @@ class ResponsePersonalityPolicyTest {
         assertTrue(result.contains(source))
     }
 
-    @Test fun seriousGroseroModeAvoidsCrudePrefix() {
+    @Test fun seriousGroseroModeUsesRespectfulPhraseBank() {
         val result = ResponsePersonalityPolicy.apply("Ante un sangrado intenso, llama a emergencias.", "GROsero")
-        assertTrue(result.startsWith("Te lo explico directo:"))
+        assertTrue(result.contains("Ante un sangrado intenso, llama a emergencias."))
+        assertTrue(!result.startsWith("Ahí te va, cabrón:"))
+    }
+
+    @Test fun eachPersonalityHasManyRotatingOpeners() {
+        val modes = listOf("CHOLO", "GROsero", "EDUCADO", "INTELECTUAL", "SABIO", "DIVERTIDO", "PROFESIONAL", "CUSTOM")
+        modes.forEach { mode ->
+            val results = (1..24).map { ResponsePersonalityPolicy.apply("Respuesta de prueba.", mode) }
+            assertEquals("El modo $mode debe tener 24 frases diferentes", 24, results.toSet().size)
+            assertTrue(results.all { it.endsWith("Respuesta de prueba.") })
+        }
     }
 }
