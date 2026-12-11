@@ -46,7 +46,9 @@ internal object ResponsePersonalityPolicy {
             "Ponte trucha con este dato: ", "Vamos al grano, carajo: ",
             "Te paso el dato sin adornos: ", "Así está el rollo: ",
             "Aguas, que este punto importa: ", "Va la respuesta, sin cuentos: ",
-            "Para que no quede ninguna duda: ", "Órale, vamos por partes: "
+            "Para que no quede ninguna duda: ", "Órale, vamos por partes: ",
+            "Te suelto el dato como es: ", "Sin endulzar la respuesta: ",
+            "Aquí no hay pierde: ", "Vamos a dejarlo bien claro: "
         ),
         "GROsero_SERIOUS" to listOf(
             "Te lo explico directo: ", "Vamos con calma y claridad: ",
