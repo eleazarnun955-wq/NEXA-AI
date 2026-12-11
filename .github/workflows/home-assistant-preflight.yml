@@ -4,6 +4,7 @@ on:
   push:
     branches: [nexa-v173-home-assistant-laptop-preflight]
     paths:
+      - 'NEXA-HOME-ASSISTANT-CHECK.bat'
       - 'tools/Check-NexaHomeAssistantHost.ps1'
       - '.github/workflows/home-assistant-preflight.yml'
 jobs:
@@ -25,6 +26,7 @@ jobs:
             exit 1
           }
           $source = Get-Content $path -Raw
+          $launcher = Get-Content 'NEXA-HOME-ASSISTANT-CHECK.bat' -Raw
           $forbidden = @(
             '\bInstall-Package\b', '\bInstall-Module\b', '\bStop-Service\b',
             '\bRemove-Item\b', '\bSet-NetFirewallRule\b', '\bNew-NetFirewallRule\b',
@@ -36,7 +38,13 @@ jobs:
           foreach ($required in @('$cpu.DataWidth', '8787', '8123', 'exit $exitCode')) {
             if ($source -notmatch [regex]::Escape($required)) { throw "Missing expected check: $required" }
           }
-          Write-Host 'PowerShell syntax valid; read-only guardrails passed.'
+          if ($launcher -notmatch 'set "REPORT=%CD%\\NEXA-HomeAssistant-diagnostico.txt"') {
+            throw 'Launcher must save the report beside itself, not assume a Desktop path.'
+          }
+          if ($launcher -notmatch 'if not exist "%SCRIPT%"') {
+            throw 'Launcher must verify the diagnostic script path before execution.'
+          }
+          Write-Host 'PowerShell syntax and launcher path checks passed; read-only guardrails passed.'
 
       - name: Package one-click safe diagnostic
         shell: pwsh
