@@ -25,3 +25,27 @@ La instalación oficial de Home Assistant en Windows se ejecuta dentro de una m�
 
 ## Siguiente paso
 Con el diagnóstico se decide si la laptop admite una VM sin comprometer SEBAS PLAY. Si no es viable, se mantiene la laptop intacta y se elige otra arquitectura compatible antes de instalar nada.
+
+
+## Instalación automática: diseño obligatorio
+
+La meta de producto es un instalador Windows de un solo inicio, no pedir al usuario que copie comandos ni configure servicios a mano. El flujo previsto es:
+
+1. El usuario descarga y abre el instalador compañero de NEXA en Windows; Windows muestra el permiso/aviso correspondiente y el usuario lo autoriza.
+2. El instalador ejecuta el preflight local antes de descargar o instalar componentes.
+3. Solo si el host cumple los requisitos de virtualización de 64 bits, memoria, CPU y almacenamiento, presenta un resumen de cambios y pide confirmación explícita.
+4. Tras esa confirmación, el instalador prepara Home Assistant OS en una VM aislada, configura el inicio automático y registra el agente local de NEXA.
+5. NEXA se empareja por la LAN con el agente y con Home Assistant. Los tokens se generan o introducen en el equipo local; nunca se escriben en el repositorio ni se envían por el chat.
+
+### Límites no negociables
+
+- Una app Android no puede instalar silenciosamente un servicio privilegiado en Windows por Wi-Fi. Se requiere abrir el instalador en Windows y aceptar sus permisos una vez.
+- El instalador no puede saltarse las limitaciones de arquitectura del sistema anfitrión. Windows de 32 bits es un bloqueo para el despliegue oficial de Home Assistant OS en VM.
+- Con 4 GB de RAM y SEBAS PLAY ejecutándose, no se intentará forzar una VM aunque algún componente parezca instalarse.
+- Nunca se detendrá, reemplazará, reconfigurará ni moverá el servicio SEBAS PLAY Fixed 2; el puerto 8787 queda reservado e intacto.
+- No se instalarán controladores, hipervisores, servicios persistentes ni reglas de firewall sin mostrar primero el cambio y obtener aprobación.
+- No se abrirán puertos del módem ni se expondrá Home Assistant a Internet.
+
+### Estado de esta rama
+
+La rama contiene el diagnóstico de solo lectura y esta especificación. Todavía no contiene un instalador Windows empaquetado, un agente residente ni una VM instalada; tampoco existe una APK v173 compilada. El preflight se está afinando para que informe correctamente la arquitectura real de la CPU, distinta de la arquitectura de Windows.
