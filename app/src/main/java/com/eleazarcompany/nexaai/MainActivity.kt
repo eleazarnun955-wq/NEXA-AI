@@ -1082,6 +1082,16 @@ fun NexaApp() {
                                 ) { Text("Buscar desde laptop") }
                             }
                             Text(bridgeStatus, style = MaterialTheme.typography.bodySmall)
+                            TextButton(
+                                enabled = !bridgeWorking,
+                                onClick = {
+                                    CasaBridgeSettings.clear(context)
+                                    bridgeUrl = ""
+                                    bridgeToken = ""
+                                    bridgeDevices = emptyList()
+                                    bridgeStatus = "Puente Windows desconectado."
+                                }
+                            ) { Text("Desconectar laptop") }
                             bridgeDevices.take(20).forEach { Text("• " + it.displayLine(), style = MaterialTheme.typography.bodySmall) }
                             if (bridgeDevices.size > 20) Text("Se muestran los primeros 20.", style = MaterialTheme.typography.labelSmall)
                             HorizontalDivider()
@@ -1197,13 +1207,8 @@ fun NexaApp() {
                             enabled = !casaWorking,
                             onClick = {
                                 CasaHomeAssistantSettings.clear(context)
-                                CasaBridgeSettings.clear(context)
                                 casaUrl = ""
                                 casaToken = ""
-                                bridgeUrl = ""
-                                bridgeToken = ""
-                                bridgeDevices = emptyList()
-                                bridgeStatus = "Puente Windows y Home Assistant desconectados."
                                 casaEntities = emptyList()
                                 casaStatus = "Integración de Home Assistant desconectada."
                             }
