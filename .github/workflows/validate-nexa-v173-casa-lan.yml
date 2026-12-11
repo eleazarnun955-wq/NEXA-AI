@@ -1,0 +1,29 @@
+name: Validate NEXA CASA v173 LAN branch
+on:
+  workflow_dispatch:
+  push:
+    branches: [nexa-v173-casa-lan-direct]
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - name: Run all existing JVM unit tests
+        run: gradle --no-daemon testDebugUnitTest
+      - name: Confirm this is a documentation-only preflight, not an APK release
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -F 'applicationId = "com.eleazarcompany.nexaai.v172"' app/build.gradle.kts
+          grep -F 'versionCode = 172' app/build.gradle.kts
+          echo "No v173 APK is produced by this validation workflow."
