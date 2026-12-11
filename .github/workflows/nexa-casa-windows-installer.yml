@@ -1,0 +1,39 @@
+name: Build NEXA CASA Windows Installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [nexa-casa-windows-installer-v1]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/nexa-casa-windows-installer.yml'
+jobs:
+  build-x86:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Windows x86 service
+        shell: powershell
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
+          if (!(Test-Path $csc)) { throw " .NET Framework compiler not found: $csc" }
+          New-Item -ItemType Directory -Force windows/build, dist | Out-Null
+          & $csc /nologo /target:winexe /platform:x86 /optimize+ /out:windows/build/NexaCasaBridge.exe /reference:System.dll /reference:System.Core.dll /reference:System.ServiceProcess.dll /reference:System.Web.Extensions.dll windows/NexaCasaBridge/Program.cs
+          if ($LASTEXITCODE -ne 0) { throw "C# compile failed: $LASTEXITCODE" }
+          Set-Content -Path windows/build/nexa-casa.ini -Value "token=GENERATED-DURING-INSTALL" -Encoding ASCII
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --yes --no-progress
+      - name: Build installer
+        shell: powershell
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc windows/installer/NEXA-CASA-Setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed: $LASTEXITCODE" }
+          if (!(Test-Path dist/NEXA-CASA-Windows-Installer-v1.exe)) { throw "Installer output missing" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXA-CASA-Windows-Installer-v1
+          path: dist/NEXA-CASA-Windows-Installer-v1.exe
+          if-no-files-found: error
+          retention-days: 30
