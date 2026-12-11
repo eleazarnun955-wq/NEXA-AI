@@ -11,11 +11,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.eleazarcompany.nexaai.v176"
+        applicationId = "com.eleazarcompany.nexaai.v177"
         minSdk = 26
         targetSdk = 35
-        versionCode = 176
-        versionName = "1.0.0-v176"
+        versionCode = 177
+        versionName = "1.0.0-v177"
     }
 
     compileOptions {
@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    implementation("org.jsoup:jsoup:1.18.3")
     testImplementation("junit:junit:4.13.2")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.activity:activity-compose:1.10.0")
