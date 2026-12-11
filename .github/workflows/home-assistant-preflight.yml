@@ -1,0 +1,39 @@
+name: Validate NEXA laptop preflight
+on:
+  workflow_dispatch:
+  push:
+    branches: [nexa-v173-home-assistant-laptop-preflight]
+    paths:
+      - 'tools/Check-NexaHomeAssistantHost.ps1'
+      - '.github/workflows/home-assistant-preflight.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse PowerShell and verify read-only guardrails
+        shell: pwsh
+        run: |
+          $path = 'tools/Check-NexaHomeAssistantHost.ps1'
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path $path), [ref]$tokens, [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
+          $source = Get-Content $path -Raw
+          $forbidden = @(
+            '\bInstall-Package\b', '\bInstall-Module\b', '\bStop-Service\b',
+            '\bRemove-Item\b', '\bSet-NetFirewallRule\b', '\bNew-NetFirewallRule\b',
+            '\bStart-Service\b', '\bRestart-Service\b', '\bStop-Process\b'
+          )
+          foreach ($pattern in $forbidden) {
+            if ($source -match $pattern) { throw "Read-only preflight contains forbidden operation: $pattern" }
+          }
+          foreach ($required in @('$cpu.DataWidth', '8787', '8123', 'exit $exitCode')) {
+            if ($source -notmatch [regex]::Escape($required)) { throw "Missing expected check: $required" }
+          }
+          Write-Host 'PowerShell syntax valid; read-only guardrails passed.'
