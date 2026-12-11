@@ -13,7 +13,7 @@ $computer = Get-CimInstance Win32_ComputerSystem
 $memoryTotalGB = [math]::Round($computer.TotalPhysicalMemory / 1GB, 2)
 $memoryFreeGB = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
 $osArch = $os.OSArchitecture
-$cpuArch = $cpu.AddressWidth
+$cpuArch = $cpu.DataWidth
 $virtFirmware = $cpu.VirtualizationFirmwareEnabled
 $vmExtensions = $cpu.VMMonitorModeExtensions
 $slat = $cpu.SecondLevelAddressTranslationExtensions
@@ -22,7 +22,7 @@ Write-Host "=== SISTEMA ===" -ForegroundColor Cyan
 Write-Host "Windows: $($os.Caption)"
 Write-Host "Versión: $($os.Version) | Compilación: $($os.BuildNumber)"
 Write-Host "Arquitectura de Windows: $osArch"
-Write-Host "Arquitectura de CPU: $cpuArch bits"
+Write-Host "Arquitectura real de CPU: $cpuArch bits"
 Write-Host "Procesador: $($cpu.Name)"
 Write-Host "Núcleos: $($cpu.NumberOfCores) | Procesadores lógicos: $($cpu.NumberOfLogicalProcessors)"
 Write-Host "RAM total: $memoryTotalGB GB | RAM libre aproximada: $memoryFreeGB GB"
@@ -66,14 +66,16 @@ foreach ($port in @(8787, 8123)) {
 Write-Host ""
 Write-Host "=== EVALUACIÓN PRELIMINAR ===" -ForegroundColor Cyan
 if ($osArch -match "32") {
-    Write-Host "ALERTA: Windows es de 32 bits. La guía oficial de Home Assistant para Windows usa una máquina virtual con invitado de 64 bits." -ForegroundColor Red
+    Write-Host "NO COMPATIBLE PARA LA VM OFICIAL: Windows es de 32 bits. No se intentará instalar ni cambiar el sistema." -ForegroundColor Red
+} elseif ($cpuArch -lt 64) {
+    Write-Host "NO COMPATIBLE PARA LA VM OFICIAL: la CPU no informa soporte de 64 bits." -ForegroundColor Red
 } else {
-    Write-Host "Windows informa arquitectura de 64 bits." -ForegroundColor Green
+    Write-Host "Arquitectura base apta; todavía falta validar virtualización, memoria y espacio." -ForegroundColor Green
 }
-if ($memoryTotalGB -lt 6) {
-    Write-Host "ALERTA: con menos de 6 GB de RAM, una VM de Home Assistant puede dejar pocos recursos para Windows y SEBAS PLAY." -ForegroundColor Yellow
+if ($memoryTotalGB -lt 8) {
+    Write-Host "PRECAUCIÓN: menos de 8 GB de RAM total. Aunque Home Assistant tiene mínimos inferiores, no se recomienda compartir este equipo con SEBAS PLAY sin pruebas de carga." -ForegroundColor Yellow
 } else {
-    Write-Host "La RAM merece validación con la carga real de SEBAS PLAY." -ForegroundColor Green
+    Write-Host "RAM total suficiente para continuar la evaluación; validar carga real de SEBAS PLAY." -ForegroundColor Green
 }
 if ($virtFirmware -eq $false) {
     Write-Host "La virtualización aparece deshabilitada o no disponible en firmware." -ForegroundColor Yellow
