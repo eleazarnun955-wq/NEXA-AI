@@ -59,11 +59,15 @@ internal object NitroManualKnowledge {
                             val main = document.selectFirst("div.main") ?: document.body() ?: continue
                             main.select("script,style,nav,footer,.breadcrumbs").remove()
                             val imageNotes = main.select("img[alt]").eachAttr("alt").joinToString(" ")
-                            val body = (main.text() + " " + imageNotes)
+                            val extractedBody = (main.text() + " " + imageNotes)
                                 .replace(Regex("\\s+"), " ")
                                 .trim()
                                 .take(12000)
-                            if (body.length < 30) continue
+                            val body = if (extractedBody.length < 30) {
+                                "Sección: $breadcrumb. $title"
+                            } else {
+                                "Sección: $breadcrumb. $extractedBody"
+                            }
 
                             val values = ContentValues().apply {
                                 put("title", title)
@@ -107,7 +111,7 @@ internal object NitroManualKnowledge {
         val stop = setOf(
             "que", "como", "cuando", "donde", "por", "para", "con", "una", "uno",
             "los", "las", "del", "al", "de", "la", "el", "en", "es", "son", "mi",
-            "mis", "tu", "tus", "me", "se", "un", "y", "o", "dime", "explica"
+            "mis", "tu", "tus", "me", "se", "un", "y", "o", "no", "dime", "explica"
         )
         val modelWords = setOf("dodge", "nitro", "2007", "2006", "2008", "2wd", "v6", "3", "7", "l")
         val automotive = setOf(
