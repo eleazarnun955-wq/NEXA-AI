@@ -11,7 +11,7 @@ $os = Get-CimInstance Win32_OperatingSystem
 $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
 $computer = Get-CimInstance Win32_ComputerSystem
 $memoryTotalGB = [math]::Round($computer.TotalPhysicalMemory / 1GB, 2)
-$memoryFreeGB = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 2)
+$memoryFreeGB = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
 $osArch = $os.OSArchitecture
 $cpuArch = $cpu.AddressWidth
 $virtFirmware = $cpu.VirtualizationFirmwareEnabled
@@ -46,12 +46,20 @@ if ($disk) {
 Write-Host ""
 Write-Host "=== PUERTOS (SOLO LECTURA) ===" -ForegroundColor Cyan
 foreach ($port in @(8787, 8123)) {
-    $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $port)
+    $listeners = @()
+    if (Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue) {
+        $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
+    }
     if ($listeners.Count -gt 0) {
         $owners = ($listeners | ForEach-Object { "PID $($_.OwningProcess)" }) -join ", "
-        Write-Host "Puerto $port: EN USO ($owners)"
+        Write-Host "Puerto \${port}: EN USO ($owners)"
     } else {
-        Write-Host "Puerto $port: sin escucha detectada"
+        $netstatMatch = netstat -ano 2>$null | Select-String -Pattern "^\s*TCP\s+\S+:$port\s+\S+\s+LISTENING\s+(\d+)"
+        if ($netstatMatch) {
+            Write-Host "Puerto \${port}: EN USO (netstat)"
+        } else {
+            Write-Host "Puerto \${port}: sin escucha detectada"
+        }
     }
 }
 
@@ -70,9 +78,7 @@ if ($memoryTotalGB -lt 6) {
 if ($virtFirmware -eq $false) {
     Write-Host "La virtualización aparece deshabilitada o no disponible en firmware." -ForegroundColor Yellow
 }
-if ($listeners.Count -ge 0) {
-    Write-Host "Revisa arriba los puertos 8787 (SEBAS PLAY) y 8123 (Home Assistant); no se modificó ninguno."
-}
+Write-Host "Revisa los puertos 8787 (SEBAS PLAY) y 8123 (Home Assistant); no se modificó ninguno."
 
 Write-Host ""
 Write-Host "Copia el resultado de esta ventana y compártelo con NEXA/ChatGPT." -ForegroundColor Cyan
