@@ -13,6 +13,8 @@ internal object CasaCommandRouter {
                 val services = runCatching { CasaNetworkDiscovery.discover(context) }.getOrDefault(emptyList())
                 val rokuLines = devices.map { "• Roku: ${it.displayName} (${it.host})" }
                 val homeAssistantLines = runCatching { CasaHomeAssistantClient.listEntities(context) }.getOrDefault(emptyList())
+                val windowsBridgeLines = runCatching { CasaBridgeClient.listDevices(context) }
+                    .getOrDefault(emptyList()).map { it.displayLine() }
                 val serviceLines = services.map { service ->
                     "• ${service.category}: ${service.name}" +
                         (service.host?.let { " ($it)" } ?: "") +
@@ -24,7 +26,7 @@ internal object CasaCommandRouter {
                 val lanLines = lanHosts.map { host ->
                     "• Equipo que respondió: ${host.address} (puertos TCP: ${host.openPorts.joinToString(", ")})"
                 }
-                val lines = rokuLines + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" } + lanLines
+                val lines = rokuLines + windowsBridgeLines.map { "• $it" } + serviceLines + homeAssistantLines.map { "• Home Assistant: $it" } + lanLines
                 val gatewayLine = gatewayInfo?.let {
                     "\nPuerta de enlace de tu Wi-Fi: ${it.address}" +
                         (it.adminUrl?.let { url -> "\nPanel web detectado: $url" } ?: "\nNo detecté una interfaz web en los puertos habituales.")
